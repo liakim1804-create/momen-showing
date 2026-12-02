@@ -8,7 +8,6 @@
 <link rel="preload" href="fonts/Michroma-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Pretendard-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Pretendard-Medium.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/GT-America-Expanded-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <script>
   // 새로고침(강력 새로고침 포함)하면 보던 위치 · #구간 을 버리고 항상 히어로에서 다시 시작한다
   history.scrollRestoration = 'manual';
@@ -28,9 +27,7 @@
   @font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-Regular.woff2") format("woff2"); font-display: swap; font-weight: 400; }
   @font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-Medium.woff2") format("woff2"); font-display: swap; font-weight: 500; }
   @font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-SemiBold.woff2") format("woff2"); font-display: swap; font-weight: 600; }
-  @font-face { font-family: "GT America Expanded"; src: url("fonts/GT-America-Expanded-Light.woff2") format("woff2"); font-display: swap; font-weight: 300; }
-  @font-face { font-family: "GT America Expanded"; src: url("fonts/GT-America-Expanded-Regular.woff2") format("woff2"); font-display: swap; font-weight: 400; }
-  @font-face { font-family: "Michroma"; src: url("fonts/Michroma-Regular.woff2") format("woff2"); font-display: swap; font-weight: 400; }   /* 로고 워드마크 */
+  @font-face { font-family: "Michroma"; src: url("fonts/Michroma-Regular.woff2") format("woff2"); font-display: swap; font-weight: 400; }   /* 로고 워드마크 · 구간 대제목 · ICN CDG */
   /* IFE 화면 서체 — 디자인 시스템 카드에서 견본으로 */
 
   /* 글자 크기 · 굵기 — polaroid-campaign 과 같은 값. 화면 폭 비례(--u)가 아니라 그 사이트의 px · clamp 그대로.
@@ -236,7 +233,7 @@
   .feat-card { position: absolute; height: auto; box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 calc(24 * var(--u)) calc(60 * var(--u)) calc(-16 * var(--u)) rgba(0,0,0,.6); border-radius: calc(17 * var(--u)); }
 
   /* BEFORE TAKEOFF */
-  .phase { left: calc(116 * var(--u)); top: calc(2776 * var(--u)); font-family: "GT America Expanded", sans-serif; font-weight: 300; font-size: var(--fs-h1); line-height: 1.04; letter-spacing: -0.05em; white-space: nowrap; }
+  .phase { left: calc(116 * var(--u)); top: calc(2776 * var(--u)); font-family: "Michroma", sans-serif; font-weight: 400; font-size: var(--fs-h1); line-height: 1.04; letter-spacing: .02em; white-space: nowrap; }
   .phase-desc { left: calc(116 * var(--u)); white-space: nowrap;   /* 두 줄 — 줄바꿈은 문장에서 직접 */ font-weight: 400; font-size: 14px; line-height: 1.6; letter-spacing: -0.02em; color: rgba(255,255,255,.72); word-break: break-word; }
 
   /* Rectangle 10 자리 — IFE 프로토타입 화면을 그대로(1920 × 1080 화면을 1700 폭으로, 모서리 40 → 35.42) */
@@ -311,7 +308,7 @@
   .route__main { display: flex; justify-content: space-between; align-items: flex-start; margin-top: calc(40 * var(--u)); }
   .route__main > div { display: flex; flex-direction: column; gap: calc(6 * var(--u)); }
   .route__main .r { text-align: right; }
-  .route__main b { font-family: "GT America Expanded", sans-serif; font-weight: 500; font-size: var(--fs-h1); line-height: 1; letter-spacing: 0; }
+  .route__main b { font-family: "Michroma", sans-serif; font-weight: 400; font-size: var(--fs-h1); line-height: 1; letter-spacing: .02em; }
   .route__main span { font-size: 14px; line-height: 22px; color: rgba(255,255,255,.72); }
   .route__main em { font-style: normal; font-size: 14px; line-height: 22px; color: rgba(255,255,255,.72); margin-top: calc(10 * var(--u)); }
   .route__time { display: flex; justify-content: space-between; margin-top: calc(40 * var(--u)); font-size: 16px; line-height: 24px; }
