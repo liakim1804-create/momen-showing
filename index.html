@@ -4,25 +4,44 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MOMEN — From In to Out</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="img/logo/favicon.png" type="image/png" sizes="192x192">
+<link rel="preload" href="fonts/Michroma-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Pretendard-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Pretendard-Medium.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/GT-America-Expanded-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  // 새로고침(강력 새로고침 포함)하면 보던 위치 · #구간 을 버리고 항상 히어로에서 다시 시작한다
+  history.scrollRestoration = 'manual';
+  if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
+    try { if (location.hash) history.replaceState(null, '', location.href.split('#')[0]); } catch (e) {}
+    addEventListener('load', () => { if (!document.documentElement.classList.contains('is-intro')) scrollTo({ top: 0, behavior: 'instant' }); });
+  }
+  // 인트로를 틀지 첫 그리기 전에 정한다(주소에 #구간 을 달고 처음 들어왔거나 '동작 줄이기'면 건너뜀). 스크립트가 멈춰도 12초 뒤엔 걷힌다
+  if ((!location.hash || location.hash === '#top') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('is-intro');
+    setTimeout(() => document.documentElement.classList.remove('is-intro'), 12000);
+  }
+</script>
 <style>
   /* Figma 「Slide 16:9 - 4」(173:2101) 1920 × 12400 그대로.
      1 디자인 px = var(--u) — 화면 폭에 비례해 시안과 같은 비율로 그린다 */
   @font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-Regular.woff2") format("woff2"); font-display: swap; font-weight: 400; }
   @font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-Medium.woff2") format("woff2"); font-display: swap; font-weight: 500; }
+  @font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-SemiBold.woff2") format("woff2"); font-display: swap; font-weight: 600; }
+  @font-face { font-family: "GT America Expanded"; src: url("fonts/GT-America-Expanded-Light.woff2") format("woff2"); font-display: swap; font-weight: 300; }
   @font-face { font-family: "GT America Expanded"; src: url("fonts/GT-America-Expanded-Regular.woff2") format("woff2"); font-display: swap; font-weight: 400; }
+  @font-face { font-family: "Michroma"; src: url("fonts/Michroma-Regular.woff2") format("woff2"); font-display: swap; font-weight: 400; }   /* 로고 워드마크 */
   /* IFE 화면 서체 — 디자인 시스템 카드에서 견본으로 */
-  @font-face { font-family: "SF Pro Text"; src: url("fonts/SF-Pro-Text-Regular.woff2") format("woff2"); font-display: swap; font-weight: 400; }
-  @font-face { font-family: "SF Pro Text"; src: url("fonts/SF-Pro-Text-Medium.woff2") format("woff2"); font-display: swap; font-weight: 500; }
 
+  /* 글자 크기 · 굵기 — polaroid-campaign 과 같은 값. 화면 폭 비례(--u)가 아니라 그 사이트의 px · clamp 그대로.
+     제목 56 / 40 / 32, 한글 제목은 .88배(35.2 · 28.2), 본문 14, 라벨 16, 작은 라벨 12 */
+  :root { --fs-h1: clamp(32px, 4vw, 56px); --fs-h2: clamp(28px, 2.8vw, 40px);
+    --fs-h2-ko: calc(var(--fs-h2) * .88); --fs-h3-ko: calc(clamp(24px, 2.4vw, 32px) * .88); }
   :root { --u: calc(100vw / 1920);
     /* Rest + BEFORE LANDING 섹션(Prepare + Travel, 끝 12791)이 들어가며 Design System 이하가 밀린 양 — 후속 위치 계산에 같이 쓴다 */
     --shift: calc(4855.25 * var(--u)); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { background: #0a1421; }
+  html, body { background: #04070b; }
   body {
     color: #fff;
     font-family: "Pretendard", sans-serif;
@@ -31,7 +50,7 @@
    letter-spacing: -0.02em; }
   /* 전체 높이 = 디자인 시스템 벤토 끝(9570.75 + 묶음 위치 · 히어로 220vh · 이륙 이미지 560vh · ENJOY 160vh) + 아래 여백 228.
      = 890vh + (9570.75 − 415 − 309.5 + 228) + 이동량 */
-  .page { position: relative; width: 100%; height: calc(1010vh + 14894 * var(--u)); }   /* 마지막 지구 트랙 끝 */
+  .page { position: relative; width: 100%; height: calc(1010vh + 17633 * var(--u)); }   /* 마지막 지구 트랙 끝 */
 
   /* 히어로 — 처음엔 창문 블라인드가 닫혀 있고, 스크롤하면 블라인드가 위로 걷히며 창밖이 드러난다.
      .hero(길) = 무대 높이 + 스크롤 120vh. 무대(.stage)는 길 안에서 화면 위에 붙어 있다.
@@ -39,170 +58,212 @@
   .hero { left: 0; top: 0; width: 100%; height: calc(100vh + 240 * var(--u) + 120vh); }
   .stage { --s: max(calc(100vw / 1338), calc(100vh / 777)); --p: 0; --o: 0;   /* --o 블라인드 열림 0→1 */
     position: sticky; top: 0; width: 100%; height: calc(100vh + 240 * var(--u)); overflow: hidden;
-    background: linear-gradient(180deg, #050c12 0%, #050c12 70%, #0a1421 100%); }
+    background: #04070b; }
   /* 사진 묶음 — 열린 창(바탕) · 닫힌 블라인드(유리 모양으로만) · 창에서 번지는 빛. 아래쪽은 벽색으로 스며든다 */
   .photo-stack { position: absolute; left: calc(50% - 675 * var(--s)); top: calc(50vh - 507.5 * var(--s)); width: calc(1344 * var(--s)); height: calc(896 * var(--s));
     transform: scale(calc(1 + var(--p) * .035)); transform-origin: 50.2% 56.6%;
     -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent 100%); mask-image: linear-gradient(180deg, #000 82%, transparent 100%); }
   .photo-stack > img, .glass { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .photo-stack > img { filter: brightness(1.18) contrast(1.04); }   /* 기존보다 한 단계 밝게 */
+  .photo-stack > img { filter: saturate(.5) brightness(.92) contrast(1.06); }   /* 프로토타입의 어두운 청회색 톤 */
   /* 유리 모양 마스크(원본에서 열린 · 닫힌 사진 차이로 뽑아 맞춘 모양) — 유리 밖으로는 블라인드가 보이지 않는다 */
   /* 마스크는 페이지 안에 직접(--glass-mask, 맨 아래) — 로컬 파일(file://)로 열면 Chrome 이 마스크 이미지 파일을 막는다 */
   .glass { -webkit-mask: var(--glass-mask) 0 0 / 100% 100% no-repeat; mask: var(--glass-mask) 0 0 / 100% 100% no-repeat; }
   /* 블라인드 — 유리를 덮는 네모난 판(원본 530–815 × 283–687). 닫힌 사진(Midjourney)의 블라인드 면을 판 크기로 펴서 쓰고,
      열림만큼 제 높이를 위 하우징 속으로 올라간다. 아래 끝은 곧은 선 */
   .shade { position: absolute; left: calc(530 / 1344 * 100%); top: calc(283 / 896 * 100%); width: calc(286 / 1344 * 100%); height: calc(405 / 896 * 100%);
-    background: url("img/hero-shade.jpg") 0 0 / 100% 100%; filter: brightness(1.18) contrast(1.04);
+    background: url("img/hero-shade.jpg") 0 0 / 100% 100%; filter: saturate(.5) brightness(.92) contrast(1.06);
     transform: translateY(calc(var(--o) * -100%)); will-change: transform; }
   /* 블라인드 아래 끝 — 밝은 테두리와 그 아래 창밖으로 지는 옅은 그림자 */
   .shade::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 14px; margin-top: -3px;
-    background: linear-gradient(180deg, rgba(200,214,232,.7) 0, rgba(200,214,232,.7) 2px, rgba(0,0,0,.4) 3px, rgba(0,0,0,0) 100%); }
+    background: linear-gradient(180deg, rgba(169,191,214,.55) 0, rgba(169,191,214,.55) 2px, rgba(0,0,0,.4) 3px, rgba(0,0,0,0) 100%); }
   /* 유리 둘레 그늘 — 블라인드든 창밖이든 둥근 유리 안에 있는 것처럼 */
   .glass::after { content: ""; position: absolute; left: calc(530 / 1344 * 100%); top: calc(283 / 896 * 100%); width: calc(286 / 1344 * 100%); height: calc(405 / 896 * 100%);
     background: radial-gradient(ellipse 62% 58% at 50% 50%, rgba(0,0,0,0) 62%, rgba(0,0,0,.32) 100%); pointer-events: none; }
   /* 창에서 번지는 빛 — 닫혀 있을 땐 은은하게, 열릴수록 창 둘레 벽까지 밝힌다 */
   .spill { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
-    background: radial-gradient(ellipse 30% 42% at 50.2% 54%, rgba(150,172,212,.42) 0%, rgba(110,135,180,.18) 45%, rgba(110,135,180,0) 100%);
+    background: radial-gradient(ellipse 30% 42% at 50.2% 54%, rgba(169,191,214,.28) 0%, rgba(77,98,116,.16) 45%, rgba(77,98,116,0) 100%);
     opacity: calc(.45 + var(--o) * .55); }
-  /* 워드마크 — 히어로 아래로 따로. 화면 폭에 꽉 차게 크게(260), 스크롤하면 흩어져 있던 글자가 한 자씩 모여 실제 로고(자간 0)가 된다 */
-  .wordmark { left: 0; top: calc(220vh + (240 + 80) * var(--u));   /* 히어로에 붙듯 80 */
-    width: 100%; height: calc(260 * var(--u)); text-align: center;
-    font-family: "GT America Expanded", sans-serif; font-weight: 400; font-size: calc(260 * var(--u)); line-height: 1; white-space: nowrap;
-    --ls: 0; letter-spacing: calc(var(--ls) * 1em); }
-  .wordmark span { display: inline-block; will-change: transform, opacity, filter; }
-  /* 히어로 끝(100vh + 240, 스크롤 120vh 뒤) + 80 · 워드마크 260 · 400 에서 In to Out Journey — 아래 묶음은 시안 숫자 그대로(1395 → …) */
-  .flow { left: 0; top: calc(220vh + (240 + 80 + 260 + 400 - 1395) * var(--u)); width: 100%; bottom: 0; }
+  /* 심볼(momen-symbol-logo H2-N) — 안쪽 궤도 In · 바깥 궤도 Out 을 따로 움직일 수 있게 두 장을 겹친다 */
+  .sym { position: relative; display: block; flex: none; aspect-ratio: 1; }
+  .sym > img, .sym > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* 히어로 끝(100vh + 240, 스크롤 120vh 뒤) + 228 에서 Overview — 아래 묶음은 시안 숫자 그대로(1395 → …) */
+  .flow { left: 0; top: calc(220vh + (240 + 228 - 1395) * var(--u)); width: 100%; bottom: 0; }
   .abs { position: absolute; }
   /* 마지막 지구 — 이륙 이미지와 같은 카드 → 화면 가득 */
-  .photo-track.end-track { top: calc((12997 + 537.5) * var(--u) + 110vh); height: 170vh; }
-  .photo.end-photo img { filter: none; object-position: 50% 62%; }
-  .end-cta { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 1; display: flex; flex-direction: column; align-items: center; gap: calc(48 * var(--u));
+  .photo-track.end-track { top: calc((16247.95 + 537.5) * var(--u) + 110vh); height: 170vh; }
+  .photo.end-photo img { filter: saturate(.62) brightness(.9); object-position: 50% 62%; }
+  .end-cta { position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%); z-index: 1; display: flex; flex-direction: column; align-items: center; gap: calc(48 * var(--u));
     opacity: clamp(0, calc(var(--p) * 2.5 - 1.5), 1); }
-  .end-mark { font-family: "GT America Expanded", sans-serif; font-weight: 400; font-size: calc(104 * var(--u)); line-height: 1; letter-spacing: 0; white-space: nowrap; }
-  .cta-btn { display: inline-flex; align-items: center; gap: calc(12 * var(--u)); padding: calc(18 * var(--u)) calc(32 * var(--u)); border-radius: 100px; background: #fff; color: #111a23;
-    font-weight: 500; font-size: calc(20 * var(--u)); letter-spacing: calc(-0.4 * var(--u)); text-decoration: none; pointer-events: auto; transition: transform .3s ease, box-shadow .3s ease; }
-  .cta-btn svg { width: calc(20 * var(--u)); height: calc(20 * var(--u)); fill: none; stroke: currentColor; stroke-width: 1.8; }
+  .end-lockup { display: flex; flex-direction: column; align-items: center; gap: calc(28 * var(--u)); }
+  .end-lockup .sym { width: calc(208 * var(--u)); height: calc(208 * var(--u)); }
+  .end-mark { font-family: "Michroma", sans-serif; font-weight: 400; font-size: calc(68 * var(--u)); line-height: 1; letter-spacing: .04em; white-space: nowrap; }
+  .cta-btn { display: inline-flex; align-items: center; gap: 8px; padding: 16px 32px; border-radius: 100px; background: #fff; color: #080b10;
+    font-weight: 600; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; text-decoration: none; pointer-events: auto; transition: transform .3s ease, box-shadow .3s ease; }
+  .cta-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
   .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px -10px rgba(0,0,0,.5); }
-  /* 상단 비행 타임라인 — 화면 위 고정, 좌우 본문 여백 110. 눈에 띄지 않게 얇고 옅게 */
-  .ftop { position: fixed; left: calc(110 * var(--u)); right: calc(110 * var(--u)); top: 22px; z-index: 50; pointer-events: none;
-    opacity: 0; transition: opacity .6s ease; mix-blend-mode: normal; }
-  .ftop.show { opacity: 1; }
-  /* 뒤 콘텐츠와 겹쳐도 읽히게 — 화면 위쪽에 옅은 남색 그라디언트 */
-  .ftop::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 72px; z-index: -1; pointer-events: none;
-    background: linear-gradient(180deg, rgba(10,20,33,.85) 0%, rgba(10,20,33,.55) 50%, rgba(10,20,33,0) 100%); }
-  .ftop__line { position: relative; height: 1px; background: rgba(255,255,255,.14); }
-  .ftop__fill { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--f, 0) * 100%); background: rgba(255,255,255,.55); }
-  .ftop__plane { position: absolute; top: 50%; left: calc(var(--f, 0) * 100%); width: 12px; height: 12px; margin: -6px 0 0 -6px; fill: #fff; transform: rotate(90deg); z-index: 1; }   /* 진행 위치 — 작은 비행기 */
-  .ftop ol { list-style: none; position: relative; height: 0; }
-  .ftop li { position: absolute; top: 0; padding-top: 12px; font-size: 10px; line-height: 1; letter-spacing: -0.02em; color: rgba(178,189,197,.45); white-space: nowrap; transition: color .4s ease; }
-  .ftop li::before { content: ""; position: absolute; top: -3px; width: 5px; height: 5px; border-radius: 50%; background: #3a4654; transition: background .4s ease; }
-  .ftop li:nth-child(1) { left: 0; } .ftop li:nth-child(1)::before { left: 0; }
-  .ftop li:nth-child(2) { left: 50%; transform: translateX(-50%); } .ftop li:nth-child(2)::before { left: 50%; margin-left: -2.5px; }
-  .ftop li:nth-child(3) { right: 0; } .ftop li:nth-child(3)::before { right: 0; }
-  .ftop li.on { color: rgba(255,255,255,.8); } .ftop li.on::before { background: #fff; }
+  /* 메뉴바 — 로고(왼쪽) + Planning · Design · Prototype(오른쪽). 평소엔 숨어 있고 화면 맨 위에 마우스를 올리면 내려온다. 터치 기기는 항상 보인다 */
+  .nav { position: fixed; left: 0; right: 0; top: 0; z-index: 60; display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 calc(116 * var(--u));
+    background: #04070b; border-bottom: 1px solid rgba(255,255,255,.1); transform: translateY(-100%); transition: transform .35s cubic-bezier(.22, .7, .18, 1); }
+  .nav::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 24px; }   /* 숨어 있을 때 마우스를 받는 위쪽 띠 */
+  .nav:hover, .nav:focus-within { transform: none; }
+  @media (hover: none) { .nav { transform: none; } .nav::after { display: none; } }
+  .nav a { color: #fff; text-decoration: none; }
+  .nav__logo { display: flex; align-items: center; gap: 8px; height: 100%; font: 400 14.75px / 1 "Michroma", sans-serif; letter-spacing: .04em; }   /* 심볼–글자 간격: 인트로 · 조합 카드와 같은 비율 */
+  .nav__logo img { width: 26px; height: 26px; }
+  .nav__logo span { position: relative; top: -1px; }
+  .nav__links { display: flex; gap: 48px; height: 100%; }
+  .nav__links a { display: flex; align-items: center; font-size: 14px; font-weight: 500; letter-spacing: -0.01em; opacity: .6; transition: opacity .25s; }
+  .nav__links a:hover, .nav__links a.is-active { opacity: 1; }
+  @media (max-width: 700px) { .nav__links { gap: 16px; } .nav__links a { font-size: 12px; } .nav__logo span { display: none; } }
+  /* 메뉴에서 이동할 때 제목이 메뉴바 아래에 오게 */
+  #overview, #design { scroll-margin-top: calc(170 * var(--u)); }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+  /* 첫 화면(홈)에서는 메뉴바가 바탕 없이 떠 있고, 내려가면 숨는다 */
+  .nav.is-home { transform: none; background: transparent; border-bottom-color: transparent; }
+  .nav { transition: transform .35s cubic-bezier(.22, .7, .18, 1), background-color .35s ease, border-color .35s ease; }
+  .nav__links { transition: opacity .6s ease; }
+  /* 인트로 — 심볼이 로딩되고 글자가 뜬 뒤 메뉴바의 로고 자리로 올라간다. 그동안 스크롤은 잠근다 */
+  html.is-intro { overflow: hidden; }
+  html.is-intro .nav { transform: none; background: transparent; border-bottom-color: transparent; transition: none; }
+  html.is-intro .nav__logo { visibility: hidden; }
+  html.is-intro .nav__links { opacity: 0; }
+  .intro { display: none; position: fixed; inset: 0; z-index: 100; cursor: pointer; }
+  html.is-intro .intro { display: block; }
+  .intro__bg, .intro__center { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .intro__bg { background: #04070b; }
+  .intro__center { display: flex; align-items: center; justify-content: center; }
+  .intro__lock { display: flex; align-items: center; gap: calc(var(--s, 200px) * .16); will-change: transform; }
+  .intro__mark { position: relative; width: var(--s, 200px); height: var(--s, 200px); opacity: 0; will-change: transform; }
+  .intro__mark img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .intro__mark img:last-child { opacity: 0; }
+  /* 로딩처럼 채워지기 — 각 궤도의 꼬리에서 시작하는 부채꼴 마스크를 --sweep 만큼 연다 */
+  @property --sweep { syntax: "<angle>"; inherits: false; initial-value: 360deg; }
+  .intro__mark img:nth-child(1), .intro__mark img:nth-child(2) { -webkit-mask-image: conic-gradient(from var(--from), #000 var(--sweep), transparent var(--sweep)); mask-image: conic-gradient(from var(--from), #000 var(--sweep), transparent var(--sweep)); }
+  .intro__mark img:nth-child(1) { --from: -75deg; }
+  .intro__mark img:nth-child(2) { --from: 105deg; }
+  .intro__word { position: relative; top: calc(var(--s, 200px) / -26); font: 400 calc(var(--s, 200px) * .567) / 1 "Michroma", sans-serif; letter-spacing: .04em; white-space: nowrap; }
+  .intro__word i { display: inline-block; font-style: normal; opacity: 0; }
+
+  /* 비행 타임라인 다이얼 — 화면 오른쪽 가운데 고정. 중심이 화면 밖에 있는 큰 원의 왼쪽 호만 보이고, 스크롤하면 원판이 돌아
+     지금 구간이 가운데 비행기 자리에 온다. 평소엔 글 없이 호만, 호 위에 마우스를 올리면 커지면서 구간 이름이 나타난다. 원판을 잡고 끌면 페이지가 따라 움직인다 */
+  .dial { --k: clamp(1px, calc(var(--u) * 1.2), 1.6px); position: fixed; right: 0; top: 50%; width: calc(200 * var(--k)); height: calc(520 * var(--k)); transform: translateY(-50%);
+    z-index: 50; pointer-events: none; opacity: 0; transform-origin: 100% 50%; transition: opacity .6s ease, transform .4s cubic-bezier(.22, .7, .18, 1); }
+  .dial.show { opacity: 1; }
+  .dial.show:hover, .dial.dragging { transform: translateY(-50%) scale(1.3); }
+  /* 마우스를 받는 자리는 호가 보이는 오른쪽 띠만 — 나머지는 뒤 콘텐츠로 통과 */
+  .dial__hit { fill: transparent; pointer-events: all; cursor: grab; touch-action: none; }
+  .dial.dragging .dial__hit { cursor: grabbing; }
+  .dial:not(.show) .dial__hit { pointer-events: none; }
+  /* 뒤 콘텐츠와 겹쳐도 읽히게 — 오른쪽에 옅은 그늘 */
+  .dial::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 100% 55% at 100% 50%, rgba(4,7,11,.78) 0%, rgba(4,7,11,.45) 55%, rgba(4,7,11,0) 100%); opacity: .6; transition: opacity .3s ease; }
+  .dial.show:hover::before, .dial.dragging::before { opacity: 1; }
+  .dial svg { position: relative; display: block; width: 100%; height: 100%; overflow: hidden;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 13%, #000 87%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 13%, #000 87%, transparent 100%); }
+  .dial__ring { fill: none; stroke: rgba(255,255,255,.24); stroke-width: 1; }
+  .dial__ring--in { stroke: rgba(255,255,255,.1); stroke-dasharray: 2 5; }
+  .dial__tick { stroke: rgba(255,255,255,.3); stroke-width: 1; }
+  .dial__done { fill: none; stroke: #fff; stroke-width: 2; }
+  .dial__dot { fill: #2a3540; stroke: rgba(255,255,255,.4); stroke-width: 1; transition: fill .4s ease, stroke .4s ease; }
+  .dial text { font-family: "Pretendard", sans-serif; font-weight: 600; font-size: var(--dfs, 12px); letter-spacing: .08em; fill: rgba(255,255,255,.55); opacity: 0; transition: fill .4s ease, opacity .25s ease; }
+  .dial.show:hover text, .dial.dragging text { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .dial { transition: none; } }
+  .dial [data-k].on .dial__dot { fill: #fff; stroke: #fff; }
+  .dial [data-k].now text { fill: #fff; }
+  .dial__hole { fill: #04070b; }
+  .dial__plane { fill: #fff; }
+  .dial__needle { stroke: #fff; stroke-width: 1; opacity: .6; }
   /* Enjoy 와 같은 폭 — 왼쪽 238, 1444 × 812.25, 모서리 30.08 */
-  .ife.enjoy-w { left: calc(238 * var(--u)); width: calc(1444 * var(--u)); border-radius: calc(40 * 1444 / 1920 * var(--u)); }
-  .phase-desc.on-photo-desc { position: absolute; top: calc((130 + 196) * var(--u)); z-index: 1;   /* IN FLIGHT 처럼 제목 위쪽에서 196 */
+  .ife.enjoy-w { left: calc(116 * var(--u)); width: calc(1688 * var(--u)); border-radius: calc(40 * 1688 / 1920 * var(--u)); }
+  .phase-desc.on-photo-desc { position: absolute; top: calc(130 * var(--u) + var(--fs-h1) * 1.04 + 32px); z-index: 1;   /* 제목 아래 32 */
     opacity: clamp(0, calc(var(--p) * 2.5 - 1.7), 1); transform: translateY(calc((1 - clamp(0, calc(var(--p) * 2.5 - 1.7), 1)) * 24 * var(--u))); }
   /* BEFORE TAKEOFF — 이륙 이미지 안 위쪽 빈 하늘(왼쪽 110 · 위 130, 아래는 엔진이 있어 피한다). 이미지가 펼쳐질수록 떠오른다 */
-  .phase.on-photo { position: absolute; left: calc(110 * var(--u)); top: calc(130 * var(--u)); bottom: auto; z-index: 1;
+  .phase.on-photo { position: absolute; left: calc(116 * var(--u)); top: calc(130 * var(--u)); bottom: auto; z-index: 1;
     opacity: clamp(0, calc(var(--p) * 2.5 - 1.5), 1); transform: translateY(calc((1 - clamp(0, calc(var(--p) * 2.5 - 1.5), 1)) * 30 * var(--u))); }
   /* Overview 이미지 — 왼쪽은 본문 여백 110, 오른쪽은 화면 끝까지. 왼쪽 모서리만 둥글게 */
-  .ov-img { left: calc(309.2 * var(--u)); right: 0;   /* 워드마크 왼쪽 끝에 맞춤 */
-    height: calc(520 * var(--u)); border-radius: calc(40 * var(--u)) 0 0 calc(40 * var(--u)); overflow: hidden; background: #111a23; }
-  .ov-img img { width: 100%; height: 100%; object-fit: cover; object-position: 30% 50%; filter: saturate(.62) brightness(1.3) contrast(.96); }
-  .ov-img::after { content: ""; position: absolute; inset: 0; background: #5a7494; mix-blend-mode: soft-light; opacity: .5; pointer-events: none; }   /* 프로토타입 지구 배경의 스틸 블루로 — 칙칙하지 않게, 보라 기 없이 */
+  .ov-img { left: calc(116 * var(--u)); right: 0;   /* 글과 같은 선 */
+    height: calc(520 * var(--u)); border-radius: calc(40 * var(--u)) 0 0 calc(40 * var(--u)); overflow: hidden; background: #0d1218; }
+  .ov-img img { width: 100%; height: 100%; object-fit: cover; object-position: 30% 50%; filter: saturate(.55) brightness(.95) contrast(1.04); }
+  .ov-img::after { content: ""; position: absolute; inset: 0; background: #4d6274; mix-blend-mode: soft-light; opacity: .4; pointer-events: none; }   /* 프로토타입 지구 배경의 스틸 블루로 — 칙칙하지 않게, 보라 기 없이 */
   .after { left: 0; width: 100%; top: calc(510vh + 1774.5 * var(--u)); bottom: 0; }   /* 이륙 이미지 끝(4694.5 + 510vh) + 350 에 Boarding(3270) */   /* 이미지 끝(2698.5 + 510vh) + 350 에 Boarding(3270) */   /* 이륙 이미지 끝(2698.5 + 510vh) + 59 에 BEFORE TAKEOFF(2776) */
 
   /* 제목 + 설명 묶음(Frame 75 · 76) */
-  .block { left: calc(110 * var(--u)); display: flex; flex-direction: column; gap: calc(32 * var(--u)); align-items: flex-start; word-break: break-word; }
-  .block h2 { font-weight: 500; font-size: calc(40 * var(--u)); line-height: 1.32; letter-spacing: calc(-0.8 * var(--u)); white-space: nowrap; }
-  .block p { font-weight: 400; font-size: calc(18 * var(--u)); line-height: 1.6; letter-spacing: calc(-0.36 * var(--u)); width: calc(489 * var(--u)); }
+  /* 글자 위계 — 작은 라벨(16) → 큰 헤드라인(40 · 두 줄) → 설명(14 · 오른쪽 단, 헤드라인 아랫선에 맞춤). 작은 글자는 좁은 화면에서도 14px 아래로 줄지 않는다 */
+  .block, .journey { width: calc(1688 * var(--u)); display: grid; grid-template-columns: calc(994 * var(--u)) minmax(0, 1fr); align-content: start; align-items: end; word-break: keep-all; }
+  .block { left: calc(116 * var(--u)); }
+  .eyebrow { grid-column: 1; justify-self: start; margin-bottom: 24px; font-size: 16px; font-weight: 500; line-height: 24px; letter-spacing: -0.01em; color: rgba(255,255,255,.55); white-space: nowrap; }
+  .block h2, .journey h2 { grid-column: 1; grid-row: 2; font-weight: 400; font-size: var(--fs-h2-ko); line-height: 1.18; letter-spacing: -0.02em; }
+  .block p, .journey p { grid-column: 2; grid-row: 2; font-weight: 400; font-size: 14px; line-height: 1.6; letter-spacing: -0.02em; color: rgba(255,255,255,.72); }
 
   /* Rectangle 9 — 이륙 이미지. 스크롤하면 --p(0→1)에 따라 양옆으로 꽉 차고 곡률이 사라진다.
      높이는 그대로 두고, 이미지는 가운데 기준으로 채워서 늘어나도 찌그러지지 않는다 */
   /* Core Principle — 이륙 이미지 아래 228. 길 400vh 안에서 무대(화면 높이)가 붙어 있고, 글 아래 이미지 카드 두 장 위로
      내리면 글 → 타임라인이 한 단계씩 뜬다. 이미지 끝(2179.5 + 110vh) + 228 */
   .cont-track { left: 0; width: 100%; top: calc(2394 * var(--u)); height: 400vh; }   /* Overview 이미지 끝(2166) + 228 */
-  .cont-stage { position: sticky; top: 0; width: 100%; height: 100vh; overflow: hidden; background: #0a1421; }
+  .cont-stage { position: sticky; top: 0; width: 100%; height: 100vh; overflow: hidden; background: #04070b; }
   /* 이미지 둘 — 글 아래 108(130 + 글 143 + 108 = 381)부터 화면 아래 끝까지, 양끝까지 마진 · 틈 · 모서리 없이 반반 이어 붙인다 */
   .cont-stage > .cp-cards { position: absolute; left: 0; top: calc(381 * var(--u)); width: 100%; bottom: 0; z-index: 0; }
-  .cp-card { position: absolute; top: 0; width: 50%; height: 100%; overflow: hidden; background: #111a23; }
+  .cp-card { position: absolute; top: 0; width: 50%; height: 100%; overflow: hidden; background: #0d1218; }
+  .cp-card::before { content: ""; position: absolute; inset: 0; background-size: cover; background-position: 50% 50%; background-repeat: no-repeat; }
+  .cp-card:nth-child(1) { left: 0; } .cp-card:nth-child(2) { right: 0; }
   /* 왼쪽 — 기내 창문 줄(Midjourney). 오른쪽 공항과 같은 남색 톤으로 */
-  .cp-card::before { content: ""; position: absolute; top: 0; bottom: 0; width: 100%;
-    background: linear-gradient(#3b4670, #3b4670), url("img/core-cabin.jpg") 50% 50% / cover no-repeat;
-    background-blend-mode: soft-light, normal;   /* 청록 기를 빼고 공항 사진과 같은 남보라로 물들인다 — 창빛 밝기는 유지 */
-    filter: saturate(.7) brightness(1.02); }
-  .cp-card:nth-child(1) { left: 0; } .cp-card:nth-child(1)::before { left: 0; }
-  .cp-card:nth-child(2) { right: 0; }
-  /* 오른쪽 — 공항 뷰(Midjourney). 레퍼런스처럼 어둡고 차분하게 눌러 남색 톤으로 */
-  .cp-card:nth-child(2)::before { right: 0; width: 100%; background: url("img/core-airport.jpg") 50% 50% / cover no-repeat; filter: saturate(.62) brightness(.62) sepia(.08); }
-  .cp-card::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40%; background: linear-gradient(180deg, rgba(17,26,35,0), rgba(17,26,35,.55)); }
+  .cp-cabin::before { background-image: linear-gradient(#4d6274, #4d6274), url("img/core-cabin.jpg"); background-blend-mode: soft-light, normal;   /* 청록 기를 빼고 공항 사진과 같은 청회색으로 물들인다 — 창빛 밝기는 유지 */
+    filter: saturate(.55) brightness(1); }
+  /* 오른쪽 — 공항 뷰(Midjourney). 어둡고 차분하게 눌러 남색 톤으로 */
+  .cp-airport::before { background-image: url("img/core-airport.jpg"); filter: saturate(.55) brightness(.82); }
+  .cp-card::after { content: ""; position: absolute; inset: 0; background: rgba(4,7,11,.32); }   /* 글이 잘 읽히게 이미지 전체에 딤드 */
+  /* 이미지 위 글 — 제목(Core Principle · 40 · Medium)과 같은 크기, 각 이미지 가운데. 스크롤하면 From in → To out 순서로 떠오른다 */
+  .cp-card b { position: absolute; z-index: 1; left: 50%; top: 50%; translate: -50% -50%; font-weight: 400; font-size: var(--fs-h2); line-height: 1.12; letter-spacing: -0.045em; white-space: nowrap; }
+  .cp-cabin b { opacity: var(--tf, 0); transform: translateY(calc((1 - var(--tf, 0)) * 24 * var(--u))); }
+  .cp-airport b { opacity: var(--tw, 0); transform: translateY(calc((1 - var(--tw, 0)) * 24 * var(--u))); }
   .cont-stage > * { position: relative; z-index: 1; }
-  .cont-stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 30%; pointer-events: none;
-    background: linear-gradient(180deg, rgba(4,8,15,0) 0%, rgba(4,8,15,.5) 100%); }
   /* 이륙 이미지 — Overview 바로 아래(시안 자리 1642, 텍스트 아래 108). 카드(1700 × 1075)로 올라와 화면 가득 펼쳐진 뒤 잠깐(60vh) 머물렀다 지나간다.
      무대 가운데에 카드가 오므로, 접힌 카드가 1642 에 놓이게 길을 둔다 */
   .photo-track { left: 0; width: 100%; top: calc((3929 + 228 + 537.5) * var(--u) + 350vh); height: 160vh; }   /* Core Principle 끝 + 228 에 접힌 카드 */
   .photo-stage { position: sticky; top: 0; width: 100%; height: 100vh; }
   .photo { --p: 0; --q: 0; --h: calc(1075 * var(--u) + (100vh - 1075 * var(--u)) * var(--p));
-    left: calc(110 * (1 - var(--p)) * var(--u)); top: calc((100vh - var(--h)) / 2); width: calc((1700 + 220 * var(--p)) * var(--u)); height: var(--h);
+    left: calc(116 * (1 - var(--p)) * var(--u)); top: calc((100vh - var(--h)) / 2); width: calc((1688 + 232 * var(--p)) * var(--u)); height: var(--h);
     border-radius: calc(40 * (1 - var(--p)) * var(--u)); overflow: hidden; will-change: left, width, height; }
   .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%;
-    filter: saturate(.72) brightness(.92) sepia(.06); }   /* 꼬리 끝부터 바퀴 아래 활주로까지 — 펼쳐져도 둘 다 잘리지 않게. 파란 기를 덜어 웹의 차분한 네이비에 맞춘다 */
+    filter: saturate(.4) brightness(.78); }   /* 꼬리 끝부터 바퀴 아래 활주로까지 — 펼쳐져도 둘 다 잘리지 않게. 파란 기를 덜어 프로토타입의 어두운 청회색에 맞춘다 */
   /* Continuity — 화면 가득 펼쳐진 이미지 왼쪽 위(본문 여백 110, 위 130). 멈춘 뒤 한 번 더 내리면 제목 → 설명(--q) */
-  .journey { position: absolute; left: calc(110 * var(--u)); top: calc(130 * var(--u)); z-index: 1;
-    display: flex; flex-direction: column; gap: calc(32 * var(--u)); align-items: flex-start; }
-  .journey h2 { font-weight: 500; font-size: calc(40 * var(--u)); line-height: 1.32; letter-spacing: calc(-0.8 * var(--u)); white-space: nowrap;
-    opacity: clamp(0, calc(var(--q) * 2), 1); transform: translateY(calc((1 - clamp(0, calc(var(--q) * 2), 1)) * 24 * var(--u))); }
-  .journey p { font-weight: 400; font-size: calc(18 * var(--u)); line-height: 1.6; letter-spacing: calc(-0.36 * var(--u)); white-space: nowrap;
-    opacity: clamp(0, calc(var(--q) * 2 - 1), 1); transform: translateY(calc((1 - clamp(0, calc(var(--q) * 2 - 1), 1)) * 24 * var(--u))); }
-  /* 타임라인 — 이미지 아래쪽, 본문 좌우 여백(110)에 맞춰 화면 폭 가득. 활주로 위는 바탕색으로 살짝 눌러 선이 읽히게.
-     스크롤할수록 한 단계씩: 점 · 라벨이 뜨고(--a1~3), 선은 그다음 점까지 그어진다(--l 0→1) */
-  .jt { position: absolute; left: calc(110 * var(--u)); right: calc(110 * var(--u)); bottom: calc(110 * var(--u)); height: calc(44 * var(--u)); list-style: none; z-index: 2; }   /* 이미지 아래쪽, 좌우 · 아래 모두 110 */
-  .jt::before, .jt::after { content: ""; position: absolute; left: 0; right: 0; top: calc(5 * var(--u)); height: 1px; }
-  .jt::before { background: rgba(255,255,255,.14); opacity: var(--a1, 0); }
-  .jt::after { background: rgba(255,255,255,.7); transform-origin: 0 50%; transform: scaleX(var(--l, 0)); }
-  .jt li { position: absolute; top: 0; padding-top: calc(28 * var(--u)); font-size: calc(16 * var(--u)); line-height: 1; letter-spacing: -0.02em; color: #fff; white-space: nowrap; }
-  .jt li::before { content: ""; position: absolute; top: 0; width: calc(11 * var(--u)); height: calc(11 * var(--u)); border-radius: 50%; background: #fff; }
-  .jt li:nth-child(1) { left: 0; opacity: var(--a1, 0); transform: translateY(calc((1 - var(--a1, 0)) * 12 * var(--u))); }
-  .jt li:nth-child(1)::before { left: 0; }
-  .jt li:nth-child(2) { left: 50%; translate: -50% 0; opacity: var(--a2, 0); transform: translateY(calc((1 - var(--a2, 0)) * 12 * var(--u))); }
-  .jt li:nth-child(2)::before { left: 50%; margin-left: calc(-5.5 * var(--u)); }
-  .jt li:nth-child(3) { right: 0; opacity: var(--a3, 0); transform: translateY(calc((1 - var(--a3, 0)) * 12 * var(--u))); }
-  .jt li:nth-child(3)::before { right: 0; }
+  .journey { position: absolute; left: calc(116 * var(--u)); top: calc(130 * var(--u)); z-index: 1; }
+  .journey .eyebrow, .journey h2 { opacity: clamp(0, calc(var(--q) * 2), 1); transform: translateY(calc((1 - clamp(0, calc(var(--q) * 2), 1)) * 24 * var(--u))); }
+  .journey p { opacity: clamp(0, calc(var(--q) * 2 - 1), 1); transform: translateY(calc((1 - clamp(0, calc(var(--q) * 2 - 1), 1)) * 24 * var(--u))); }
+
+  /* Quick Access — 카드가 한 화면(1080)에 흩어져 떠 있다. 좌표는 1920 기준 · 왼쪽 위가 0 */
+  .feat-track { left: 0; width: 100%; height: calc(1080 * var(--u)); }
+  .feat-card { position: absolute; height: auto; box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 calc(24 * var(--u)) calc(60 * var(--u)) calc(-16 * var(--u)) rgba(0,0,0,.6); border-radius: calc(17 * var(--u)); }
 
   /* BEFORE TAKEOFF */
-  .phase { left: calc(110 * var(--u)); top: calc(2776 * var(--u)); font-family: "GT America Expanded", sans-serif; font-weight: 400; font-size: calc(144 * var(--u)); line-height: 1; letter-spacing: calc(-5.76 * var(--u)); white-space: nowrap; }
-  .phase-desc { left: calc(110 * var(--u)); white-space: nowrap;   /* 두 줄 — 줄바꿈은 문장에서 직접 */ font-weight: 400; font-size: calc(18 * var(--u)); line-height: 1.6; letter-spacing: calc(-0.36 * var(--u)); word-break: break-word; }
+  .phase { left: calc(116 * var(--u)); top: calc(2776 * var(--u)); font-family: "GT America Expanded", sans-serif; font-weight: 300; font-size: var(--fs-h1); line-height: 1.04; letter-spacing: -0.05em; white-space: nowrap; }
+  .phase-desc { left: calc(116 * var(--u)); white-space: nowrap;   /* 두 줄 — 줄바꿈은 문장에서 직접 */ font-weight: 400; font-size: 14px; line-height: 1.6; letter-spacing: -0.02em; color: rgba(255,255,255,.72); word-break: break-word; }
 
   /* Rectangle 10 자리 — IFE 프로토타입 화면을 그대로(1920 × 1080 화면을 1700 폭으로, 모서리 40 → 35.42) */
-  .ife { left: calc(110 * var(--u)); width: calc(1700 * var(--u)); aspect-ratio: 16 / 9; border-radius: calc(40 * 1700 / 1920 * var(--u)); overflow: hidden; background: #000; }
+  .ife { left: calc(116 * var(--u)); width: calc(1688 * var(--u)); aspect-ratio: 16 / 9; border-radius: calc(40 * 1688 / 1920 * var(--u)); overflow: hidden; background: #000; }
   .ife img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
-  /* 모드 선택 — 선택 상태 다섯 장을 겹쳐 두고 차례로 바꾼다(프로토타입 카드 전환처럼 부드럽게) */
-  /* 바탕(.base)은 늘 그대로 두고, 카드 줄(1920 기준 x 66–1854 · y 410–759)만 잘라 낸 위층을 바꾼다.
-     새 장이 이전 장 위에서 떠오르므로 중간에 어두워지지 않는다 */
+  /* 모드 선택 — 상단 탭 화면 네 장을 겹쳐 두고 차례로 바꾼다. 새 장이 이전 장 위에서 떠오르므로 중간에 어두워지지 않는다 */
   .ife.modes img { position: absolute; inset: 0; }
-  .ife.modes .card { clip-path: inset(37.96% 3.44% 29.72% 3.44%); opacity: 0; transition: opacity .5s ease; }
+  .ife.modes .card { opacity: 0; transition: opacity .5s ease; }
   .ife.modes .card.on { opacity: 1; }
 
   /* ENJOY — 1444 폭(Figma Rectangle 11), 16:9, 모서리 40 → 30.08.
      홈 화면(첫 화면 그대로, 스크롤 없음)에서 재생 화면으로 바뀐다 */
   /* 스크롤로만 움직인다 — 화면 높이 + 160vh 짜리 길(기존 쇼잉의 ENJOY 와 같은 길이)(.track) 안에서 화면이 가운데에 붙어 있고, 그 사이 스크롤이 진행도 */
-  .track { left: calc(238 * var(--u)); width: calc(1444 * var(--u)); height: calc(812.25 * var(--u) + 160vh); }
-  .ife.enjoy { position: sticky; top: calc(50vh - 406.125 * var(--u)); left: auto; width: 100%; border-radius: calc(40 * 1444 / 1920 * var(--u)); }
+  .track { left: calc(116 * var(--u)); width: calc(1688 * var(--u)); height: calc(949.5 * var(--u) + 160vh); }
+  .ife.enjoy { position: sticky; top: calc(50vh - 474.75 * var(--u)); left: auto; width: 100%; border-radius: calc(40 * 1688 / 1920 * var(--u)); }
   .zoom { position: absolute; inset: 0; }
   .zoom > img, .home { position: absolute; inset: 0; width: 100%; height: 100%; }
   .zoom .player { opacity: 0; transition: opacity .8s cubic-bezier(.22, .7, .18, 1); }   /* 기존 쇼잉처럼 절반을 넘으면 한 번에, 부드럽게 */
   .ife.enjoy.play .zoom .player { opacity: 1; }
   /* 홈 — 콘텐츠(1920 × 1842) 맨 위 + 상단 바 */
   .home { overflow: hidden; }
-  .home .content { position: absolute; left: 0; top: 0; width: 100%; height: auto; aspect-ratio: 1920 / 1842; }
+  .home .content { position: absolute; inset: 0; width: 100%; height: 100%; }
   .home .header { position: absolute; inset: 0; width: 100%; height: 100%; }
 
   /* IN FLIGHT 밤하늘 띠 — 5904.5(모드 화면 끝) + 175 ~ 6854.5(Enjoy) − 175 */
-  .band { left: 0; top: calc(6079.5 * var(--u)); width: 100%; height: calc(600 * var(--u)); overflow: hidden; background: linear-gradient(90deg, #091e31 0%, #091e31 45%, #031420 80%, #011119 100%); }   /* 이미지 하늘색 — 왼쪽은 밝고 오른쪽으로 갈수록 어둡다 */
+  .band { left: 0; top: calc(6079.5 * var(--u)); width: 100%; height: calc(600 * var(--u)); overflow: hidden; background: linear-gradient(90deg, #091e31 0%, #091e31 45%, #031420 80%, #011119 100%); filter: saturate(.55) brightness(.7); }   /* 이미지 하늘색 — 왼쪽은 밝고 오른쪽으로 갈수록 어둡다 */
   /* 1536 × 768 → 1100 × 550. 비행기 가운데 x 1488 그대로, 세로는 띠 가운데(300)보다 살짝 위(285)로 — 눈으로 보기에 가운데.
      비행기는 x 1262–1714 · y 114–457. 이미지 가장자리(왼쪽 · 위아래)는 바탕으로 스며들게 */
   .band img { position: absolute; left: calc(857 * var(--u)); top: calc(24 * var(--u)); width: calc(1100 * var(--u)); height: calc(550 * var(--u)); max-width: none;
@@ -210,27 +271,27 @@
     -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 0%, #000 18%), linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%); mask-composite: intersect; }
 
   /* Prepare 카드 — 1700 폭 안에 540 × 540 셋 */
-  .arrival { left: calc(110 * var(--u)); width: calc(1700 * var(--u)); height: calc(700 * var(--u)); }
-  .acard { position: absolute; width: calc(540 * var(--u)); height: calc(540 * var(--u));   /* 정사각형 */
-    border-radius: calc(32 * var(--u)); overflow: hidden; background: #111a23; }
+  .arrival { left: calc(116 * var(--u)); width: calc(1688 * var(--u)); height: calc(700 * var(--u)); }
+  .acard { position: absolute; width: calc(536 * var(--u)); height: calc(536 * var(--u));   /* 정사각형 */
+    border-radius: calc(32 * var(--u)); overflow: hidden; background: #0d1218; }
   /* 이미지가 카드 전체를 채우고, 아래쪽만 Navy 그라디언트를 깔아 글이 그 위에 떠 있다 */
-  .acard__img { position: absolute; inset: 0; overflow: hidden; background: #111a23; }   /* 이미지가 없거나 못 읽어도 Navy 면만 */
+  .acard__img { position: absolute; inset: 0; overflow: hidden; background: #0d1218; }   /* 이미지가 없거나 못 읽어도 Navy 면만 */
   .acard__img::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 50%; pointer-events: none;
-    background: linear-gradient(180deg, rgba(17,26,35,0) 0%, rgba(17,26,35,.7) 55%, rgba(17,26,35,.92) 100%); }
-  .acard__img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.22, .7, .18, 1); }
+    background: linear-gradient(180deg, rgba(4,7,11,0) 0%, rgba(4,7,11,.7) 55%, rgba(4,7,11,.92) 100%); }
+  .acard__img img { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(.55) brightness(.82); transition: transform .6s cubic-bezier(.22, .7, .18, 1); }
   .acard__img img.is-broken { visibility: hidden; }
   .acard:hover .acard__img img { transform: scale(1.02); }
   .acard__body { position: absolute; left: 0; right: 0; bottom: 0; padding: calc(40 * var(--u)); display: flex; flex-direction: column; gap: calc(12 * var(--u)); }   /* 아래 · 좌우 40 */
-  .acard h3 { font-weight: 500; font-size: calc(26 * var(--u)); line-height: 1.32; letter-spacing: calc(-0.52 * var(--u)); color: #fff; }
-  .acard p { font-size: calc(16 * var(--u)); line-height: 1.6; letter-spacing: calc(-0.32 * var(--u)); color: #b2bdc5; }
+  .acard h3 { font-weight: 400; font-size: var(--fs-h3-ko); line-height: 1.25; letter-spacing: -0.02em; color: #fff; }
+  .acard p { font-size: 14px; line-height: 22px; letter-spacing: -0.02em; color: rgba(255,255,255,.72); }
   /* 글자 위아래 행간 여백을 덜어, 글의 실제 끝이 카드 가장자리에서 좌우와 같은 40 에 오게 */
   .acard p { margin-bottom: -0.3em; } .acard h3 { margin-top: -0.16em; }
   @media (prefers-reduced-motion: reduce) { .acard__img img { transition: none; } .acard:hover .acard__img img { transform: none; } }
 
   /* Travel 벤토 — 1700 폭 */
-  .travel { left: calc(110 * var(--u)); width: calc(1700 * var(--u)); height: calc(1180 * var(--u)); }
-  .tcard { position: absolute; top: 0; width: calc(830 * var(--u)); border-radius: calc(40 * var(--u)); overflow: hidden; background: #111a23; }
-  .tcard > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(.85); }
+  .travel { left: calc(116 * var(--u)); width: calc(1688 * var(--u)); height: calc(1180 * var(--u)); }
+  .tcard { position: absolute; top: 0; width: calc(824 * var(--u)); border-radius: calc(40 * var(--u)); overflow: hidden; background: #0d1218; }
+  .tcard > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(.55) brightness(.82); }
   .t-left { left: 0; height: calc(680 * var(--u)); }
   .t-right { right: 0; height: calc(1180 * var(--u)); }
   .t-right > img { object-position: 52% 50%; }
@@ -242,78 +303,77 @@
   .phone-screen img { width: 56%; height: auto; filter: brightness(0) invert(1); opacity: .94; }   /* 짙은 QR 을 화면 위에서 흰색으로 */
   /* 세로 카드 아래 항로 — 아래쪽만 Navy 그라디언트 */
   .t-right::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 52%; pointer-events: none;
-    background: linear-gradient(180deg, rgba(17,26,35,0) 0%, rgba(17,26,35,.6) 50%, rgba(17,26,35,.9) 100%); }
+    background: linear-gradient(180deg, rgba(4,7,11,0) 0%, rgba(4,7,11,.6) 50%, rgba(4,7,11,.9) 100%); }
   .route { position: absolute; left: calc(88 * var(--u)); right: calc(88 * var(--u)); bottom: calc(88 * var(--u)); z-index: 1; color: #fff; }
-  .route__line { display: flex; align-items: center; gap: calc(18 * var(--u)); font-size: calc(22 * var(--u)); letter-spacing: -0.02em; }
+  .route__line { display: flex; align-items: center; gap: calc(18 * var(--u)); font-size: 16px; font-weight: 500; line-height: 24px; letter-spacing: -0.01em; }
   .route__line i { flex: 1; height: 1px; background: rgba(255,255,255,.55); }
   .route__line svg { width: calc(22 * var(--u)); height: calc(22 * var(--u)); fill: #fff; transform: rotate(90deg); }
   .route__main { display: flex; justify-content: space-between; align-items: flex-start; margin-top: calc(40 * var(--u)); }
   .route__main > div { display: flex; flex-direction: column; gap: calc(6 * var(--u)); }
   .route__main .r { text-align: right; }
-  .route__main b { font-family: "GT America Expanded", sans-serif; font-weight: 400; font-size: calc(72 * var(--u)); line-height: 1; letter-spacing: 0; }
-  .route__main span { font-size: calc(18 * var(--u)); color: #b2bdc5; }
-  .route__main em { font-style: normal; font-size: calc(18 * var(--u)); color: #b2bdc5; margin-top: calc(10 * var(--u)); }
-  .route__time { display: flex; justify-content: space-between; margin-top: calc(40 * var(--u)); font-size: calc(18 * var(--u)); line-height: 1.5; }
+  .route__main b { font-family: "GT America Expanded", sans-serif; font-weight: 500; font-size: var(--fs-h1); line-height: 1; letter-spacing: 0; }
+  .route__main span { font-size: 14px; line-height: 22px; color: rgba(255,255,255,.72); }
+  .route__main em { font-style: normal; font-size: 14px; line-height: 22px; color: rgba(255,255,255,.72); margin-top: calc(10 * var(--u)); }
+  .route__time { display: flex; justify-content: space-between; margin-top: calc(40 * var(--u)); font-size: 16px; line-height: 24px; }
   .route__time .r { text-align: right; }
-  .route__time small { font-size: calc(15 * var(--u)); color: #b2bdc5; }
+  .route__time small { font-size: 12px; line-height: 16px; color: rgba(255,255,255,.72); }
 
   /* 흰 구간 */
   .on-light { color: #fff; }
 
   /* 디자인 시스템 벤토 — 1700 폭, 간격 20, 모서리 40.
      왼쪽: 로고(836 × 700) · 로고 구성(836 × 340) / 오른쪽: 서체(836 × 340) · 글자 크기(836 × 340) · 컬러(836 × 340) */
-  .bento { left: calc(110 * var(--u)); width: calc(1700 * var(--u)); height: calc(1060 * var(--u)); display: grid; gap: calc(20 * var(--u));
+  .bento { z-index: 1; /* 뒤에 오는 .after 묶음이 아래쪽을 덮어 클릭을 가로채지 않게 */ left: calc(116 * var(--u)); width: calc(1688 * var(--u)); height: calc(1060 * var(--u)); display: grid; gap: calc(20 * var(--u));
     grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr);
     grid-template-areas: "logo logo type type" "logo logo scale scale" "grid grid color color"; }
-  .tile { position: relative; overflow: hidden; border-radius: calc(40 * var(--u)); background: linear-gradient(180deg, #172433 0%, #121d29 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); }
+  .tile { position: relative; overflow: hidden; border-radius: calc(40 * var(--u)); background: linear-gradient(180deg, #11171e 0%, #0b1016 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); }
   /* 카드 안 여백은 상하좌우 모두 44 */
   .tile { --pad: calc(44 * var(--u)); }
-  .tile .lbl { position: absolute; left: var(--pad); top: var(--pad); font-size: calc(16 * var(--u)); line-height: 1.4; letter-spacing: calc(-0.32 * var(--u)); color: #b2bdc5; z-index: 2; }
-  .tile .note { position: absolute; left: var(--pad); right: var(--pad); bottom: var(--pad); font-size: calc(16 * var(--u)); line-height: 1.6; letter-spacing: calc(-0.32 * var(--u)); color: #b2bdc5; z-index: 2; }
-  .tile .note b { display: block; font-weight: 500; font-size: calc(24 * var(--u)); color: #fff; letter-spacing: calc(-0.48 * var(--u)); margin-bottom: calc(6 * var(--u)); }
+  .tile .lbl { position: absolute; left: var(--pad); top: var(--pad); font-size: 12px; font-weight: 600; line-height: 16px; letter-spacing: -0.01em; color: rgba(255,255,255,.55); z-index: 2; }
+  .tile .note { position: absolute; left: var(--pad); right: var(--pad); bottom: var(--pad); font-size: 14px; line-height: 22px; letter-spacing: -0.02em; color: rgba(255,255,255,.72); z-index: 2; }
+  .tile .note b { display: block; font-weight: 600; font-size: 20px; line-height: 32px; color: #fff; letter-spacing: -0.02em; margin-bottom: 4px; }
   .tile .note b:last-child { margin-bottom: 0; }
 
   /* 로고 — 지구 곡면 위 워드마크 */
   /* 지구를 140 내려 지평선이 워드마크 아래로 — 위에 비는 자리는 이미지 하늘색으로 잇는다 */
-  .t-logo { grid-area: logo; background: linear-gradient(90deg, #1c324a 0%, #253a57 50%, #3a5478 100%); }
-  .t-logo > img { position: absolute; left: 0; top: calc(140 * var(--u)); width: 100%; height: 100%; object-fit: cover; object-position: 50% 0;
-    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%); mask-image: linear-gradient(180deg, transparent 0%, #000 14%); }
-  .t-logo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,20,33,.2) 0%, rgba(10,20,33,0) 40%, rgba(10,20,33,.55) 100%); }
-  .t-logo .mark { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); z-index: 2; font-family: "GT America Expanded", sans-serif; font-weight: 400; font-size: calc(104 * var(--u)); line-height: 1; letter-spacing: 0;   /* 실제 로고: Regular · 자간 0 */ white-space: nowrap; }
+  .t-logo { grid-area: logo; background: #05080d; cursor: pointer; }
+  .t-logo > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
   /* 서체 견본 */
-  /* 한 장에 둘 — 영문 SF Pro Text · 한글 Apple SD Gothic Neo(SF Pro 에 없는 한글을 맡는 시스템 서체) */
+  /* 한 장에 둘 — Pretendard 의 영문 · 한글 */
   .t-type { grid-area: type; }
   .faces { position: absolute; left: var(--pad); right: var(--pad); top: var(--pad); bottom: var(--pad); display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--pad); }
   .face { position: relative; }
-  .face .glyph { position: absolute; left: 0; top: 48%; transform: translateY(-50%); font-size: calc(140 * var(--u)); line-height: 1; white-space: nowrap; font-weight: 500; }   /* 서체 이름과 같은 왼쪽 선 */
-  .face .name { position: absolute; bottom: 0; font-weight: 500; font-size: calc(24 * var(--u)); line-height: 1.6; letter-spacing: calc(-0.48 * var(--u)); }
-  /* 글자 안쪽 여백(사이드 베어링)만큼 당겨 잉크가 이름의 첫 글자와 같은 선에 오게 — 실측: Aa 3.73 · 가 5.01 (140 기준) */
-  .face.en .glyph { font-family: "SF Pro Text", sans-serif; letter-spacing: calc(-2.8 * var(--u)); transform: translate(-.0267em, -50%); }
-  .face.ko .glyph { font-family: "Apple SD Gothic Neo", "Pretendard", sans-serif;   /* Mac 이 아니면 함께 배포한 Pretendard 로 */
-    transform: translate(-.0358em, -50%); }
+  .face .glyph { position: absolute; left: 0; top: 48%; transform: translateY(-50%); font-size: min(128px, 170 * var(--u)); line-height: 1; white-space: nowrap; font-weight: 500; }   /* 서체 이름과 같은 왼쪽 선 */
+  .face .name { position: absolute; bottom: 0; font-weight: 400; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; }
+  /* 글자 안쪽 여백(사이드 베어링)만큼 당겨 잉크가 이름의 첫 글자와 같은 선에 오게 — Pretendard Medium: A .0186em · 가 .0332em */
+  .face.en .glyph { font-family: "Pretendard", sans-serif; letter-spacing: -0.06em; transform: translate(-.0186em, -50%); }
+  .face.ko .glyph { font-family: "Pretendard", sans-serif; letter-spacing: -0.02em; transform: translate(-.0332em, -50%); }
 
   /* 컬러 시스템 */
   .t-color { grid-area: color; }
   .swatches { position: absolute; left: var(--pad); right: var(--pad); top: calc(var(--pad) + 52 * var(--u)); bottom: var(--pad); display: grid; grid-template-columns: repeat(6, 1fr); gap: calc(12 * var(--u)); }
   .sw { display: flex; flex-direction: column; gap: calc(12 * var(--u)); }
   .sw i { flex: 1; border-radius: calc(20 * var(--u)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
-  .sw span { font-size: calc(14 * var(--u)); line-height: 1.4; color: #b2bdc5; letter-spacing: -0.02em; }
-  .sw span b { display: block; font-weight: 500; color: #fff; font-size: calc(16 * var(--u)); }
+  .sw span { font-size: 12px; line-height: 16px; color: rgba(255,255,255,.72); letter-spacing: -0.01em; }
+  .sw span b { display: block; font-weight: 600; color: #fff; }
 
-  /* 로고 구성 — 워드마크에 맞춘 안내선 */
+  /* 로고 조합 — 심볼 구조선 + 가로 조합 */
   .t-grid { grid-area: grid; display: grid; place-items: center; }
-  .construct { position: relative; font-family: "GT America Expanded", sans-serif; font-weight: 400; font-size: calc(88 * var(--u)); line-height: .74; letter-spacing: 0; white-space: nowrap; z-index: 2; }
-  .construct i { position: absolute; border-color: rgba(178,189,197,.28); border-style: solid; border-width: 0; }
+  .construct { position: relative; display: flex; align-items: center; gap: calc(20 * var(--u)); font-family: "Michroma", sans-serif; font-weight: 400; font-size: calc(70 * var(--u)); line-height: 1; letter-spacing: .04em; white-space: nowrap; z-index: 2; }
+  .construct > .word { position: relative; top: -.07em; }
+  .construct .sym { width: calc(124 * var(--u)); height: calc(124 * var(--u)); }
+  .construct .sym > svg { overflow: visible; fill: none; stroke: #4d6274; stroke-width: .8; }
+  .construct i { position: absolute; border-color: rgba(169,188,205,.2); border-style: solid; border-width: 0; }
   .construct .h { left: -100vw; right: -100vw; border-top-width: 1px; }
   .construct .v { top: -100vh; bottom: -100vh; border-left-width: 1px; }
-
+  .t-grid .font { position: absolute; right: var(--pad); top: var(--pad); font-size: 12px; font-weight: 600; line-height: 16px; color: rgba(255,255,255,.55); z-index: 2; }
   /* 글자 크기 체계 */
   .t-scale { grid-area: scale; }
-  .rows { position: absolute; left: var(--pad); right: var(--pad); top: calc(var(--pad) + 52 * var(--u)); bottom: var(--pad); display: flex; flex-direction: column; justify-content: space-between; font-family: "SF Pro Text", "Apple SD Gothic Neo", "Pretendard", sans-serif; }
+  .rows { position: absolute; left: var(--pad); right: var(--pad); top: calc(var(--pad) + 52 * var(--u)); bottom: var(--pad); display: flex; flex-direction: column; justify-content: space-between; font-family: "Pretendard", sans-serif; }
   .rows div { display: flex; align-items: baseline; justify-content: space-between; gap: calc(24 * var(--u)); padding-bottom: calc(12 * var(--u)); border-bottom: 1px solid rgba(255,255,255,.08); }
   .rows div:last-child { border-bottom: 0; padding-bottom: 0; }
-  .rows small { font-family: "Pretendard", sans-serif; font-size: calc(14 * var(--u)); color: #6e7c86; letter-spacing: -0.02em; white-space: nowrap; }
+  .rows small { font-family: "Pretendard", sans-serif; font-size: 12px; line-height: 16px; color: rgba(255,255,255,.48); letter-spacing: -0.02em; white-space: nowrap; }
   .rows span { white-space: nowrap; }
 
   /* 벤토 카드는 차례로 떠오른다 */
@@ -334,12 +394,34 @@
 </head>
 <body>
 <!-- 상단 비행 타임라인 — 쇼잉 전체가 하나의 비행처럼. 얇은 선 하나와 작은 점 셋, 스크롤한 만큼 채워진다 -->
-<nav class="ftop" aria-label="비행 단계">
-  <div class="ftop__line"><i class="ftop__fill"></i><svg class="ftop__plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></div>
-  <ol><li data-k="takeoff">BEFORE TAKEOFF</li><li data-k="flight">IN FLIGHT</li><li data-k="landing">BEFORE LANDING</li></ol>
+<div class="intro" aria-hidden="true">
+  <div class="intro__bg"></div>
+  <div class="intro__center"><div class="intro__lock">
+    <span class="intro__mark"><img src="img/logo/in-white.svg" alt=""><img src="img/logo/out-white.svg" alt=""><img src="img/logo/small-white.svg" alt=""></span>
+    <span class="intro__word"><i>M</i><i>O</i><i>M</i><i>E</i><i>N</i></span>
+  </div></div>
+</div>
+<header class="nav">
+  <a class="nav__logo" href="#top" aria-label="MOMEN 처음으로"><img src="img/logo/small-white.svg" alt=""><span>MOMEN</span></a>
+  <nav class="nav__links" aria-label="섹션">
+    <a href="#overview" class="is-active">Planning</a>
+    <a href="#design">Design</a>
+    <a href="#prototype">Prototype</a>
+  </nav>
+</header>
+<nav class="dial" aria-label="비행 단계">
+  <svg viewBox="0 0 200 520" role="img" aria-label="비행 단계 다이얼: 이륙 전, 비행 중, 착륙 전">
+    <circle class="dial__ring" cx="504" cy="260" r="380"/>
+    <circle class="dial__ring dial__ring--in" cx="504" cy="260" r="354"/>
+    <g class="dial__wheel"><path class="dial__done"/></g>
+    <circle class="dial__hole" cx="124" cy="260" r="13"/>
+    <path class="dial__plane" transform="translate(124 260) rotate(180) scale(.82) translate(-12 -12)" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/>
+    <path class="dial__needle" d="M142 260H182"/>
+    <rect class="dial__hit" x="96" y="60" width="104" height="400"/>
+  </svg>
 </nav>
-<main class="page">
-  <!-- 히어로 — 기내 창문, 첫 화면 높이에 꽉. 창문 유리 정가운데 워드마크 -->
+<main class="page" id="top">
+  <!-- 히어로 — 기내 창문, 첫 화면 높이에 꽉 -->
   <header class="abs hero">
     <div class="stage">
       <div class="photo-stack">
@@ -350,78 +432,76 @@
     </div>
   </header>
 
-  <!-- 워드마크 — 히어로 바로 아래 80, In to Out Journey 위 400 -->
-  <h1 class="abs wordmark" aria-label="MOMEN"><span>M</span><span>O</span><span>M</span><span>E</span><span>N</span></h1>
-
   <!-- 히어로 아래 228 에서 본문 시작 — 아래 모든 위치는 이 묶음(.flow) 안에서 시안 숫자 그대로 -->
   <div class="abs flow">
 
   <!-- Overview — 글(1395) 아래 108 에 오른쪽 끝까지 붙은 이미지 카드(1646 – 2166) -->
-  <section class="abs block rv" style="top: calc(1395 * var(--u)); left: calc(309.2 * var(--u))">   <!-- 워드마크 M 의 왼쪽 끝(309.2)에 맞춤 -->
-    <h2>Overview</h2>
-    <p>MOMEN은 좌석에 앉는 순간부터 여행지에 도착한 이후까지, 비행기 안과 밖의 모든 시간을 하나의 여정으로 잇는 항공사 IFE 서비스입니다.</p>
+  <section class="abs block rv" id="overview" style="top: calc(1395 * var(--u))">
+    <span class="eyebrow">Overview</span>
+    <h2>좌석에서 도착지까지,<br>하나의 여정으로 잇다.</h2>
+    <p>MOMEN은 좌석에 앉는 순간부터 여행지에 도착한 이후까지,<br>비행기 안과 밖의 모든 시간을 하나의 여정으로 잇는 항공사 IFE 서비스입니다.</p>
   </section>
   <div class="abs ov-img rv" style="top: calc(1646 * var(--u))"><img src="img/overview-plane.jpg" alt="노을 진 남색 하늘을 나는 여객기"></div>
 
   <!-- Core Principle — 처음부터 화면 가득, 내리면 글 → 타임라인 -->
-  <section class="abs cont-track" aria-label="Core Principle">
+  <section class="abs cont-track" id="principle" aria-label="Core Principle">
     <div class="cont-stage">
       <div class="journey">
-        <h2>Core Principle</h2>
+        <span class="eyebrow">Core Principle</span>
+        <h2>상황에 맞춰,<br>경험이 이어지다.</h2>
         <p>정해진 기능을 오가는 기존 IFE와 달리, MOMEN은 승객의 시간과 상황에 맞춰<br>필요한 경험이 자연스럽게 이어지도록 설계했습니다.</p>
       </div>
-      <div class="cp-cards" aria-hidden="true"><div class="cp-card"></div><div class="cp-card"></div></div>
-      <ol class="jt" aria-label="비행 단계"><li>BEFORE TAKEOFF</li><li>IN FLIGHT</li><li>BEFORE LANDING</li></ol>
+      <div class="cp-cards" aria-hidden="true"><div class="cp-card cp-cabin"><b>From in</b></div><div class="cp-card cp-airport"><b>To out</b></div></div>
     </div>
   </section>
 
 
   <!-- Design System — Core Principle 끝(2394 + 400vh)에서 228, 텍스트 아래 108 에 벤토(1060). 벤토 끝 3929 + 400vh -->
-  <section class="abs block on-light rv" style="top: calc(2622 * var(--u) + 400vh)">
-    <h2>Design System</h2>
-    <p style="width: auto; white-space: nowrap">여정의 모든 순간이 하나의 경험으로 이어지도록, 일관된 컬러와 타이포그래피,<br>컴포넌트 체계를 구축했습니다. 상황과 모드가 달라져도 익숙하고 편안하게 사용할 수 있습니다.</p>
+  <section class="abs block on-light rv" id="design" style="top: calc(2622 * var(--u) + 400vh)">
+    <span class="eyebrow">Design System</span>
+    <h2>모드가 바뀌어도,<br>익숙함을 이어가다.</h2>
+    <p>여정의 모든 순간이 하나의 경험으로 이어지도록,<br>일관된 컬러와 타이포그래피, 컴포넌트 체계를 구축했습니다.<br>상황과 모드가 달라져도 익숙하고 편안하게 사용할 수 있습니다.</p>
   </section>
 
   <div class="abs bento" style="top: calc(2869 * var(--u) + 400vh)">
     <div class="tile t-logo rv">
-      <img src="img/earth.jpg" alt="">
-      <span class="lbl">Logo</span>
-      <p class="mark">MOMEN</p>
-      <p class="note"><b>GT America Expanded</b></p>
+      <canvas role="img" aria-label="MOMEN 심볼이 격자와 원, 윤곽선에서 완성되고 MOMEN 글자가 나타나는 모션"></canvas>
     </div>
     <div class="tile t-type rv">
       <div class="faces">
-        <div class="face en"><span class="lbl" style="left:0; top:0">Typeface</span><p class="glyph">Aa</p><p class="name">SF Pro Text</p></div>
-        <div class="face ko"><p class="glyph">가</p><p class="name">Apple SD Gothic Neo</p></div>
+        <div class="face en"><span class="lbl" style="left:0; top:0">Typeface</span><p class="glyph">Aa</p><p class="name">Pretendard · 영문</p></div>
+        <div class="face ko"><p class="glyph">가</p><p class="name">Pretendard · 한글</p></div>
       </div>
     </div>
     <div class="tile t-color rv">
       <span class="lbl">Color System</span>
       <div class="swatches">
-        <div class="sw"><i style="background:#111A23"></i><span><b>Navy</b>#111A23</span></div>
-        <div class="sw"><i style="background:#324961"></i><span><b>Blue 2</b>#324961</span></div>
-        <div class="sw"><i style="background:#53779F"></i><span><b>Blue 1</b>#53779F</span></div>
+        <div class="sw"><i style="background:#04070B"></i><span><b>Navy</b>#04070B</span></div>
+        <div class="sw"><i style="background:#22313F"></i><span><b>Blue 2</b>#22313F</span></div>
+        <div class="sw"><i style="background:#4D6274"></i><span><b>Blue 1</b>#4D6274</span></div>
         <div class="sw"><i style="background:#FFFFFF"></i><span><b>White</b>#FFFFFF</span></div>
-        <div class="sw"><i style="background:#B2BDC5"></i><span><b>Gray 1</b>#B2BDC5</span></div>
-        <div class="sw"><i style="background:#6E7C86"></i><span><b>Gray 2</b>#6E7C86</span></div>
+        <div class="sw"><i style="background:rgba(255,255,255,.72)"></i><span><b>Text 2</b>White 72%</span></div>
+        <div class="sw"><i style="background:rgba(255,255,255,.48)"></i><span><b>Text 3</b>White 48%</span></div>
       </div>
     </div>
     <div class="tile t-grid rv">
-      <p class="construct">MOMEN<i class="h" style="top:0"></i><i class="h" style="bottom:0"></i><i class="v" style="left:0"></i><i class="v" style="right:0"></i></p>
+      <span class="lbl">Lockup</span>
+      <span class="font">Michroma</span>
+      <div class="construct"><span class="sym cst-sym" aria-hidden="true"><img class="sym__in" src="img/logo/in-white.svg" alt=""><img class="sym__out" src="img/logo/out-white.svg" alt=""><svg viewBox="0 0 240 240"><circle class="g-out" cx="120" cy="120" r="92"/><circle class="g-in" cx="120" cy="120" r="64"/><circle class="g-core" cx="120" cy="120" r="24" stroke-dasharray="3 4"/><path d="M66.5 220.7L173.5 19.3" stroke-dasharray="3 4"/></svg></span><span class="word">MOMEN</span><i class="h" style="top:10%"></i><i class="h" style="bottom:10%"></i><i class="v" style="left:calc(12.4 * var(--u))"></i><i class="v" style="right:0"></i></div>
     </div>
     <div class="tile t-scale rv">
       <span class="lbl">Type Scale</span>
       <div class="rows">
-        <div><span style="font-size: calc(48 * var(--u) * .75); font-weight: 500">Head</span><small>48 · Medium</small></div>
-        <div><span style="font-size: calc(32 * var(--u) * .75); font-weight: 500">Title</span><small>32 · Medium</small></div>
+        <div><span style="font-size: calc(56 * var(--u) * .75); font-weight: 500">Hero</span><small>56 · Medium</small></div>
+        <div><span style="font-size: calc(40 * var(--u) * .75); font-weight: 500">Title</span><small>40 · Medium</small></div>
         <div><span style="font-size: calc(28 * var(--u) * .75); font-weight: 500">Subtitle</span><small>28 · Medium</small></div>
-        <div><span style="font-size: calc(24 * var(--u) * .75)">Body</span><small>24 · Regular</small></div>
+        <div><span style="font-size: calc(22 * var(--u) * .75)">Body</span><small>22 · Regular</small></div>
       </div>
     </div>
   </div>
 
   <!-- 이륙 이미지 — 카드로 올라와 화면 가득 펼쳐진 뒤 지나간다 -->
-  <div class="abs photo-track">
+  <div class="abs photo-track" id="journey">
     <div class="photo-stage">
       <div class="abs photo"><img src="img/takeoff-front.jpg" alt="밤의 활주로에 선 여객기 정면">
         <h2 class="phase on-photo">BEFORE TAKEOFF</h2>
@@ -436,24 +516,25 @@
 
   <!-- BEFORE TAKEOFF 아래(2920)에서 350 -->
   <section class="abs block rv" style="top: calc(3270 * var(--u))">
-    <h2>Boarding</h2>
-    <p>탑승하고 이륙하기 전, 좌석에 앉는 순간부터 경험이 시작됩니다.<br>IFE와 휴대폰을 연동해 기내 경험을 편리하게 이어갈 수 있습니다.</p>
+    <span class="eyebrow">Boarding</span>
+    <h2>자리에 앉는 순간,<br>여정을 시작하다.</h2>
+    <p>탑승하고 이륙하기 전, 좌석에 앉는 순간부터 경험이 시작됩니다.<br>화면 아래 기기 연결에서 QR 코드로 휴대폰을 연결해 경험을 이어갈 수 있습니다.</p>
   </section>
 
   <!-- 텍스트 아래 108 — 화면 높이 956.25(16:9) -->
-  <div class="abs ife rv" style="top: calc(3517 * var(--u))"><img src="img/ife-onboarding.jpg" alt="MOMEN IFE 웰컴 화면 — 32A 님, 환영합니다"></div>
+  <div class="abs ife rv" style="top: calc(3517 * var(--u))"><img src="img/ife-onboarding.jpg" alt="MOMEN IFE 웰컴 화면: 탑승을 환영합니다, 32A 님"></div>
 
   <!-- 웰컴 화면 아래(4473.25)에서 228 -->
   <section class="abs block rv" style="top: calc(4701.25 * var(--u))">
-    <h2>Mode Selection</h2>
-    <p>지금 보내고 싶은 시간을 고르면 화면 구성과 추천,<br>조명과 알림이 해당 모드에 맞춰 한 번에 바뀝니다.</p>
+    <span class="eyebrow">Mode Selection</span>
+    <h2>지금의 시간에 맞춰,<br>화면을 바꾸다.</h2>
+    <p>상단 탭에서 보내고 싶은 시간을 고르면 화면 구성이 그에 맞춰 바뀝니다.<br>엔터테인먼트 · 휴식 · 도착 준비 · 여행은 비행 중 언제든 바꿀 수 있습니다.</p>
   </section>
 
-  <div class="abs ife modes rv" style="top: calc(4948.25 * var(--u))" aria-label="MOMEN IFE 모드 선택 화면" role="img">
+  <div class="abs ife modes rv" style="top: calc(4948.25 * var(--u))" aria-label="MOMEN IFE 상단 탭 화면: 엔터테인먼트, 휴식, 도착 준비, 여행" role="img">
     <img class="base" src="img/ife-mode-enjoy.jpg" alt="">
     <img class="card on" src="img/ife-mode-enjoy.jpg" alt="">
     <img class="card" src="img/ife-mode-rest.jpg" alt="">
-    <img class="card" src="img/ife-mode-work.jpg" alt="">
     <img class="card" src="img/ife-mode-prepare.jpg" alt="">
     <img class="card" src="img/ife-mode-travel.jpg" alt="">
   </div>
@@ -461,13 +542,14 @@
   <!-- 모드 화면 아래(5904.5)에서 350 · 설명은 Figma 그대로 제목 위쪽에서 196 아래, 폭 280 -->
   <!-- IN FLIGHT 구간 구분 — 화면 양옆까지 꽉 찬 하늘과 비행기. 모드 화면과 Enjoy 사이 여백의 가운데에서 시작·끝 -->
   <div class="abs band" aria-hidden="true"><img src="img/inflight-plane.jpg" alt=""></div>
-  <h2 class="abs phase rv" data-stage="flight" style="top: calc(6254.5 * var(--u))">IN FLIGHT</h2>
-  <p class="abs phase-desc rv" style="top: calc(6450.5 * var(--u))">이륙 후에는 세 가지 모드 중 하나를 선택해,<br>원하는 방식으로 기내 시간을 보낼 수 있습니다.</p>
+  <h2 class="abs phase rv" data-stage="flight" style="top: calc(6450.5 * var(--u) - var(--fs-h1) * 1.04 - 32px)">IN FLIGHT</h2>
+  <p class="abs phase-desc rv" style="top: calc(6450.5 * var(--u))">이륙 후에는 보고, 쉬고, 일하며<br>원하는 방식으로 기내 시간을 보낼 수 있습니다.</p>
 
   <!-- 설명 아래(6504.5)에서 350 · Figma Frame 78 / Rectangle 11 — x 238, 텍스트 아래 108 -->
-  <section class="abs block rv" style="top: calc(6854.5 * var(--u)); left: calc(238 * var(--u))">
-    <h2>Enjoy</h2>
-    <p style="width: calc(358 * var(--u))">좋아하는 콘텐츠를 끊김 없이. 영화와 음악, 게임까지 비행 중 즐길 수 있는 콘텐츠를 한곳에 담았습니다.</p>
+  <section class="abs block rv" style="top: calc(6854.5 * var(--u)); left: calc(116 * var(--u))">
+    <span class="eyebrow">Enjoy</span>
+    <h2>보던 장면부터,<br>다시 빠져들다.</h2>
+    <p>좋아하는 영화를 끊김 없이. 이어보기를 누르면 보던 장면부터 바로 이어서 재생됩니다.</p>
   </section>
 
   <!-- 화면이 머무는 동안 스크롤 160vh — 다음 내용은 이 길의 끝(7913.75 + 160vh) 기준으로 잡는다 -->
@@ -475,8 +557,7 @@
     <div class="ife enjoy rv" role="img" aria-label="MOMEN IFE ENJOY 홈에서 이어보기를 눌러 재생 화면으로 넘어가는 장면">
       <div class="zoom">
         <div class="home">
-          <img class="content" src="img/ife-enjoy-content.jpg" alt="">
-          <img class="header" src="img/ife-enjoy-header.png" alt="">
+          <img class="content" src="img/ife-enjoy-home.jpg" alt="">
         </div>
         <img class="player" src="img/ife-enjoy-player.jpg" alt="">
       </div>
@@ -484,40 +565,65 @@
   </div>
 
   <!-- Rest — ENJOY 길의 끝(7913.75 + 160vh)에서 350(Enjoy 와 같은 간격), 텍스트 아래 108 에 화면(Enjoy 와 같은 1444 × 812.25, 왼쪽 238). 끝 9323 -->
-  <section class="abs block rv" style="top: calc(8263.75 * var(--u) + 160vh); left: calc(238 * var(--u))">
-    <h2>Rest</h2>
-    <p style="width: auto; white-space: nowrap">식사 여부와 수면 사운드를 고르면, 잠든 동안 조명과 알림이 스스로 낮아집니다.<br>식사 시간처럼 꼭 필요한 순간에만 깨워, 방해 없이 쉴 수 있습니다.</p>
+  <section class="abs block rv" style="top: calc(8401 * var(--u) + 160vh); left: calc(116 * var(--u))">
+    <span class="eyebrow">Rest</span>
+    <h2>방해 없이,<br>편안히 쉬다.</h2>
+    <p>식사 여부와 사운드를 고르고 잠들기를 누르면,<br>노이즈 캔슬링과 빗소리가 함께 켜집니다.<br>식사를 고른 경우에만 식사 시간에 깨워, 방해 없이 쉴 수 있습니다.</p>
   </section>
-  <div class="abs ife enjoy-w rv" style="top: calc(8510.75 * var(--u) + 160vh)"><img src="img/ife-rest.jpg" alt="MOMEN IFE REST 화면 — 식사 여부, 사운드, 잠들기"></div>
+  <div class="abs ife enjoy-w rv" style="top: calc(8648 * var(--u) + 160vh)"><img src="img/ife-rest.jpg" alt="MOMEN IFE REST 화면 — 식사 여부, 사운드, 잠들기"></div>
+
+  <!-- Work · 설정 · 기내식 — Rest 와 같은 틀(글 → 화면 1444 × 812.25, 간격 350). 한 섹션이 1409.25 씩 차지 -->
+  <section class="abs block rv" style="top: calc(9947.5 * var(--u) + 160vh); left: calc(116 * var(--u))">
+    <span class="eyebrow">Work</span>
+    <h2>쓰던 화면 그대로,<br>크게 이어서 일하다.</h2>
+    <p>노트북이나 태블릿의 창을 좌석 화면에 띄워, 큰 화면으로 이어서 일할 수 있습니다.<br>연결 코드를 입력하면 바로 연결되고, 띄울 창은 목록에서 고릅니다.</p>
+  </section>
+  <div class="abs ife enjoy-w rv" style="top: calc(10194.5 * var(--u) + 160vh)"><img src="img/ife-work.jpg" alt="MOMEN IFE 기기 연결 화면: 노트북 창을 좌석 화면에 띄운 상태" loading="lazy"></div>
+
+  <!-- Quick Access — 모드가 아닌 기능(설정 · 기내식 · 호출 · Wi-Fi · 휴대폰 연결)은 화면 대신 팝업 카드로. 카드가 겹치지 않게 흩어져 떠 있다. 좌우 여백은 좁은 쪽(116)에 맞춘다 -->
+  <section class="abs feat-track" aria-label="Quick Access" style="top: calc(11494 * var(--u) + 160vh)">
+    <div class="abs block rv" style="top: calc(130 * var(--u)); left: calc(116 * var(--u))">
+      <span class="eyebrow">Quick Access</span>
+      <h2>모드를 벗어나지 않고,<br>바로 꺼내 쓰다.</h2>
+      <p>어느 화면에서든 아래 아이콘 하나로 바로 꺼내 쓰는 기능들입니다.<br>보던 화면을 벗어나지 않고 팝업으로 열립니다.</p>
+    </div>
+    <img class="feat-card rv" src="img/feat-phone.png" alt="휴대폰 연결 QR 팝업" style="left: calc(116 * var(--u)); top: calc(400 * var(--u)); width: calc(434 * var(--u)); transition-delay: 0s" loading="lazy">
+    <img class="feat-card rv" src="img/feat-devices.png" alt="기기 연결 · Wi-Fi 팝업" style="left: calc(250 * var(--u)); top: calc(770 * var(--u)); width: calc(288 * var(--u)); transition-delay: 0.08s" loading="lazy">
+    <img class="feat-card rv" src="img/feat-meal.png" alt="기내식 팝업" style="left: calc(580 * var(--u)); top: calc(540 * var(--u)); width: calc(434 * var(--u)); transition-delay: 0.16s" loading="lazy">
+    <img class="feat-card rv" src="img/feat-settings.png" alt="설정 팝업" style="left: calc(1036 * var(--u)); top: calc(400 * var(--u)); width: calc(768 * var(--u)); transition-delay: 0.24s" loading="lazy">
+    <img class="feat-card rv" src="img/feat-call.png" alt="승무원 호출 팝업" style="left: calc(1230 * var(--u)); top: calc(810 * var(--u)); width: calc(360 * var(--u)); transition-delay: 0.32s" loading="lazy">
+  </section>
 
   <!-- BEFORE LANDING — Rest 화면 끝(9345 + 160vh)에서 350. BEFORE TAKEOFF → Boarding 과 같은 간격(350 · 텍스트 아래 108) -->
-  <h2 class="abs phase rv" data-stage="landing" style="top: calc(9673 * var(--u) + 160vh)">BEFORE LANDING</h2>
-  <section class="abs block rv" style="top: calc(10167 * var(--u) + 160vh)">
-    <h2>Prepare</h2>
+  <h2 class="abs phase rv" data-stage="landing" style="top: calc(13068 * var(--u) + 160vh - var(--fs-h1) * 1.04)">BEFORE LANDING</h2>
+  <section class="abs block rv" style="top: calc(13418 * var(--u) + 160vh)">
+    <span class="eyebrow">Prepare</span>
+    <h2>도착하기 전에,<br>준비를 끝내다.</h2>
     <p>도착 전에 필요한 준비를 확인하고,<br>기내에서 미리 완료할 수 있습니다.</p>
   </section>
   <!-- 기능 카드 셋 — 540 × 540 정사각형, 간격 40, 오른쪽으로 갈수록 80 씩 내려가는 계단. 맨 아래 카드 끝 11136 -->
-  <div class="abs arrival" style="top: calc(10414 * var(--u) + 160vh)">
+  <div class="abs arrival" style="top: calc(13665 * var(--u) + 160vh)">
     <article class="acard rv" style="left: 0; top: 0">
       <div class="acard__img"><img src="img/arrival-documents.jpg" alt="" loading="lazy"></div>
       <div class="acard__body"><h3>입국 서류 작성</h3><p>필요한 입국 서류를 확인하고 기내에서 미리 작성합니다.</p></div>
     </article>
-    <article class="acard rv" style="left: calc(580 * var(--u)); top: calc(80 * var(--u)); transition-delay: .12s">
+    <article class="acard rv" style="left: calc(576 * var(--u)); top: calc(80 * var(--u)); transition-delay: .12s">
       <div class="acard__img"><img src="img/arrival-esim.jpg" alt="" loading="lazy"></div>
       <div class="acard__body"><h3>eSIM 구매</h3><p>도착 즉시 사용할 현지 데이터 플랜을 기내에서 미리 준비합니다.</p></div>
     </article>
-    <article class="acard rv" style="left: calc(1160 * var(--u)); top: calc(160 * var(--u)); transition-delay: .24s">
+    <article class="acard rv" style="left: calc(1152 * var(--u)); top: calc(160 * var(--u)); transition-delay: .24s">
       <div class="acard__img"><img src="img/arrival-baggage.jpg" alt="" loading="lazy"></div>
       <div class="acard__body"><h3>수하물 위치 확인</h3><p>착륙 후 수하물의 현재 위치와 수취 정보를 확인합니다.</p></div>
     </article>
   </div>
 
   <!-- Travel — Prepare 카드 끝(11136)에서 228, 다른 섹션처럼 텍스트 아래 108 에 벤토(830 × 680 · 830 × 1180, 간격 40). 끝 12791 -->
-  <section class="abs block rv" style="top: calc(11342 * var(--u) + 160vh)">
-    <h2>Travel</h2>
-    <p style="width: auto; white-space: nowrap">도착 시각과 날씨, 이동 시간에 맞춰 지금 갈 수 있는 장소를 제안합니다.<br>담아 둔 일정은 착륙 후 휴대폰의 여행 보드에서 그대로 이어갑니다.</p>
+  <section class="abs block rv" style="top: calc(14593 * var(--u) + 160vh)">
+    <span class="eyebrow">Travel</span>
+    <h2>착륙 후의 일정까지,<br>미리 담아 두다.</h2>
+    <p>도착 시각과 날씨, 이동 시간에 맞춰 지금 갈 수 있는 장소를 제안합니다.<br>담아 둔 일정은 착륙 후 휴대폰의 여행 보드에서 그대로 이어갑니다.</p>
   </section>
-  <div class="abs travel" style="top: calc(11589 * var(--u) + 160vh)">
+  <div class="abs travel" style="top: calc(14840 * var(--u) + 160vh)">
     <article class="tcard t-left rv">
       <img src="img/travel-phone.jpg" alt="QR 코드가 뜬 아이폰">
       <!-- 화면 — 830 × 680 기준 좌표의 네 모서리에 맞춘 원근(사진 속 화면 각도 그대로). 크기는 카드 폭에 맞춰 JS 로 -->
@@ -534,12 +640,12 @@
   </div>
 
   <!-- 마지막 — Travel 끝(12769 + 160vh)에서 228. 디자인 시스템 로고 카드의 지구가 카드(1700 × 1075)로 올라와 화면 가득 펼쳐지고, 그 위에 MOMEN 체험하기 -->
-  <div class="abs photo-track end-track">
+  <div class="abs photo-track end-track" id="prototype">
     <div class="photo-stage">
       <div class="abs photo end-photo"><img src="img/earth.jpg" alt="새벽빛이 번지는 지구의 곡면">
         <div class="end-cta">
-          <p class="end-mark">MOMEN</p>
-          <a class="cta-btn" href="prototype/index.html" target="_blank" rel="noopener">MOMEN 체험하기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <div class="end-lockup"><span class="sym mk-end" aria-hidden="true"><img class="sym__in" src="img/logo/in-white.svg" alt=""><img class="sym__out" src="img/logo/out-white.svg" alt=""></span><p class="end-mark">MOMEN</p></div>
+          <a class="cta-btn" href="prototype/index.html#onboarding" target="_blank" rel="noopener">MOMEN 체험하기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div>
       </div>
     </div>
@@ -569,30 +675,6 @@
     update();
   })();
 
-  // 워드마크 — 화면 아래로 들어와 가운데에 올 때까지: 자간이 넓게 벌어져 흐릿하던 글자들이 왼쪽부터 한 자씩 올라와 자리를 잡는다(되감으면 다시 흩어진다)
-  (() => {
-    const mark = document.querySelector('.wordmark'), letters = [...mark.children];
-    const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-    const span = (p, a, b) => clamp((p - a) / (b - a));
-    const easeOut = t => 1 - Math.pow(1 - t, 3);
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let ticking = false;
-    const update = () => {
-      ticking = false;
-      const r = mark.getBoundingClientRect(), vh = innerHeight;
-      const p = clamp((vh - r.top) / (vh / 2 + r.height / 2));   // 위쪽 끝이 화면 아래 → 가운데
-      mark.style.setProperty('--ls', ((1 - easeOut(span(p, 0, .9))) * .32).toFixed(4));
-      letters.forEach((el, i) => {
-        const q = easeOut(span(p, .05 + i * .09, .55 + i * .09));
-        el.style.opacity = q.toFixed(3);
-        el.style.transform = `translateY(${((1 - q) * .28).toFixed(4)}em)`;
-        el.style.filter = q > .995 ? 'none' : `blur(${((1 - q) * 14).toFixed(2)}px)`;
-      });
-    };
-    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-    addEventListener('resize', update);
-    update();
-  })();
 
   // Travel 아이폰 화면 — 830 × 680 기준으로 잡은 원근 면을 카드 크기에 맞춘다
   (() => {
@@ -609,10 +691,28 @@
     if (img.complete && img.naturalWidth === 0) broken();
   });
 
-  // 상단 비행 타임라인 — 이륙 이미지가 화면에 붙는 순간 → IN FLIGHT → BEFORE LANDING 을 점 셋(0 · 50 · 100%)에 두고, 사이는 스크롤한 만큼 채운다.
-  //                    Overview 부터 보이고 Design System(흰 구간) 에 들어서면 사라진다
+  // 비행 타임라인 다이얼 — 이륙 이미지가 화면에 붙는 순간 → IN FLIGHT → BEFORE LANDING 을 원판 위 26° 간격에 두고,
+  //                     사이는 스크롤한 만큼 돌린다. Overview 부터 보이고 마지막 지구 앞에서 사라진다
   (() => {
-    const nav = document.querySelector('.ftop'), items = [...nav.querySelectorAll('li')];
+    const nav = document.querySelector('.dial'), wheel = nav.querySelector('.dial__wheel'), done = nav.querySelector('.dial__done');
+    const CX = 504, CY = 260, R = 380, SP = 26, NS = 'http://www.w3.org/2000/svg';
+    const fit = () => nav.style.setProperty('--dfs', (12 * 200 / (nav.offsetWidth || 200)).toFixed(2) + 'px');   // 판 크기와 상관없이 12px
+    addEventListener('resize', fit); fit();
+    const at = (deg, r = R) => [(CX + r * Math.cos(deg * Math.PI / 180)).toFixed(2), (CY + r * Math.sin(deg * Math.PI / 180)).toFixed(2)];   // 180° = 가장 왼쪽
+    const make = (tag, attrs, parent) => { const el = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v)); parent.appendChild(el); return el; };
+    for (let a = 180 - SP * 4; a <= 180 + SP * 2; a += 2) {          // 눈금
+      const [x1, y1] = at(a), [x2, y2] = at(a, R - 8);
+      make('line', { class: 'dial__tick', x1, y1, x2, y2 }, wheel);
+    }
+    const items = ['BEFORE TAKEOFF', 'IN FLIGHT', 'BEFORE LANDING'].map((name, i) => {
+      const a = 180 - i * SP, g = make('g', { 'data-k': i }, wheel), [x, y] = at(a);
+      make('circle', { class: 'dial__dot', cx: x, cy: y, r: 3.5 }, g);
+      make('path', { id: 'dial-arc-' + i, d: `M${at(a - 16, R + 18)}A${R + 18} ${R + 18} 0 0 1 ${at(a + 16, R + 18)}`, fill: 'none' }, g);   // 글자가 호를 따라 아래 → 위
+      const t = make('textPath', { href: '#dial-arc-' + i, startOffset: '50%', 'text-anchor': 'middle' }, make('text', {}, g));
+      t.textContent = name;
+      return g;
+    });
+
     const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
     const docY = el => el.getBoundingClientRect().top + scrollY;
     let A = [];
@@ -624,21 +724,69 @@
            docY(document.querySelector('.end-track')) - vh * .6,                // 마지막 지구 앞에서 사라진다
            docY(document.querySelector('.ov-img')) - vh];                       // Overview 이미지가 들어올 때부터 보인다
     };
+    const sOf = y => {                                                  // 스크롤 위치 → 원판 위치(0 이륙 전 · 1 비행 중 · 2 착륙 전)
+      const span = (a, b) => clamp((y - a) / (b - a));
+      return y < A[0] ? -.5 * (1 - span(A[4], A[0]))                    // 이륙 전: 첫 구간이 아래에서 돌아 들어온다
+        : y < A[1] ? span(A[0], A[1]) : y < A[2] ? 1 + span(A[1], A[2]) : 2 + .4 * span(A[2], A[3]);
+    };
+    const yOf = s => s < 0 ? A[4] + (1 + s / .5) * (A[0] - A[4])        // sOf 의 반대
+      : s < 1 ? A[0] + s * (A[1] - A[0]) : s < 2 ? A[1] + (s - 1) * (A[2] - A[1]) : A[2] + (s - 2) / .4 * (A[3] - A[2]);
     let ticking = false;
     const update = () => {
       ticking = false;
-      const y = scrollY;
-      const f = y < A[1] ? .5 * clamp((y - A[0]) / (A[1] - A[0])) : .5 + .5 * clamp((y - A[1]) / (A[2] - A[1]));
-      nav.style.setProperty('--f', f.toFixed(4));
+      const y = scrollY, s = sOf(y);
+      wheel.setAttribute('transform', `rotate(${(s * SP).toFixed(3)} ${CX} ${CY})`);
+      const e = Math.min(2, Math.max(0, s));                            // 지나온 호
+      done.setAttribute('d', e > 0 ? `M${at(180 - e * SP)}A${R} ${R} 0 0 1 ${at(180)}` : '');
       nav.classList.toggle('show', y > A[4] && y < A[3]);
-      items[0].classList.toggle('on', y >= A[0]);
-      items[1].classList.toggle('on', y >= A[1]);
-      items[2].classList.toggle('on', y >= A[2]);
+      const now = y >= A[2] ? 2 : y >= A[1] ? 1 : 0;
+      items.forEach((g, i) => { g.classList.toggle('on', y >= A[i]); g.classList.toggle('now', i === now); });
     };
     addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
     addEventListener('resize', () => { measure(); update(); });
     addEventListener('load', () => { measure(); update(); });
     measure(); update();
+
+    // 끌어서 스크롤 — 잡은 자리가 손을 따라 돈다(위로 끌면 다음 구간). 끄는 거리 ÷ 화면의 원 반지름 = 돌아간 각도
+    const hit = nav.querySelector('.dial__hit');
+    let drag = null;
+    hit.addEventListener('pointerdown', e => {
+      if (e.button !== 0) return;
+      e.preventDefault(); measure();
+      drag = { id: e.pointerId, y: e.clientY, s: sOf(scrollY), r: R * nav.offsetWidth * 1.3 / 200 };   // 1.3 = 커진 크기
+      try { hit.setPointerCapture(e.pointerId); } catch (_) {}
+      nav.classList.add('dragging');
+    });
+    hit.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const s = drag.s + (drag.y - e.clientY) / drag.r * 180 / Math.PI / SP;
+      const top = clamp(yOf(clamp(s, -.5, 2.4)), A[4] + 1, A[3] - 1);   // 다이얼이 보이는 범위 안에서만
+      scrollTo({ top, behavior: 'instant' });
+    });
+    const release = e => { if (drag && e.pointerId === drag.id) { drag = null; nav.classList.remove('dragging'); } };
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => hit.addEventListener(t, release));
+  })();
+
+  // 메뉴바 — 지금 보는 묶음(Planning: Overview · Core Principle / Design: Design System ~ Travel / Prototype: 마지막 체험 화면)을 밝히고, 첫 화면에선 로고를 띄워 둔다
+  (() => {
+    const nav = document.querySelector('.nav'), links = [...document.querySelectorAll('.nav__links a')], parts = links.map(a => document.querySelector(a.getAttribute('href')));
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      nav.classList.toggle('is-home', scrollY < innerHeight * .5);
+      let now = 0;
+      parts.forEach((el, i) => { if (el.getBoundingClientRect().top <= innerHeight * .5) now = i; });
+      links.forEach((a, i) => { a.classList.toggle('is-active', i === now); if (i === now) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    addEventListener('resize', update);
+    document.querySelectorAll('.nav a').forEach(a => a.addEventListener('click', (e) => {
+      e.preventDefault();                                              // 주소에 #구간 을 남기지 않고 이동만
+      const to = a.getAttribute('href');
+      if (to === '#top') scrollTo({ top: 0 }); else document.querySelector(to).scrollIntoView();
+      if (e.detail) a.blur();                                          // 마우스로 누른 뒤엔 다시 숨게
+    }));
+    update();
   })();
 
   // 스크롤하면 떠오르기
@@ -649,7 +797,241 @@
     document.querySelectorAll('.rv').forEach(el => io.observe(el));
   })();
 
-  // 모드 선택 — 화면이 보이기 시작하면 ENJOY → REST → WORK → PREPARE → TRAVEL 로 넘긴다. 화면 밖에선 멈춘다
+  // 로고 — From In to Out: 안쪽 궤도가 먼저 자리를 잡고 바깥 궤도가 뒤따른다
+  const drawLogo = (sym) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    [[-220, .9, 0], [-180, 1.08, 600]].forEach(([deg, scale, delay], i) =>
+      sym.children[i].animate([{ opacity: 0, transform: `rotate(${deg}deg) scale(${scale})` }, { opacity: 1, transform: 'rotate(0deg) scale(1)' }],
+        { duration: 2200, delay, easing: 'cubic-bezier(.22, .7, .2, 1)', fill: 'backwards' }));
+  };
+  // 마지막 화면의 로고 — 보일 때마다 한 번 그린다
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) drawLogo(document.querySelector('.mk-end')); }, { threshold: .9 })
+    .observe(document.querySelector('.mk-end'));
+
+  // 디자인 시스템 로고 — 글자 없이 심볼이 그려지는 모션(영상처럼 반복). 격자 · 원 · 윤곽이 그려지고 → 끊어 들어가 기준점을 훑고
+  // → 빠져나와 꼬리부터 채워지며 완성되고, 심볼이 올라간 아래에 MOMEN 이 뜬다(세로 조합). 화면 밖에선 멈추고, 누르면 처음부터
+  const makeLogoMotion = (canvas) => {
+    const ctx = canvas.getContext('2d');
+    const D = ['M89.95 176.51 L90.87 176.98 L91.78 177.44 L92.71 177.89 L93.64 178.32 L94.58 178.74 L95.53 179.14 L96.48 179.52 L97.44 179.89 L98.40 180.25 L99.37 180.59 L100.35 180.91 L101.33 181.22 L102.32 181.51 L103.31 181.78 L104.30 182.04 L105.30 182.29 L106.30 182.52 L107.31 182.73 L108.31 182.92 L109.33 183.10 L110.34 183.27 L111.36 183.41 L112.38 183.54 L113.40 183.66 L114.42 183.76 L115.45 183.84 L116.47 183.90 L117.50 183.95 L118.53 183.98 L119.55 184.00 L120.58 184.00 L121.61 183.98 L122.64 183.95 L123.66 183.90 L124.69 183.83 L125.71 183.74 L126.73 183.64 L127.76 183.53 L128.77 183.40 L129.79 183.25 L130.81 183.08 L131.82 182.90 L132.83 182.70 L133.83 182.49 L134.83 182.26 L135.83 182.01 L136.82 181.75 L137.81 181.47 L138.80 181.18 L139.78 180.87 L140.75 180.54 L141.72 180.20 L142.69 179.84 L143.64 179.47 L144.59 179.09 L145.54 178.68 L146.48 178.27 L147.41 177.83 L148.34 177.39 L149.25 176.92 L150.16 176.45 L151.07 175.95 L151.96 175.45 L152.85 174.93 L153.73 174.39 L154.59 173.84 L155.45 173.28 L156.31 172.71 L157.15 172.12 L157.98 171.51 L158.80 170.90 L159.61 170.27 L160.42 169.62 L161.21 168.97 L161.99 168.30 L162.76 167.62 L163.52 166.93 L164.26 166.22 L165.00 165.51 L165.73 164.78 L166.44 164.04 L167.14 163.29 L167.83 162.52 L168.51 161.75 L169.17 160.97 L169.82 160.17 L170.46 159.37 L171.09 158.55 L171.70 157.73 L172.30 156.89 L172.88 156.05 L173.45 155.19 L174.01 154.33 L174.56 153.46 L175.09 152.58 L175.60 151.69 L176.11 150.79 L176.59 149.89 L177.06 148.98 L177.52 148.06 L177.97 147.13 L178.39 146.19 L178.81 145.25 L179.20 144.31 L179.59 143.35 L179.95 142.39 L180.31 141.43 L180.64 140.46 L180.96 139.48 L181.27 138.50 L181.56 137.51 L181.83 136.52 L182.09 135.53 L182.33 134.53 L182.55 133.52 L182.76 132.52 L182.96 131.51 L183.13 130.50 L183.29 129.48 L183.44 128.46 L183.57 127.44 L183.68 126.42 L183.77 125.40 L183.85 124.38 L183.91 123.35 L183.96 122.32 L183.99 121.30 L184.00 120.27 L184.00 119.24 L183.98 118.21 L183.94 117.19 L183.88 116.16 L183.81 115.13 L183.73 114.11 L183.63 113.09 L183.51 112.07 L183.37 111.05 L183.22 110.03 L183.05 109.02 L182.87 108.01 L182.67 107.00 L182.45 106.00 L182.22 104.99 L181.97 104.00 L181.70 103.00 L181.42 102.02 L181.12 101.03 L180.81 100.05 L180.48 99.08 L180.14 98.11 L179.78 97.15 L179.41 96.19 L179.02 95.24 L178.61 94.30 L178.19 93.36 L177.76 92.43 L177.31 91.50 L176.84 90.59 L176.36 89.68 L175.87 88.78 L175.36 87.88 L174.84 87.00 L174.30 86.12 L173.75 85.26 L173.18 84.40 L172.60 83.55 L172.01 82.71 L171.41 81.88 L170.79 81.06 L170.16 80.25 L169.51 79.45 L168.85 78.66 L168.18 77.88 L167.50 77.11 L166.81 76.35 L166.10 75.61 L165.38 74.87 L164.65 74.15 L163.91 73.44 L163.16 72.74 L162.39 72.05 L161.62 71.38 L160.83 70.72 L160.03 70.07 L159.23 69.43 L158.41 68.81 L157.58 68.20 L156.75 67.60 L155.90 67.02 L155.04 66.45 L154.18 65.89 L153.31 65.35 L152.42 64.82 L151.53 64.31 L150.64 63.81 L149.73 63.32 L148.82 62.85 L147.90 62.40 L146.97 61.96 L146.03 61.53 L145.09 61.12 L144.14 60.73 L143.19 60.35 L142.22 59.98 L141.26 59.63 L140.29 59.30 L139.31 58.98 L138.33 58.68 L137.34 58.39 L136.35 58.12 L135.35 57.87 L134.35 57.63 L133.35 57.41 L132.34 57.20 L131.33 57.01 L130.32 56.84 L129.31 56.68 L128.29 56.54 L127.27 56.41 L126.25 56.31 L125.22 56.21 L124.20 56.14 L123.17 56.08 L122.14 56.04 L121.12 56.01 L120.09 56.00 L119.06 56.01 L118.03 56.03 L117.01 56.07 L115.98 56.13 L114.96 56.20 L113.93 56.29 L112.91 56.39 L111.89 56.52 L110.87 56.65 L109.86 56.81 L108.84 56.98 L107.83 57.17 L106.82 57.37 L105.82 57.59 L104.82 57.83 L103.82 58.08 L102.83 58.35 L101.84 58.63 L100.86 58.93 L99.88 59.24 L98.91 59.57 L97.94 59.92 L96.98 60.28 L96.03 60.66 L95.08 61.05 L94.13 61.46 L93.20 61.88 L92.27 62.32 L91.34 62.77 L90.43 63.24 L89.52 63.72 L88.62 64.22 L87.73 64.73 L86.85 65.26 L85.97 65.80 L85.11 66.35 L84.25 66.92 L83.40 67.50 L82.56 68.09 L81.73 68.70 L80.92 69.32 L80.11 69.95 L79.31 70.60 L78.52 71.26 L77.74 71.93 L76.98 72.62 L76.22 73.32 L75.48 74.02 L74.75 74.75 L74.02 75.48 L73.32 76.22 L72.62 76.98 L71.93 77.74 L71.26 78.52 L70.60 79.31 L69.95 80.11 L69.32 80.92 L68.70 81.73 L68.09 82.56 L67.50 83.40 L66.92 84.25 L66.35 85.11 L65.80 85.97 L65.26 86.85 L64.73 87.73 L64.22 88.62 L63.72 89.52 L63.24 90.43 L62.77 91.34 L62.32 92.27 L61.88 93.20 L61.46 94.13 L61.05 95.08 L60.66 96.03 L60.66 96.03 L61.12 95.10 L61.58 94.19 L62.06 93.28 L62.54 92.37 L63.04 91.48 L63.56 90.59 L64.08 89.72 L64.62 88.85 L65.17 87.99 L65.74 87.14 L66.31 86.30 L66.90 85.47 L67.51 84.65 L68.12 83.84 L68.75 83.04 L69.39 82.25 L70.04 81.47 L70.70 80.70 L71.37 79.95 L72.06 79.20 L72.75 78.47 L73.46 77.75 L74.18 77.04 L74.91 76.34 L75.65 75.66 L76.39 74.99 L77.15 74.33 L77.92 73.68 L78.70 73.04 L79.49 72.42 L80.29 71.81 L81.09 71.22 L81.91 70.64 L82.73 70.07 L83.56 69.51 L84.40 68.97 L85.25 68.45 L86.10 67.93 L86.96 67.43 L87.83 66.95 L88.71 66.48 L89.59 66.02 L90.48 65.58 L91.37 65.15 L92.27 64.74 L93.18 64.34 L94.09 63.96 L95.01 63.59 L95.93 63.24 L96.86 62.90 L97.79 62.58 L98.73 62.27 L99.67 61.98 L100.61 61.70 L101.56 61.44 L102.51 61.20 L103.46 60.97 L104.42 60.75 L105.37 60.55 L106.33 60.36 L107.30 60.20 L108.26 60.04 L109.23 59.90 L110.19 59.78 L111.16 59.67 L112.13 59.58 L113.10 59.51 L114.07 59.45 L115.04 59.40 L116.00 59.37 L116.97 59.36 L117.94 59.36 L118.91 59.37 L119.87 59.40 L120.84 59.45 L121.80 59.51 L122.76 59.59 L123.71 59.68 L124.67 59.79 L125.62 59.91 L126.57 60.05 L127.52 60.20 L128.46 60.37 L129.40 60.55 L130.33 60.75 L131.27 60.96 L132.19 61.19 L133.11 61.43 L134.03 61.68 L134.94 61.95 L135.85 62.24 L136.75 62.53 L137.65 62.85 L138.54 63.17 L139.42 63.51 L140.30 63.86 L141.17 64.23 L142.03 64.61 L142.89 65.00 L143.74 65.40 L144.58 65.82 L145.42 66.25 L146.25 66.70 L147.07 67.15 L147.88 67.62 L148.68 68.10 L149.48 68.60 L150.26 69.10 L151.04 69.62 L151.81 70.15 L152.57 70.69 L153.31 71.24 L154.05 71.80 L154.78 72.37 L155.51 72.96 L156.22 73.55 L156.92 74.16 L157.61 74.77 L158.28 75.40 L158.95 76.03 L159.61 76.68 L160.26 77.33 L160.89 78.00 L161.52 78.67 L162.13 79.35 L162.73 80.04 L163.32 80.74 L163.90 81.45 L164.47 82.17 L165.03 82.89 L165.57 83.62 L166.10 84.36 L166.62 85.11 L167.13 85.87 L167.62 86.63 L168.10 87.39 L168.57 88.17 L169.03 88.95 L169.47 89.74 L169.90 90.53 L170.32 91.33 L170.73 92.13 L171.12 92.94 L171.50 93.75 L171.87 94.57 L172.22 95.40 L172.56 96.23 L172.88 97.06 L173.20 97.89 L173.50 98.73 L173.78 99.58 L174.06 100.42 L174.32 101.27 L174.56 102.13 L174.80 102.98 L175.01 103.84 L175.22 104.70 L175.41 105.56 L175.59 106.43 L175.76 107.29 L175.91 108.16 L176.04 109.03 L176.17 109.90 L176.28 110.77 L176.38 111.64 L176.46 112.51 L176.53 113.38 L176.59 114.25 L176.63 115.12 L176.66 115.99 L176.68 116.86 L176.68 117.73 L176.67 118.60 L176.65 119.47 L176.61 120.33 L176.56 121.19 L176.50 122.05 L176.42 122.91 L176.33 123.77 L176.23 124.62 L176.12 125.47 L175.99 126.32 L175.85 127.17 L175.70 128.01 L175.53 128.85 L175.36 129.68 L175.17 130.51 L174.96 131.34 L174.75 132.16 L174.52 132.98 L174.28 133.79 L174.03 134.60 L173.77 135.40 L173.49 136.20 L173.21 136.99 L172.91 137.78 L172.60 138.56 L172.28 139.34 L171.95 140.11 L171.61 140.87 L171.25 141.63 L170.89 142.38 L170.51 143.13 L170.13 143.86 L169.73 144.60 L169.33 145.32 L168.91 146.04 L168.48 146.75 L168.04 147.45 L167.60 148.14 L167.14 148.83 L166.68 149.51 L166.20 150.18 L165.71 150.84 L165.22 151.50 L164.72 152.14 L164.21 152.78 L163.69 153.41 L163.16 154.03 L162.62 154.64 L162.07 155.24 L161.52 155.84 L160.96 156.42 L160.39 157.00 L159.81 157.56 L159.23 158.12 L158.64 158.67 L158.04 159.21 L157.43 159.73 L156.82 160.25 L156.20 160.76 L155.58 161.26 L154.94 161.75 L154.31 162.22 L153.66 162.69 L153.01 163.15 L152.36 163.60 L151.70 164.04 L151.03 164.46 L150.36 164.88 L149.68 165.29 L149.00 165.68 L148.31 166.07 L147.62 166.44 L146.93 166.81 L146.23 167.16 L145.53 167.50 L144.82 167.83 L144.11 168.15 L143.40 168.46 L142.68 168.76 L141.96 169.05 L141.24 169.33 L140.51 169.59 L139.78 169.85 L139.05 170.10 L138.32 170.33 L137.59 170.55 L136.85 170.76 L136.11 170.96 L135.37 171.15 L134.63 171.33 L133.88 171.50 L133.14 171.66 L132.40 171.81 L131.65 171.94 L130.90 172.07 L130.16 172.18 L129.41 172.28 L128.66 172.37 L127.91 172.46 L127.17 172.53 L126.42 172.59 L125.67 172.64 L124.93 172.67 L124.18 172.70 L123.44 172.72 L122.69 172.73 L121.95 172.72 L121.21 172.71 L120.47 172.68 L119.74 172.65 L119.00 172.60 L118.27 172.55 L117.54 172.48 L116.81 172.41 L116.08 172.32 L115.36 172.23 L114.64 172.12 L113.92 172.01 L113.20 171.88 L112.49 171.75 L111.78 171.60 L111.08 171.45 L110.37 171.28 L109.67 171.11 L108.98 170.93 L108.29 170.74 L107.60 170.54 L106.92 170.33 Z','M163.19 38.77 L161.88 38.09 L160.56 37.42 L159.23 36.78 L157.89 36.16 L156.54 35.57 L155.18 34.99 L153.81 34.44 L152.43 33.91 L151.04 33.40 L149.65 32.91 L148.25 32.44 L146.84 32.00 L145.42 31.58 L144.00 31.18 L142.57 30.81 L141.13 30.46 L139.69 30.13 L138.25 29.83 L136.80 29.55 L135.34 29.29 L133.88 29.05 L132.42 28.84 L130.96 28.65 L129.49 28.49 L128.02 28.35 L126.55 28.23 L125.07 28.14 L123.60 28.07 L122.12 28.02 L120.64 28.00 L119.17 28.00 L117.69 28.03 L116.21 28.08 L114.74 28.15 L113.26 28.25 L111.79 28.37 L110.32 28.51 L108.85 28.68 L107.39 28.87 L105.93 29.08 L104.47 29.32 L103.01 29.58 L101.56 29.87 L100.12 30.17 L98.68 30.50 L97.24 30.86 L95.82 31.24 L94.39 31.64 L92.98 32.06 L91.57 32.50 L90.17 32.97 L88.78 33.46 L87.39 33.97 L86.01 34.51 L84.64 35.06 L83.29 35.64 L81.94 36.24 L80.60 36.87 L79.27 37.51 L77.95 38.17 L76.64 38.86 L75.34 39.57 L74.06 40.29 L72.78 41.04 L71.52 41.81 L70.27 42.60 L69.03 43.41 L67.81 44.24 L66.60 45.08 L65.41 45.95 L64.22 46.84 L63.06 47.74 L61.90 48.66 L60.77 49.61 L59.64 50.57 L58.54 51.54 L57.44 52.54 L56.37 53.55 L55.31 54.58 L54.27 55.63 L53.24 56.69 L52.24 57.77 L51.25 58.87 L50.27 59.98 L49.32 61.11 L48.38 62.25 L47.46 63.41 L46.56 64.58 L45.68 65.77 L44.82 66.97 L43.98 68.18 L43.16 69.41 L42.36 70.65 L41.57 71.90 L40.81 73.17 L40.07 74.45 L39.35 75.73 L38.65 77.04 L37.97 78.35 L37.31 79.67 L36.67 81.00 L36.06 82.35 L35.46 83.70 L34.89 85.06 L34.34 86.43 L33.81 87.81 L33.31 89.20 L32.83 90.59 L32.36 92.00 L31.93 93.41 L31.51 94.83 L31.12 96.25 L30.75 97.68 L30.40 99.12 L30.08 100.56 L29.78 102.00 L29.50 103.46 L29.25 104.91 L29.02 106.37 L28.81 107.83 L28.62 109.30 L28.46 110.77 L28.33 112.24 L28.22 113.71 L28.13 115.19 L28.06 116.66 L28.02 118.14 L28.00 119.61 L28.01 121.09 L28.04 122.57 L28.09 124.05 L28.17 125.52 L28.27 126.99 L28.39 128.47 L28.54 129.94 L28.71 131.40 L28.90 132.87 L29.12 134.33 L29.36 135.79 L29.63 137.24 L29.92 138.69 L30.23 140.13 L30.56 141.57 L30.92 143.00 L31.30 144.43 L31.71 145.85 L32.13 147.27 L32.58 148.67 L33.05 150.07 L33.55 151.47 L34.06 152.85 L34.60 154.23 L35.16 155.59 L35.75 156.95 L36.35 158.30 L36.98 159.64 L37.62 160.96 L38.29 162.28 L38.98 163.59 L39.69 164.88 L40.42 166.17 L41.17 167.44 L41.95 168.70 L42.74 169.95 L43.55 171.18 L44.38 172.40 L45.23 173.61 L46.10 174.80 L46.99 175.98 L47.90 177.15 L48.83 178.30 L49.77 179.43 L50.74 180.55 L51.72 181.66 L52.72 182.74 L53.73 183.82 L54.76 184.87 L55.81 185.91 L56.88 186.93 L57.96 187.94 L59.06 188.93 L60.18 189.89 L61.31 190.85 L62.45 191.78 L63.61 192.69 L64.79 193.59 L65.98 194.47 L67.18 195.33 L68.39 196.16 L69.62 196.98 L70.87 197.78 L72.12 198.56 L73.39 199.32 L74.67 200.06 L75.96 200.77 L77.26 201.47 L78.58 202.15 L79.90 202.80 L81.24 203.43 L82.58 204.05 L83.93 204.64 L85.30 205.20 L86.67 205.75 L88.05 206.27 L89.44 206.78 L90.84 207.26 L92.24 207.71 L93.66 208.15 L95.07 208.56 L96.50 208.95 L97.93 209.31 L99.37 209.66 L100.81 209.98 L102.26 210.27 L103.71 210.55 L105.16 210.80 L106.62 211.02 L108.09 211.23 L109.55 211.40 L111.02 211.56 L112.49 211.69 L113.97 211.80 L115.44 211.89 L116.92 211.95 L118.39 211.99 L119.87 212.00 L121.35 211.99 L122.83 211.96 L124.30 211.90 L125.78 211.82 L127.25 211.71 L128.72 211.59 L130.19 211.43 L131.66 211.26 L133.12 211.06 L134.58 210.84 L136.04 210.59 L137.49 210.32 L138.94 210.03 L140.38 209.71 L141.82 209.37 L143.25 209.01 L144.68 208.63 L146.10 208.22 L147.51 207.79 L148.92 207.34 L150.32 206.86 L151.71 206.36 L153.09 205.84 L154.46 205.30 L155.83 204.74 L157.18 204.15 L158.53 203.54 L159.87 202.91 L161.19 202.26 L162.51 201.59 L163.81 200.90 L165.11 200.18 L166.39 199.45 L167.66 198.69 L168.92 197.92 L170.16 197.12 L171.39 196.31 L172.61 195.47 L173.82 194.62 L175.01 193.74 L176.18 192.85 L177.35 191.94 L178.49 191.01 L179.63 190.06 L180.74 189.10 L181.85 188.11 L182.93 187.11 L184.00 186.09 L185.05 185.05 L186.09 184.00 L187.11 182.93 L188.11 181.85 L189.10 180.74 L190.06 179.63 L191.01 178.49 L191.94 177.35 L192.85 176.18 L193.74 175.01 L194.62 173.82 L195.47 172.61 L196.31 171.39 L197.12 170.16 L197.92 168.92 L198.69 167.66 L199.45 166.39 L200.18 165.11 L200.90 163.81 L201.59 162.51 L202.26 161.19 L202.91 159.87 L203.54 158.53 L204.15 157.18 L204.74 155.83 L205.30 154.46 L205.30 154.46 L204.67 155.80 L204.03 157.13 L203.38 158.46 L202.71 159.77 L202.01 161.07 L201.30 162.36 L200.57 163.64 L199.82 164.90 L199.05 166.16 L198.27 167.40 L197.46 168.63 L196.63 169.84 L195.79 171.04 L194.93 172.23 L194.05 173.40 L193.15 174.56 L192.23 175.70 L191.30 176.83 L190.35 177.94 L189.38 179.04 L188.39 180.12 L187.39 181.19 L186.37 182.23 L185.34 183.27 L184.29 184.28 L183.22 185.28 L182.14 186.26 L181.05 187.22 L179.94 188.16 L178.81 189.09 L177.67 189.99 L176.52 190.88 L175.35 191.75 L174.17 192.60 L172.98 193.43 L171.78 194.24 L170.56 195.04 L169.33 195.81 L168.09 196.56 L166.84 197.29 L165.58 198.00 L164.30 198.69 L163.02 199.36 L161.73 200.01 L160.42 200.64 L159.11 201.25 L157.79 201.83 L156.46 202.40 L155.12 202.94 L153.78 203.46 L152.42 203.96 L151.06 204.44 L149.69 204.89 L148.32 205.33 L146.94 205.74 L145.55 206.13 L144.16 206.49 L142.77 206.84 L141.37 207.16 L139.96 207.46 L138.55 207.74 L137.14 207.99 L135.72 208.22 L134.30 208.43 L132.88 208.62 L131.46 208.78 L130.03 208.92 L128.61 209.04 L127.18 209.13 L125.75 209.20 L124.32 209.25 L122.89 209.28 L121.47 209.28 L120.04 209.26 L118.61 209.22 L117.19 209.15 L115.77 209.07 L114.35 208.96 L112.93 208.82 L111.51 208.67 L110.10 208.49 L108.69 208.29 L107.29 208.07 L105.89 207.82 L104.50 207.56 L103.11 207.27 L101.72 206.96 L100.35 206.63 L98.97 206.27 L97.61 205.90 L96.25 205.50 L94.90 205.08 L93.55 204.64 L92.22 204.18 L90.89 203.70 L89.57 203.19 L88.26 202.67 L86.96 202.13 L85.67 201.56 L84.39 200.98 L83.11 200.37 L81.85 199.75 L80.60 199.10 L79.36 198.44 L78.13 197.76 L76.92 197.06 L75.71 196.34 L74.52 195.60 L73.34 194.84 L72.17 194.06 L71.02 193.27 L69.87 192.46 L68.75 191.63 L67.63 190.78 L66.53 189.92 L65.45 189.04 L64.38 188.14 L63.32 187.22 L62.28 186.30 L61.26 185.35 L60.25 184.39 L59.26 183.41 L58.28 182.42 L57.32 181.41 L56.37 180.39 L55.45 179.36 L54.54 178.31 L53.64 177.25 L52.77 176.17 L51.91 175.08 L51.07 173.98 L50.25 172.86 L49.44 171.74 L48.66 170.60 L47.89 169.45 L47.14 168.28 L46.41 167.11 L45.70 165.93 L45.01 164.73 L44.34 163.53 L43.68 162.32 L43.05 161.09 L42.44 159.86 L41.84 158.62 L41.27 157.37 L40.72 156.11 L40.18 154.85 L39.67 153.57 L39.18 152.29 L38.70 151.00 L38.25 149.71 L37.82 148.41 L37.41 147.10 L37.02 145.79 L36.65 144.48 L36.31 143.16 L35.98 141.83 L35.67 140.50 L35.39 139.17 L35.13 137.83 L34.88 136.49 L34.66 135.14 L34.46 133.80 L34.29 132.45 L34.13 131.10 L33.99 129.75 L33.88 128.40 L33.79 127.04 L33.71 125.69 L33.66 124.34 L33.63 122.98 L33.62 121.63 L33.64 120.28 L33.67 118.93 L33.73 117.58 L33.80 116.23 L33.90 114.88 L34.02 113.54 L34.16 112.20 L34.32 110.86 L34.50 109.53 L34.70 108.20 L34.92 106.87 L35.16 105.55 L35.42 104.24 L35.71 102.93 L36.01 101.62 L36.33 100.32 L36.68 99.03 L37.04 97.74 L37.42 96.46 L37.82 95.18 L38.25 93.92 L38.69 92.66 L39.15 91.41 L39.63 90.16 L40.13 88.93 L40.64 87.70 L41.18 86.49 L41.73 85.28 L42.31 84.08 L42.90 82.89 L43.50 81.71 L44.13 80.54 L44.77 79.39 L45.44 78.24 L46.11 77.10 L46.81 75.98 L47.52 74.87 L48.25 73.77 L49.00 72.68 L49.76 71.60 L50.54 70.54 L51.33 69.49 L52.14 68.45 L52.96 67.43 L53.80 66.42 L54.66 65.42 L55.53 64.44 L56.41 63.47 L57.31 62.51 L58.22 61.57 L59.14 60.65 L60.08 59.74 L61.03 58.84 L62.00 57.97 L62.98 57.10 L63.97 56.25 L64.97 55.42 L65.98 54.61 L67.01 53.81 L68.05 53.02 L69.09 52.25 L70.15 51.50 L71.22 50.77 L72.30 50.05 L73.39 49.36 L74.49 48.67 L75.60 48.01 L76.72 47.36 L77.85 46.73 L78.98 46.12 L80.13 45.53 L81.28 44.95 L82.44 44.39 L83.61 43.85 L84.78 43.33 L85.97 42.83 L87.15 42.34 L88.35 41.88 L89.55 41.43 L90.76 41.00 L91.97 40.59 L93.19 40.20 L94.41 39.82 L95.64 39.47 L96.87 39.14 L98.10 38.82 L99.34 38.52 L100.58 38.24 L101.83 37.98 L103.08 37.74 L104.33 37.52 L105.58 37.32 L106.83 37.14 L108.09 36.98 L109.35 36.83 L110.61 36.71 L111.87 36.60 L113.12 36.51 L114.38 36.44 L115.64 36.39 L116.90 36.36 L118.16 36.35 L119.42 36.36 L120.68 36.39 L121.93 36.43 L123.19 36.50 L124.44 36.58 L125.69 36.68 L126.93 36.80 L128.17 36.94 L129.41 37.10 L130.65 37.27 L131.88 37.47 L133.11 37.68 L134.34 37.91 L135.55 38.16 L136.77 38.42 L137.98 38.71 L139.18 39.01 L140.38 39.33 L141.57 39.67 L142.76 40.02 L143.94 40.39 L145.11 40.78 L146.28 41.19 L147.44 41.61 L148.59 42.05 L149.74 42.51 Z'];                         // [안쪽(In), 바깥(Out)] 윤곽 — img/logo 의 심볼과 같은 도형(240 좌표)
+    const C = 120, RAD = Math.PI / 180;
+    const RING = D.map((d, i) => {
+      const n = d.match(/-?\d+(\.\d+)?/g).map(Number), pts = [];
+      for (let k = 0; k + 1 < n.length; k += 2) pts.push([n[k], n[k + 1]]);
+      const len = pts.reduce((s, p, k) => s + Math.hypot(p[0] - pts[(k + 1) % pts.length][0], p[1] - pts[(k + 1) % pts.length][1]), 0);
+      const R = i ? 92 : 64, cut = i ? -62 : 118, tail = i ? 19 : -161;
+      const half = Math.floor(pts.length / 2), edge = (from, to, a) => pts.slice(from, to).reduce((best, p) => {
+        const gap = q => Math.abs(((Math.atan2(q[1] - C, q[0] - C) / RAD - a) % 360 + 540) % 360 - 180);
+        return !best || gap(p) < gap(best) ? p : best; }, null);
+      // 기준점: 잘린 끝 두 점 · 90° 마다 바깥 · 안쪽 가장자리 · 꼬리 끝
+      const quads = (i ? [-90, -180, 90] : [90, 0, -90]);
+      const nodes = [pts[0], pts[pts.length - 1], ...quads.map(a => edge(0, half, a)), ...quads.map(a => edge(half, pts.length, a)), pts[half]];
+      const img = new Image(); img.src = `img/logo/${i ? 'out' : 'in'}-white.svg`;
+      return { path: new Path2D(d), pts, len, R, cut, tail, nodes, img };
+    });
+
+    const clamp = v => Math.min(1, Math.max(0, v));
+    const ramp = (t, a, b) => clamp((t - a) / (b - a));
+    const out = p => 1 - Math.pow(1 - p, 3);
+    const snap = p => p < .5 ? 16 * p ** 5 : 1 - Math.pow(-2 * p + 2, 5) / 2;   // 천천히 → 아주 빠르게 → 천천히
+    const lerp = (a, b, p) => a + (b - a) * p;
+
+    const CUT_IN = 2.6, PULL = 7.0, FILL = 8.2, LOOP = 14.4;
+    const LIFT = [FILL + 1.35, FILL + 2.35], DONE = FILL + 3.2;   // 심볼이 올라가며 글자가 뜬다 · DONE = 완성 상태
+    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    // 끊어 들어간 뒤 카메라가 서는 곳: 안쪽 끝 → 바깥 끝 → 바깥 꼬리 → 중심
+    const STOPS = [
+      { at: mid(RING[0].pts[0], RING[0].pts[RING[0].pts.length - 1]), z: 5.2 },
+      { at: mid(RING[1].pts[0], RING[1].pts[RING[1].pts.length - 1]), z: 5.6 },
+      { at: RING[1].pts[Math.floor(RING[1].pts.length / 2)], z: 4.2 },
+      { at: [C, C], z: 2.3 }
+    ];
+    const MOVES = [[CUT_IN + .75, CUT_IN + 1.5], [CUT_IN + 1.9, CUT_IN + 2.65], [CUT_IN + 3.05, CUT_IN + 3.8]];
+    const camera = t => {
+      if (t < CUT_IN) return { x: C, y: C, z: 1 };
+      if (t >= FILL) {
+        const up = snap(ramp(t, LIFT[0], LIFT[1])), z = (1 + .09 * (1 - out(ramp(t, FILL, FILL + .5)))) * (1 - .18 * up);
+        return { x: C, y: C + .08 * H * up / (K * z), z };            // 심볼을 조금 줄여 위로
+      }
+      let [x, y] = STOPS[0].at, z = STOPS[0].z;
+      MOVES.forEach(([a, b], i) => { const p = snap(ramp(t, a, b)), s = STOPS[i + 1]; x = lerp(x, s.at[0], p); y = lerp(y, s.at[1], p); z = lerp(z, s.z, p); });
+      z *= 1 + .05 * ramp(t, CUT_IN, PULL);
+      const p = snap(ramp(t, PULL, PULL + .85));
+      return { x: lerp(x, C, p), y: lerp(y, C, p), z: lerp(z, 1, p) };
+    };
+
+    let W = 0, H = 0, K = 1;
+    const size = () => {
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      W = canvas.clientWidth; H = canvas.clientHeight; K = Math.min(H / 300, W / 330);
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    const draw = t => {
+      const cam = camera(t), k = K * cam.z;
+      const sx = x => (x - cam.x) * k + W / 2, sy = y => (y - cam.y) * k + H / 2;
+      const line = (x1, y1, x2, y2, color) => { ctx.strokeStyle = color; ctx.beginPath(); ctx.moveTo(sx(x1), sy(y1)); ctx.lineTo(sx(x2), sy(y2)); ctx.stroke(); };
+      ctx.clearRect(0, 0, W, H);
+      ctx.lineWidth = 1;
+      const lines = 1 - ramp(t, FILL, FILL + .7);                       // 구조선이 남아 있는 정도
+
+      // 1) 격자 — 가운데에서 양쪽으로 뻗는다
+      if (lines > 0) {
+        [28, 56, 68, 120, 172, 184, 212].forEach((v, i) => {
+          const p = out(ramp(t, i * .07, .8 + i * .07)) * (t >= FILL ? 1 - out(ramp(t, FILL, FILL + .7)) : 1);
+          if (!p) return;
+          const c = `rgba(169,188,205,${(v === 120 ? .3 : .16) * lines})`, span = 620 * p;
+          line(C - span, v, C + span, v, c); line(v, C - span, v, C + span, c);
+        });
+        // 180° 축
+        const a = out(ramp(t, 1.5, 2.3)) * lines;
+        if (a > 0) { ctx.setLineDash([5, 5]); line(C - 62 * a, C + 117 * a, C + 62 * a, C - 117 * a, `rgba(169,188,205,${.55 * lines})`); ctx.setLineDash([]); }
+        // 2) 두 원(과 두께를 정하는 안쪽 원) — 잘린 끝에서부터 돌며 그려진다
+        [[92, -62, .4, .5], [64, 118, .25, .5], [83, -62, .9, .22], [52, 118, .75, .22], [24, -90, 1.2, .3]].forEach(([r, from, at, alpha], i) => {
+          const p = out(ramp(t, at, at + 1.1));
+          if (!p) return;
+          ctx.strokeStyle = `rgba(169,188,205,${alpha * lines})`;
+          if (i > 1) ctx.setLineDash([3, 5]);
+          ctx.beginPath(); ctx.arc(sx(C), sy(C), r * k, from * RAD, (from + 360 * p) * RAD); ctx.stroke(); ctx.setLineDash([]);
+        });
+        // 중심점
+        ctx.fillStyle = `rgba(255,255,255,${ramp(t, .2, .6) * lines})`;
+        ctx.beginPath(); ctx.arc(sx(C), sy(C), 3, 0, 7); ctx.fill();
+      }
+
+      // 3) 윤곽 — 펜이 따라 돌며 긋고, 옅은 면이 뒤따른다
+      if (lines > 0) RING.forEach((r, i) => {
+        const p = snap(ramp(t, .8 + i * .35, 2.15 + i * .35));
+        if (!p) return;
+        ctx.save(); ctx.translate(sx(0), sy(0)); ctx.scale(k, k);
+        ctx.fillStyle = `rgba(169,191,214,${.1 * ramp(t, 1.9 + i * .3, 2.5 + i * .2) * lines})`; ctx.fill(r.path);
+        ctx.lineWidth = 1.2 / k; ctx.strokeStyle = `rgba(255,255,255,${.85 * lines})`;
+        if (p < 1) ctx.setLineDash([r.len * p, r.len]);
+        ctx.stroke(r.path); ctx.restore();
+      });
+
+      // 4) 기준점과 핸들 — 확대한 동안은 어긋난 점이 제자리로 맞춰진다
+      if (lines > 0) RING.forEach((r, i) => r.nodes.forEach((n, j) => {
+        const born = ramp(t, 1.0 + i * .35 + j * .1, 1.2 + i * .35 + j * .1);
+        if (!born) return;
+        let [x, y] = n;
+        STOPS.slice(0, 3).forEach((s, q) => {
+          if (Math.hypot(n[0] - s.at[0], n[1] - s.at[1]) > 22 || t < CUT_IN) return;
+          const [a, b] = q ? MOVES[q - 1] : [CUT_IN, CUT_IN + .6];
+          const m = 1 - snap(ramp(t, a + .15, b + .25));
+          x += [5, -6, 3, 4][j % 4] * m; y += [-4, 2, 6, -5][j % 4] * m;
+        });
+        const px = sx(x), py = sy(y);
+        if (px < -80 || px > W + 80 || py < -80 || py > H + 80) return;
+        const dx = n[0] - C, dy = n[1] - C, d = Math.hypot(dx, dy), h = 13;   // 핸들 = 접선 방향
+        const hx = -dy / d * h, hy = dx / d * h, hc = `rgba(169,188,205,${.8 * born * lines})`;
+        line(x - hx, y - hy, x + hx, y + hy, hc);
+        ctx.fillStyle = hc;
+        [[x - hx, y - hy], [x + hx, y + hy]].forEach(([a, b]) => { ctx.beginPath(); ctx.arc(sx(a), sy(b), 2.5, 0, 7); ctx.fill(); });
+        const s = 7 + 6 * (1 - out(born));
+        ctx.fillStyle = `rgba(255,255,255,${born * lines})`; ctx.fillRect(px - s / 2, py - s / 2, s, s);
+      }));
+
+      // 5) 완성 — 꼬리에서 밝은 끝으로 채워진다(안쪽 먼저, 바깥이 뒤따른다). 반복 직전에 사라진다
+      const fade = 1 - ramp(t, LOOP - .6, LOOP);
+      RING.forEach((r, i) => {
+        const p = snap(ramp(t, FILL + i * .35, FILL + 1.4 + i * .35));
+        if (!p || !r.img.complete) return;
+        ctx.save(); ctx.globalAlpha = fade; ctx.translate(sx(0), sy(0)); ctx.scale(k, k);
+        if (p < 1) { ctx.beginPath(); ctx.moveTo(C, C); ctx.arc(C, C, 140, (r.tail - 4) * RAD, (r.tail - 4 + 297 * p) * RAD); ctx.closePath(); ctx.clip(); }
+        ctx.drawImage(r.img, 0, 0, 240, 240); ctx.restore();
+      });
+
+      // 6) 워드마크 — 심볼 아래에 한 글자씩 올라온다
+      const fs = 21 * K, gap = fs * .04;
+      ctx.font = `400 ${fs}px Michroma, sans-serif`; ctx.textBaseline = 'alphabetic';
+      const chars = [...'MOMEN'], widths = chars.map(c => ctx.measureText(c).width);
+      let wx = W / 2 - (widths.reduce((a, b) => a + b, 0) + gap * (chars.length - 1)) / 2;
+      chars.forEach((c, i) => {
+        const q = out(ramp(t, FILL + 2 + i * .09, FILL + 2.7 + i * .09));
+        if (q) { ctx.fillStyle = `rgba(255,255,255,${q * fade})`; ctx.fillText(c, wx, H * .8 + fs * .375 + (1 - q) * fs * .35); }
+        wx += widths[i] + gap;
+      });
+    };
+
+    return { size, draw, rings: RING, LOOP, DONE };
+  };
+
+  (() => {
+    const tile = document.querySelector('.t-logo'), canvas = tile.querySelector('canvas');
+    const { size, draw, rings: RING, LOOP, DONE } = makeLogoMotion(canvas);
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let raf = null, t0 = 0, t = 0;
+    const frame = now => { t = ((now - t0) / 1000) % LOOP; draw(t); raf = requestAnimationFrame(frame); };
+    const play = from => { cancelAnimationFrame(raf); t0 = performance.now() - from * 1000; raf = requestAnimationFrame(frame); };
+    const stop = () => { cancelAnimationFrame(raf); raf = null; };
+    new ResizeObserver(() => { size(); draw(still ? DONE : t); }).observe(canvas);
+    if (still) { RING.forEach(r => r.img.addEventListener('load', () => draw(DONE))); document.fonts.load('40px Michroma').then(() => draw(DONE)); return; }
+    new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (raf === null) play(t); } else if (raf !== null) { stop(); if (e.intersectionRatio === 0) t = 0; } }, { threshold: [0, .35] }).observe(tile);
+    tile.addEventListener('click', () => play(0));
+  })();
+
+  // 인트로(약 3초) — 심볼이 로딩되듯 한 번 돌며 채워지고 → MOMEN 글자가 뜨고 → 메뉴바 왼쪽 위(홈 버튼) 자리로 올라가며 첫 화면이 열린다.
+  //                 누르거나 스크롤하면 바로 넘어간다. 메뉴 주소(#…)로 처음 들어오거나 '동작 줄이기'면 건너뛴다
+  (() => {
+    const html = document.documentElement, root = document.querySelector('.intro'), nav = document.querySelector('.nav');
+    const finish = () => { nav.classList.toggle('is-home', scrollY < innerHeight * .5); html.classList.remove('is-intro'); root.remove(); };
+    if (!html.classList.contains('is-intro')) { finish(); return; }
+    scrollTo({ top: 0, behavior: 'instant' });
+    const bg = root.querySelector('.intro__bg'), lock = root.querySelector('.intro__lock');
+    const mark = root.querySelector('.intro__mark'), imgs = [...mark.children], letters = [...root.querySelectorAll('.intro__word i')];
+    root.style.setProperty('--s', Math.min(innerHeight * .2, innerWidth * .8 / 4.56, 220) + 'px');   // 가로 조합 전체 폭 = 심볼 상자의 4.56배
+
+    let timer = 0, centered = 'none', flying = false, over = false;
+    const settle = list => list.forEach(el => el.getAnimations().forEach(a => a.finish()));
+    const fly = (ms) => {
+      if (flying) return;
+      flying = true;
+      settle([mark, ...imgs]);
+      const to = nav.querySelector('.nav__logo img').getBoundingClientRect();
+      const from = mark.getBoundingClientRect(), box = lock.getBoundingClientRect(), k = to.width / from.width;
+      const cx = from.left + from.width / 2, cy = from.top + from.height / 2;
+      lock.style.transformOrigin = `${cx - box.left}px ${cy - box.top}px`;
+      const move = lock.animate([{ transform: 'none' }, { transform: `translate(${to.left + to.width / 2 - cx}px, ${to.top + to.height / 2 - cy}px) scale(${k})` }], { duration: ms, easing: 'cubic-bezier(.7, 0, .2, 1)', fill: 'forwards' });
+      // 작은 심볼은 모양이 조금 넓어 글자 자리도 메뉴바 로고에 맞춰 옮긴다
+      const word = root.querySelector('.intro__word'), tw = nav.querySelector('.nav__logo span');
+      if (tw.offsetWidth) word.animate([{ transform: 'none' }, { transform: `translateX(${(tw.getBoundingClientRect().left - to.left - to.width / 2) / k - (word.getBoundingClientRect().left - cx)}px)` }], { duration: ms, easing: 'cubic-bezier(.7, 0, .2, 1)', fill: 'forwards' });
+      // 작아지면 작은 크기용 심볼(단색 · 두꺼운 버전)로 바꾼다
+      imgs.forEach((img, i) => img.animate([{ opacity: i < 2 ? 1 : 0 }, { opacity: i < 2 ? 0 : 1 }], { duration: ms * .45, delay: ms * .5, fill: 'forwards' }));
+      bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms * .85, delay: ms * .15, easing: 'ease-in-out', fill: 'forwards' });
+      if (!nav.querySelector('.nav__logo span').offsetWidth) root.querySelector('.intro__word').animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms * .5, fill: 'forwards' });
+      move.onfinish = () => { over = true; finish(); };
+    };
+    const assemble = () => {            // 가운데 심볼이 왼쪽으로 비켜서며 글자가 한 자씩 올라온다
+      mark.style.transform = '';
+      mark.animate([{ transform: centered }, { transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.6, 0, .2, 1)', fill: 'backwards' });
+      letters.forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(.35em)' }, { opacity: 1, transform: 'none' }], { duration: 450, delay: 220 + i * 55, easing: 'cubic-bezier(.22, .7, .2, 1)', fill: 'both' }));
+      timer = setTimeout(() => fly(850), 1200);
+    };
+    const load = () => {                // 로딩: 두 궤도가 꼬리부터 채워지며 돌아 제자리에 선다(안쪽 먼저)
+      const m = mark.getBoundingClientRect();
+      centered = `translateX(${innerWidth / 2 - (m.left + m.width / 2)}px) scale(1.35)`;
+      mark.style.transform = centered;
+      mark.style.opacity = 1;
+      imgs.slice(0, 2).forEach((img, i) => img.animate(
+        [{ '--sweep': '0deg', transform: 'rotate(-260deg)', opacity: 0 }, { opacity: 1, offset: .25 }, { '--sweep': '360deg', transform: 'rotate(0deg)', opacity: 1 }],
+        { duration: 1100, delay: i * 140, easing: 'cubic-bezier(.45, .05, .2, 1)', fill: 'backwards' }));
+      timer = setTimeout(assemble, 1350);
+    };
+    const skip = () => {
+      if (over || flying) return;
+      clearTimeout(timer);
+      mark.style.transform = ''; mark.style.opacity = 1;
+      letters.forEach(el => { el.getAnimations().forEach(a => a.cancel()); el.style.opacity = 1; });
+      fly(500);
+    };
+    ['pointerdown', 'keydown', 'wheel', 'touchstart', 'resize'].forEach(type => addEventListener(type, skip, { passive: true }));
+
+    const ready = Promise.all([document.fonts.load('400 40px Michroma'), ...imgs.map(img => img.decode())]).catch(() => {});
+    Promise.race([ready, new Promise(r => setTimeout(r, 1500))]).then(() => { if (!flying) load(); });
+  })();
+
+  // 모드 선택 — 화면이 보이기 시작하면 엔터테인먼트 → 휴식 → 도착 준비 → 여행 순서로 넘긴다. 화면 밖에선 멈춘다
   (() => {
     const box = document.querySelector('.ife.modes');
     const imgs = [...box.querySelectorAll('.card')];
@@ -663,7 +1045,7 @@
       setTimeout(() => prev.classList.remove('on'), 550);      // 다 덮은 뒤에 이전 장을 내린다
     };
     new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !timer) timer = setInterval(next, 1300);
+      if (e.isIntersecting && !timer) timer = setInterval(next, 1600);
       else if (!e.isIntersecting && timer) { clearInterval(timer); timer = null; }
     }, { threshold: .6 }).observe(box);
   })();
@@ -703,28 +1085,28 @@
     update();
   });
 
-  // Core Principle — 글은 섹션이 화면 아래에서 올라오는 동안 미리 뜬다(붙기 전). 붙어 있는 300vh: 타임라인 한 단계씩(.08 · .26 · .44) · 뒤는 머무름
+  // Core Principle — 제목은 섹션이 화면 아래에서 올라오는 동안 미리 뜬다(붙기 전). 붙어 있는 300vh: From in(.12 → .3) · To out(.5 → .68) 이 이미지 위로 차례로 뜬다
   (() => {
     const track = document.querySelector('.cont-track'), stage = track.querySelector('.cont-stage');
     const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
     const span = (p, a, b) => clamp((p - a) / (b - a));
-    const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     const easeOut = t => 1 - Math.pow(1 - t, 3);
     const set = (k, v) => stage.style.setProperty(k, v.toFixed(4));
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { ['--q', '--a1', '--a2', '--a3', '--l'].forEach(k => set(k, 1)); return; }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { ['--q', '--tf', '--tw'].forEach(k => set(k, 1)); return; }
     let ticking = false;
     const update = () => {
       ticking = false;
       const top = track.getBoundingClientRect().top, vh = innerHeight;
       const t = clamp(-top / (track.offsetHeight - vh));
-      set('--q', easeOut(clamp((vh * .85 - top) / (vh * .6))));          // 섹션 위쪽이 화면 85% → 25% 오는 동안 글이 뜬다
-      [.08, .26, .44].forEach((a, i) => set('--a' + (i + 1), easeOut(span(t, a, a + .08))));
-      set('--l', ease(span(t, .14, .26)) * .5 + ease(span(t, .32, .44)) * .5);   // 다음 점이 뜰 때 선이 거기까지
+      set('--q', easeOut(clamp((vh * .85 - top) / (vh * .6))));          // 섹션 위쪽이 화면 85% → 25% 오는 동안 제목이 뜬다
+      set('--tf', easeOut(span(t, .12, .3)));                             // From in
+      set('--tw', easeOut(span(t, .5, .68)));                             // To out
     };
     addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
     addEventListener('resize', update);
     update();
   })();
+
 </script>
 </body>
 </html>
