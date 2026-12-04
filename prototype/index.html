@@ -1779,7 +1779,7 @@
   .ftl__arc path { fill: none; stroke-width: 2; stroke-linecap: round; }
   .ftl__arc .ftl__arc-line { stroke: rgba(170,200,222,.45); }
   .ftl__arc .ftl__arc-fill { stroke: var(--white); filter: drop-shadow(0 0 6px rgba(180,215,235,.8)); }
-  .stage .ftl .ftl__plane { width: 32px; height: 32px; left: var(--ax) !important; top: var(--ay); transform: translate(-50%, -50%) rotate(var(--ar)); }
+  .stage .ftl .ftl__plane { width: 48px; height: 48px; left: var(--ax) !important; top: var(--ay); transform: translate(-50%, -50%) rotate(var(--ar)); }
   .stage .ftl .ftl__mark { left: var(--ax) !important; top: var(--ay); margin: -4px 0 0 -4px; }
   /* 알약 = 메뉴바와 같은 유리 · 200 × 64 · 오른쪽 76 · 로고 줄(48~112). 알약 전체를 누르면 큰 타임라인 창(#pop-time) */
   .stage:not(:has(#onboarding.is-active)) .ftl .ftl__track { display: none; }
@@ -1847,6 +1847,163 @@
   .screen .rmap .leaflet-top.leaflet-right { top: 128px; }
   .screen .av-now { top: 128px; height: 824px; }
   .screen .av-side { top: 128px; height: 824px; }
+  /* 시내 이동 경로: 바깥 카드 없이 전체 그리드(76~1844 · 232~952) — 왼쪽 560 검색 · 오른쪽 목적지 / 경로 */
+  .stage .screen .psheet .rpanel { left: 76px; top: 232px; width: 1768px; height: 720px; padding: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+    display: grid; grid-template-columns: 560px minmax(0, 1fr); grid-template-rows: 64px minmax(0, 1fr) auto; column-gap: 32px; row-gap: 24px; align-content: stretch; }
+  .stage .rpanel > .rtabs { grid-area: 1 / 1; }
+  .stage .rpanel > .rsearch { grid-area: 2 / 1; margin: 0; align-self: start; }
+  .stage .rpanel > .rbody { grid-area: 1 / 2 / 3 / 3; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .stage .rpanel .rbody > * { flex: none; }
+  .stage [data-card="ride"].is-result .rpanel .rrows { flex: 1; }   /* 경로 카드가 남는 높이를 나눠 가짐 */
+  .stage .rpanel .rrows > .rtrip { flex: 1; align-content: center; }
+  .stage .rpanel .rrows > .rtrip:only-child { flex: 0 0 calc(50% - var(--one-gap, 8px)); }   /* 하나뿐이어도 두 장일 때와 같은 높이 */
+  .stage .rpanel > .rfoot { grid-area: 3 / 2; margin: 0; }
+  .stage .rpanel .rsearch__list .rsearch__cap, .stage .rpanel .rsearch__list .rsearch__none { grid-column: 1 / -1; padding: 0; height: 64px; display: flex; align-items: center; }
+  .stage .rpanel .rsearch__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; }
+  .stage [data-card="ride"].is-result .rsearch__list, .stage [data-card="ride"].is-nopath .rsearch__list { display: none; }
+  .stage .rpanel .rsearch__list button { height: 200px; margin: 0; padding: 0 32px; border-radius: var(--r-tile); background: var(--glass-fill); box-shadow: var(--glass-edge); }
+  .stage .rpanel .rsearch__list button + button { margin-top: 0; }
+  .stage .rpanel .rrows { gap: 16px; box-shadow: none; }
+  .stage .rpanel .rtrip { row-gap: 24px; grid-template-columns: 1fr 144px; padding: 32px; column-gap: 32px; border-radius: var(--r-tile); background: var(--glass-fill); box-shadow: var(--glass-edge); }
+  .stage .rpanel .rtrip.is-on { background: var(--sel-fill); box-shadow: var(--sel-edge); }
+  .stage .rpanel .rtrip__img { width: 144px; height: 144px; border-radius: var(--r-card); grid-row: 1 / 4; grid-column: 2; align-self: center; }
+  .stage .rpanel .rhint { padding: 24px 0 0; }
+  .stage .rpanel .rtrip .rtrip__legs { margin-top: 0; }   /* 줄 간격 24 균일 */
+  .stage .screen .shead, .stage #flight-page > .shead { left: 156px; }   /* 뒤로 · 닫기(76~132)와 제목 간격 24 */
+  .stage .screen .etabs { left: 156px; }   /* 뒤로 옆 분류 탭도 같은 간격 */
+  .stage .rpanel > .rfoot { height: 60px; justify-content: center; }   /* 보낸 뒤에도 같은 높이 → 카드 고정 */
+  .stage .rpanel .rfoot .psheet__done { margin: 0; align-items: center; }
+  .stage .screen .asug { margin-top: 16px; }   /* 검색창 → 첫 제목도 섹션 간격(48)과 동일 */
+  /* 출발 · 도착 묶음 입력창 (목적지 검색 · 경로 화면 공통) */
+  .stage .screen .asearch.odbox, .stage .rpanel .rsearch__box { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 0; width: 100%; border-radius: var(--r-tile); background: var(--glass-fill); box-shadow: var(--glass-edge); overflow: hidden; }
+  .stage .screen .odbox .odbox__row, .stage .rpanel .rsearch__box .rsearch__bar { display: flex; align-items: center; gap: 16px; width: auto; height: 80px; margin: 0; padding: 0 24px; border-radius: 0; background: none; box-shadow: none; }
+  .stage .screen .odbox .odbox__row + .odbox__row, .stage .rpanel .rsearch__box .rsearch__bar + .rsearch__bar { background-image: linear-gradient(var(--hairline), var(--hairline)); background-size: calc(100% - 68px) 1px; background-position: 68px 0; background-repeat: no-repeat; }
+  .stage .screen .odbox label.odbox__row:focus-within, .stage .rpanel .rsearch__box .rsearch__bar:focus-within { background-color: var(--sel-fill); box-shadow: none; }
+  .stage .screen .odbox::after, .stage .rpanel .rsearch__box::after { content: ""; position: absolute; left: 37px; top: 54px; height: 52px; border-left: 2px dotted rgba(255,255,255,.36); pointer-events: none; }
+  .stage .screen .odbox input { height: 80px; }
+  .stage .screen .odbox__val { flex: 1; }
+  .stage .screen .odbox__tag { color: var(--text-2); }
+  .stage .screen .asug__grid button { height: 112px; gap: 12px; }
+  .stage #prepare .psheet__card > .cat__head, .stage #travel .psheet__card > .cat__head, .stage #prepare .pdet > .cat__head, .stage #travel .pdet > .cat__head, .stage #shop-page .pscroll > .cat__head, .stage #shop-page .pdet > .cat__head { margin-left: 80px; }   /* 뒤로 · 닫기와 제목 간격 24 */
+  /* 목적지 추천: 지도 웹처럼 핀 + 이름의 한 줄 목록 (카드 없음) */
+  .stage .screen .asug section { gap: 8px; }
+  .stage .screen .asug__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; }
+  .stage .screen .asug__grid button, .stage .rpanel .rsearch__list button { flex-direction: row; align-items: center; justify-content: flex-start; gap: 20px; height: 80px; margin: 0; padding: 0 24px; border-radius: 0; background: none; box-shadow: inset 0 -1px 0 var(--hairline); }
+  .stage .screen .asug__grid button img, .stage .rpanel .rsearch__list button img { width: 28px; height: 28px; flex: none; opacity: .6; }
+  .stage .screen .asug__grid button .t24 { margin-left: auto; }
+  .stage .screen .asug__grid button:active, .stage .rpanel .rsearch__list button:active { background: var(--sel-fill); }
+  .stage .rpanel .rsearch__list { grid-template-columns: minmax(0, 1fr); gap: 0; align-content: start; }
+  /* 하단 메뉴 72 (터치 72×72 · 아이콘 36) · 바닥 32 · 위 내용과 24 */
+  .stage .screen .nav-right.nav--pill.icon-group { top: 976px; height: 72px; padding: 0 16px; gap: 32px; }
+  .stage .screen .nav-right.nav--pill.icon-group .igb { width: 72px; height: 72px; }
+  .stage .screen .nav-right.nav--pill.icon-group .igb .ico { width: 36px; height: 36px; }
+  .stage.has-kb .screen .nav-right.nav--pill.icon-group { visibility: hidden; }
+  .stage #travel .hub.prep { grid-template-columns: 860px minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); }   /* 왼쪽 큰 칸 + 오른쪽 위아래 두 칸 */
+  .stage #enjoy-hub .hub, .stage #prepare .hub, .stage #travel .hub { top: 212px; height: 732px; }   /* 탭(~180) 32 · 카드 212~944 · 32 · 메뉴바(976) */
+  /* 상세 화면도 아래 944 (메뉴바 976 과 32) */
+  .stage .screen .psheet .rpanel { height: 712px; }
+  .stage .screen .ap { height: 712px; }
+  .stage #work:not(.is-full) .hub.work { height: 712px; }
+  .stage .screen .av-now, .stage .screen .av-side { height: 816px; }
+  /* 여행 첫 화면 · 가볼 만한 곳 카드 이미지 (딤: 엔터테인먼트 영화 카드와 같은 값) */
+  .stage #travel .hub .ptile[data-tpage="place"] { background: linear-gradient(180deg, rgba(4,6,9,.45) 0%, rgba(4,6,9,0) 28%, rgba(4,6,9,0) 45%, rgba(4,6,9,.7) 100%), linear-gradient(rgba(4,6,9,.4), rgba(4,6,9,.4)), url(assets/travel-paris.jpg) 68% center / cover no-repeat; }
+  .stage #travel .hub .ptile[data-tpage="time"] { background: linear-gradient(180deg, rgba(4,6,9,.45) 0%, rgba(4,6,9,0) 28%, rgba(4,6,9,0) 45%, rgba(4,6,9,.7) 100%), linear-gradient(rgba(4,6,9,.4), rgba(4,6,9,.4)), url(assets/travel-info.jpg) center 48px / 100% auto no-repeat #02131a; }   /* 제목이 조명 선과 겹치지 않게 48 내림 */
+  /* 시작 화면 타임라인 양끝: 넓은 글꼴 공항 코드 + 아래 도시명 (좌우 여백 76) */
+  .stage:has(#onboarding.is-active) .ftl .ftl__end { gap: 12px; color: var(--white); top: calc(var(--ay) - 140px); }
+  .stage:has(#onboarding.is-active) .ftl .ftl__end b { font-family: inherit; font-size: 32px; font-weight: 500; line-height: 1; letter-spacing: -0.01em; }
+  .stage:has(#onboarding.is-active) .ftl .ftl__end span { order: 0; }
+  /* 시작 화면: 환영 글 → 바로 아래 시작하기 (간격 64) */
+  .stage #onboarding .ob-welcome { top: 264px; }
+  .stage #onboarding .ob-go { top: 376px; width: 176px; height: 64px; gap: 8px; font-size: var(--fs-s); }
+  .stage #onboarding .ob-go img { width: 24px; height: 24px; }
+  /* 제목 위 영문 인사 (본문 크기) — 제목 · 버튼 자리는 그대로, 영문 화면에서는 제목과 겹쳐 숨김 */
+  .stage #onboarding .ob-welcome { top: 218px; gap: 24px; }
+  .stage #onboarding .ob-eyebrow { margin: 0; font-size: var(--fs-s); line-height: 1; letter-spacing: -0.01em; color: var(--text-2); }
+  html[lang="en"] .stage #onboarding .ob-eyebrow { visibility: hidden; }
+  /* 시작하기: 어두운 배경용 유리 버튼 (옅은 흰 채움 + 가는 테두리 · 흰 글자) */
+  .stage #onboarding .ob-go { background: rgba(255,255,255,.1); color: var(--white); box-shadow: inset 0 0 0 1px rgba(255,255,255,.24); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+  .stage #onboarding .ob-go img { filter: brightness(0) invert(1); }
+  .stage #onboarding .ob-go:active { background: rgba(255,255,255,.2); }
+  /* 시작 화면: 타임라인 동그라미는 표시만 (눌러도 창 없음) */
+  .stage:not(.tl-detail):has(#onboarding.is-active) .ftl .ftl__mark, .stage:not(.tl-detail):has(#onboarding.is-active) .ftl .ftl__mark * { pointer-events: none !important; }
+  .stage:not(.tl-detail):has(#onboarding.is-active) .ftl .ftl__mark::before { content: none; }
+  /* ───── 지구 위 자세한 타임라인 (남은 시간 알약) ───── */
+  .stage .tld, .stage .tld-close { display: none; }
+  .stage.tl-detail #onboarding .ob-welcome, .stage.tl-detail #onboarding .ob-go { display: none; }
+  /* 위계 · 자리 = 시작 화면 (보조 22 → 24 → 제목 48 → 버튼) */
+  .stage.tl-detail #onboarding .tld { display: flex; flex-direction: column; align-items: center; gap: 24px; left: 76px; width: 1768px; top: 218px; }
+  .stage .tld p { margin: 0; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .stage .tld__cap { font-size: var(--fs-s); letter-spacing: -0.01em; color: var(--text-2); }
+  .stage .tld .tld__left { font-size: var(--fs-welcome); font-weight: 500; color: var(--white); }
+  .stage .tld__btn { position: absolute; top: 158px; width: 176px; height: 64px; border: 0; border-radius: 100px; font-size: var(--fs-s); font-weight: 500; color: var(--white); background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.24); }
+  .stage .tld__btn:active, .stage .tld-close:active { background: rgba(255,255,255,.2); }
+  .stage.tl-detail #onboarding .tld-close { display: grid; place-items: center; right: 76px; top: 48px; width: 64px; height: 64px; border: 0; border-radius: 50%; background: rgba(255,255,255,.1); }
+  .stage .tld-close img { width: 24px; height: 24px; }
+  .stage.tl-detail:has(#onboarding.is-active) .ftl .ftl__end { top: calc(var(--ay) - 188px); }   /* 착륙 아이콘 자리만큼 위로 */
+  /* 지점: 선 위 점은 그대로, 아이콘만 줄기 위에 띄움 (이전 타임라인 바 방식) */
+  .stage.tl-detail .ftl .ftl__mark { --dx: 0px; }
+  .stage.tl-detail .ftl .ftl__end { display: none; }   /* 상세 타임라인: 공항·도시명 없이 */
+  .stage.tl-detail .ftl .ftl__mark[data-i="0"] { display: none; }
+  .stage.tl-detail .ftl .ftl__mark::before { content: ""; position: absolute; left: calc(-28px + var(--dx)); top: -96px; right: auto; bottom: auto; width: 64px; height: 64px; border-radius: 50%; background: #2a3646; box-shadow: inset 0 0 0 1px rgba(255,255,255,.4); }
+  .stage.tl-detail .ftl .ftl__mark::after { content: ""; position: absolute; left: 3.5px; top: -32px; width: 1px; height: 32px; background: rgba(255,255,255,.45); }
+  .stage.tl-detail .ftl .ftl__mark img { display: block; position: absolute; left: calc(-12px + var(--dx)); top: -80px; width: 32px; height: 32px; filter: brightness(0) invert(1); pointer-events: none; }
+  .stage.tl-detail .ftl .ftl__badge { display: block; left: calc(22px + var(--dx)); right: auto; top: -96px; width: 14px; height: 14px; }
+  /* 시작하기 · 비행 정보 = 타임라인 아이콘 원과 같은 색 · 테두리 */
+  .stage #onboarding .ob-go, .stage #onboarding .tld__btn { background: #2a3646; box-shadow: inset 0 0 0 1px rgba(255,255,255,.4); }
+  .stage #onboarding .ob-go:active, .stage #onboarding .tld__btn:active { background: #3a495d; }
+  /* 버튼 · 아이콘 원: 하단 메뉴와 같은 면 값 */
+  .stage #onboarding .ob-go, .stage #onboarding .tld__btn, .stage.tl-detail #onboarding .tld-close, .stage.tl-detail .ftl .ftl__mark::before {
+    background: rgba(169,191,214,.16); box-shadow: var(--glass-edge); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+  .stage #onboarding .ob-go:active, .stage #onboarding .tld__btn:active, .stage #onboarding .tld-close:active { background: rgba(255,255,255,.2); }
+  /* 테두리 없는 대신 큰 크기 */
+  .stage #onboarding .ob-go, .stage #onboarding .tld__btn { width: 216px; height: 72px;   /* 하단 메뉴 바와 같은 높이 */ font-size: var(--fs-m); }
+  .stage #onboarding .ob-go { gap: 12px; }
+  .stage #onboarding .ob-go img { width: 28px; height: 28px; }
+  .stage .fstats { padding-block: 54px; }   /* 카드 위·아래 · 구분선 위·아래 여백 모두 54 */
+  .stage .ftl .ftl__eta img { margin-left: -2.6px; }   /* 그림 안쪽 여백만큼 당겨 아래 바와 왼쪽 끝 맞춤 */
+  .stage #travel .hub .ptile[data-tpage="time"] { background: linear-gradient(180deg, rgba(4,6,9,.45) 0%, rgba(4,6,9,0) 28%, rgba(4,6,9,0) 55%, rgba(4,6,9,.55) 100%), linear-gradient(rgba(4,6,9,.4), rgba(4,6,9,.4)), url(assets/travel-sky.jpg) center / cover no-repeat; }   /* 현지 정보: 맑은 하늘 + 딤 */
+  .stage #travel .hub .ptile[data-tpage="plan"] { background: linear-gradient(180deg, rgba(4,6,9,.45) 0%, rgba(4,6,9,0) 28%, rgba(4,6,9,0) 55%, rgba(4,6,9,.55) 100%), linear-gradient(rgba(4,6,9,.4), rgba(4,6,9,.4)), url(assets/travel-louvre.jpg) center / cover no-repeat; }   /* 여행 일정: 루브르 + 딤 */
+  /* 설정 › 휴식 모드 (휴식 탭 기능 + 방해 금지 · 잠들기) */
+  .stage #pop-settings .srow--rest { width: 100%; text-align: left; color: var(--text-1); }
+  .stage #pop-settings .srow--rest .srow__sub { display: block; }
+  .stage .srow__go { width: 24px; height: 24px; transform: rotate(180deg); }
+  .stage #pop-settings .rview { display: none; }
+  .stage #pop-settings.is-rest .sback { display: grid; margin: 0; }
+  .stage #pop-settings.is-rest .spop__head { height: 64px; }
+  .stage #pop-settings.is-rest .sview { display: none; }
+  .stage #pop-settings.is-rest .spop-x { top: 40px; }
+  .stage #pop-settings.is-rest .rview { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .stage #pop-settings .rview .srow { flex: 1; min-height: 80px; }
+  .stage #pop-settings .rview .rtoggle { margin: 0; }
+  .stage #pop-settings .rview .rmeal-row { flex: none; width: 560px; gap: 16px; }
+  .stage #pop-settings .rview .rmeal { flex: 1; flex-direction: row; justify-content: center; align-items: center; gap: 12px; height: 64px; padding: 0; border-radius: 100px; }
+  .stage #pop-settings .rview .rmeal img { width: 28px; height: 28px; }
+  .stage #pop-settings .rview .rmeal span { font-size: var(--fs-s); }
+  .stage #pop-settings .rview .stepr { width: 596px; margin: 0 -18px 0 0; }
+  .stage .rview__go { flex: none; height: 96px; margin-top: 16px; border: 0; border-radius: 100px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; background: var(--tile-fill); color: var(--text-1); }
+  .stage .rview__go:active { background: rgba(255,255,255,.2); }
+  .stage :is(#enjoy-home, #enjoy-tv, #music, #games) .etabs-back:not(#av-back) { translate: 0 7px; }   /* 글자 + 밑줄 묶음의 가운데에 맞춤 */
+  .stage #pop-settings.is-rest { height: auto; padding-bottom: 20px; }   /* 제목 줄 · 마지막 줄 중심이 위아래 끝에서 같은 72 */
+  .stage #pop-settings.is-rest .spop__head { margin-bottom: 20px; }   /* 줄 중심 간격 모두 104 */
+  .stage #pop-settings.is-rest .rview .srow { flex: none; height: 104px; min-height: 0; }
+
+  .stage #pop-settings .rview .srow--snd { position: relative; }
+  .stage #pop-settings .rview .srow--snd .srow__txt { flex: none; }
+  .stage #pop-settings .rview .srow--snd .stepr { margin-left: auto; }
+  .stage #pop-settings .sndsel { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 220px; height: 64px; margin-left: 24px; padding: 0 20px 0 28px; border: 0; border-radius: 100px; background: var(--tile-fill); color: var(--text-1); white-space: nowrap; }
+  .stage #pop-settings .sndsel img { width: 24px; height: 24px; transition: transform .2s ease; }
+  .stage #pop-settings .sndsel[aria-expanded="true"] img { transform: rotate(180deg); }
+  .stage #pop-settings .sndmenu { position: absolute; z-index: 5; left: 112px; bottom: 92px; display: grid; grid-template-columns: repeat(3, 200px); gap: 8px; padding: 12px; border-radius: 44px; background: rgb(44,51,64); box-shadow: var(--glass-edge), 0 24px 48px rgba(0,0,0,.4); }
+  .stage #pop-settings .sndmenu[hidden] { display: none; }
+  .stage #pop-settings .sndopt { height: 64px; border: 0; border-radius: 100px; background: transparent; color: var(--text-1); white-space: nowrap; }
+  .stage #pop-settings .sndopt.is-on { background: rgba(255,255,255,.18); }
+  .stage #pop-settings .sndopt:active { background: rgba(255,255,255,.2); }
+
+  .stage .screen .etabs .favbtn { position: relative; inset: auto; height: 48px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--text-2); white-space: nowrap; }
+  .stage .screen .etabs .favbtn::before { inset: -8px -20px; }
+  .stage .screen .etabs .favbtn::after { content: ""; position: absolute; left: -28px; top: 12px; width: 1px; height: 24px; background: rgba(255,255,255,.24); }   /* 분류 탭과 구분 */
+  .stage .screen .etabs .favbtn :is(span, b) { font-size: var(--fs-tl); letter-spacing: -0.02em; line-height: 1; }   /* 분류 탭과 같은 글자 크기 */
+  .stage .screen .etabs .favbtn img { display: none; }
 </style>
 </head>
 <body>
@@ -1880,14 +2037,22 @@
 
     <!-- 한 화면: 환영 → 시작하기 → 기내 첫 화면 -->
     <div class="abs ob-welcome">
+      <p class="ob-eyebrow ob-in" style="--d:0s" lang="en">Welcome aboard</p>
       <h1 class="welcome__title ob-in" style="--d:0s">
         <span>탑승을 환영합니다,</span>
         <span class="welcome__seat"><b>32A</b><span>님</span></span>
       </h1>
-      <p class="welcome__sub ob-in" style="--d:.15s">여행의 모든 순간을 함께할 MOMEN입니다.</p>
     </div>
 
     <button class="abs cta cta--fill t24 ob-go ob-in" style="--d:.35s" id="mode-start">시작하기 <img src="assets/arrow-right.svg" alt=""></button>
+
+    <!-- 남은 시간 알약 → 지구 위 자세한 타임라인 -->
+    <div class="abs tld">
+      <p class="tld__cap">남은 시간</p>
+      <p class="tld__left" id="tld-left"></p>
+      <button class="tld__btn" id="tld-flight">비행 정보</button>
+    </div>
+    <button class="abs tld-close" id="tld-close" aria-label="닫기"><img src="assets/close.svg" alt=""></button>
 
   </section>
 
@@ -2193,7 +2358,78 @@
   <!-- 4. 재생 (151:1859) -->
   <!-- 음악: 대한항공 기내 엔터테인먼트 구성 · 줄 내용은 스크립트에서 -->
   <section class="screen enjoy list-screen" id="music">
-    <div class="home-scroll" id="music-scroll"><div class="home-content" id="music-content"></div></div>
+    <div class="home-scroll" id="music-scroll"><div class="home-content" id="music-content">
+        <!-- 테마 앨범: 영화 · TV 화면과 같은 큰 카드 -->
+        <div class="abs feat" id="music-feat">
+          <div class="feat__slide is-on" style="--d:0" data-d="0">
+            <img src="assets/mode-rest.jpg" alt="" draggable="false" style="object-position:50% 50%">
+            <div class="feat__body">
+              <p class="hero__title medium">휴식할 때 듣기 좋은 음악</p>
+              <p class="hero__meta t24 c-gray1"><span>8곡</span><i></i><span>37분</span></p>
+              <div class="hero__actions">
+                <button class="btn-pill btn-pill--white" data-album="mix-rest"><span class="ico ico-fill ico-24"><img src="assets/play-24.svg" alt=""></span><span class="t24 medium">재생</span></button>
+                <button class="btn-pill btn-pill--glass" data-feat-fav="assets/mode-rest.jpg"><span class="ico ico-fill ico-24"><img src="assets/plus.svg" alt=""></span><span class="t24 medium">내 목록</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="feat__slide" style="--d:1" data-d="1">
+            <img src="assets/rest-bg.jpg" alt="" draggable="false" style="object-position:50% 50%">
+            <div class="feat__body">
+              <p class="hero__title medium">잠들기 전 잔잔한 음악</p>
+              <p class="hero__meta t24 c-gray1"><span>7곡</span><i></i><span>48분</span></p>
+              <div class="hero__actions">
+                <button class="btn-pill btn-pill--white" data-album="mix-sleep"><span class="ico ico-fill ico-24"><img src="assets/play-24.svg" alt=""></span><span class="t24 medium">재생</span></button>
+                <button class="btn-pill btn-pill--glass" data-feat-fav="assets/rest-bg.jpg"><span class="ico ico-fill ico-24"><img src="assets/plus.svg" alt=""></span><span class="t24 medium">내 목록</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="feat__slide" style="--d:2" data-d="2">
+            <img src="assets/travel-sky.jpg" alt="" draggable="false" style="object-position:50% 50%">
+            <div class="feat__body">
+              <p class="hero__title medium">구름 위의 피아노</p>
+              <p class="hero__meta t24 c-gray1"><span>7곡</span><i></i><span>27분</span></p>
+              <div class="hero__actions">
+                <button class="btn-pill btn-pill--white" data-album="mix-cloud"><span class="ico ico-fill ico-24"><img src="assets/play-24.svg" alt=""></span><span class="t24 medium">재생</span></button>
+                <button class="btn-pill btn-pill--glass" data-feat-fav="assets/travel-sky.jpg"><span class="ico ico-fill ico-24"><img src="assets/plus.svg" alt=""></span><span class="t24 medium">내 목록</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="feat__slide" style="--d:-3" data-d="-3">
+            <img src="assets/mode-work.jpg" alt="" draggable="false" style="object-position:50% 50%">
+            <div class="feat__body">
+              <p class="hero__title medium">집중할 때 듣는 음악</p>
+              <p class="hero__meta t24 c-gray1"><span>7곡</span><i></i><span>28분</span></p>
+              <div class="hero__actions">
+                <button class="btn-pill btn-pill--white" data-album="mix-focus"><span class="ico ico-fill ico-24"><img src="assets/play-24.svg" alt=""></span><span class="t24 medium">재생</span></button>
+                <button class="btn-pill btn-pill--glass" data-feat-fav="assets/mode-work.jpg"><span class="ico ico-fill ico-24"><img src="assets/plus.svg" alt=""></span><span class="t24 medium">내 목록</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="feat__slide" style="--d:-2" data-d="-2">
+            <img src="assets/mode-enjoy.jpg" alt="" draggable="false" style="object-position:50% 50%">
+            <div class="feat__body">
+              <p class="hero__title medium">밤 비행 재즈</p>
+              <p class="hero__meta t24 c-gray1"><span>7곡</span><i></i><span>38분</span></p>
+              <div class="hero__actions">
+                <button class="btn-pill btn-pill--white" data-album="mix-night"><span class="ico ico-fill ico-24"><img src="assets/play-24.svg" alt=""></span><span class="t24 medium">재생</span></button>
+                <button class="btn-pill btn-pill--glass" data-feat-fav="assets/mode-enjoy.jpg"><span class="ico ico-fill ico-24"><img src="assets/plus.svg" alt=""></span><span class="t24 medium">내 목록</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="feat__slide" style="--d:-1" data-d="-1">
+            <img src="assets/travel-paris.jpg" alt="" draggable="false" style="object-position:50% 50%">
+            <div class="feat__body">
+              <p class="hero__title medium">파리에 닿기 전에</p>
+              <p class="hero__meta t24 c-gray1"><span>6곡</span><i></i><span>25분</span></p>
+              <div class="hero__actions">
+                <button class="btn-pill btn-pill--white" data-album="mix-paris"><span class="ico ico-fill ico-24"><img src="assets/play-24.svg" alt=""></span><span class="t24 medium">재생</span></button>
+                <button class="btn-pill btn-pill--glass" data-feat-fav="assets/travel-paris.jpg"><span class="ico ico-fill ico-24"><img src="assets/plus.svg" alt=""></span><span class="t24 medium">내 목록</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="feat__dots" aria-hidden="true"><i class="is-on"></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div></div>
     <div class="abs tabs-bg" id="music-tabs-bg"></div>
     <button class="abs favbtn pill--fill-2" data-favopen><img src="assets/heart.svg" alt=""><span class="t24">내 목록</span><b class="t24" data-favcount></b></button>
     <button class="abs ico ico-fill etabs-back" data-go="enjoy-hub" aria-label="엔터테인먼트로"><img src="assets/back.svg" alt=""></button>
@@ -2362,28 +2598,6 @@
       <button class="igb igb--shop" data-shop aria-label="기내 면세점"><span class="ico ico-fill ico-24"><img src="assets/prep-shop.svg" alt=""></span></button>
     </div>
 
-    <p class="abs rest-intro t24">휴식에 필요한 설정입니다.</p>
-
-    <div class="abs rcard2 rcard2--meal">
-      <div class="rcard2__head"><p class="t28 medium">식사 여부</p><span class="rcard2__sub t24" id="rest-meal-name"></span></div>
-      <div class="rmeal-row" id="meal-status">
-        <button class="rmeal" data-rmeal="wake" aria-pressed="false"><img src="assets/rest/fork-knife-32-on.svg" alt=""><span class="t28 medium">식사 때 깨우기</span></button>
-        <button class="rmeal" data-rmeal="skip" aria-pressed="false"><img src="assets/rest/moon-32-on.svg" alt=""><span class="t28 medium">식사 안 함</span></button>
-      </div>
-    </div>
-
-    <div class="abs rcard2 rcard2--sound">
-      <div class="rcard2__head">
-        <p class="t28 medium">사운드</p>
-        <div class="ranc"><span class="t24 rcard2__sub">노이즈 캔슬링</span><button class="rtoggle is-on" id="rest-anc" aria-label="노이즈 캔슬링" aria-pressed="true"></button></div>
-      </div>
-      <div class="rsound-body">
-        <div class="rnow"><span class="t24 rcard2__sub">재생 중</span><span class="t28 medium">빗소리</span></div>
-        <div class="stepr"><button class="stepr__btn" data-step="rest-vol" data-d="-0.1" aria-label="음량 낮추기"><img src="assets/rest/speaker-low.svg" alt=""></button><div class="pslider" id="rest-vol" data-val="0.45" aria-label="빗소리 음량"><div class="pslider__fill"></div><div class="pslider__knob"></div></div><button class="stepr__btn" data-step="rest-vol" data-d="0.1" aria-label="음량 높이기"><img src="assets/rest/speaker-high.svg" alt=""></button></div>
-      </div>
-    </div>
-
-    <button class="abs cta cta--fill t24 rsleep-btn" id="rest-sleep"><img src="assets/rest/moon-28.svg" alt=""><span>잠들기</span></button>
   </section>
 
   <!-- 6. WORK: 업무에 집중하기 -->
@@ -2523,7 +2737,11 @@
       <div class="psheet__card pscroll" data-card="city">
         <div class="cat__head"><p class="t28 medium">시내 이동</p></div>
         <div class="ap">
-          <div class="asearch"><label><img src="assets/search.svg" alt=""><input class="t28" id="ac-q" type="text" placeholder="목적지 검색" aria-label="목적지 검색" autocomplete="off" spellcheck="false"></label><p class="t24">출발 · CDG 2E 터미널</p></div>
+          <!-- 지도 앱(구글 · 카카오 · 네이버) 길찾기 구성: 출발 · 도착을 한 상자로, 왼쪽 점과 점선 -->
+          <div class="asearch odbox">
+            <p class="odbox__row"><span class="rdot rdot--from" aria-hidden="true"></span><span class="t28 odbox__val">CDG 2E 터미널</span><span class="t24 odbox__tag">출발</span></p>
+            <label class="odbox__row"><span class="rdot rdot--to" aria-hidden="true"></span><input class="t28" id="ac-q" type="text" placeholder="목적지 검색" aria-label="목적지 검색" autocomplete="off" spellcheck="false"><span class="t24 odbox__tag">도착</span></label>
+          </div>
           <div class="asug" id="ac-sug"></div>
         </div>
       </div>
@@ -2532,7 +2750,7 @@
            요금: IDFM 2026 (공항 요금 RER 14유로 · 지하철 티켓 2.55 · 버스 티켓 2.05) · 택시 정액 2026(우안 56 · 좌안 65, 차 1대)
            RoissyBus 는 2026.3.1 운행 종료 → 대신 9517 급행버스(로와시폴 ↔ 생드니 플레옐)
            시간: 구글 지도 경로(CDG 2E 출발, 평일 오전 7:30 기준) -->
-      <div class="psheet__card" data-card="ride"><div class="rpanel">
+      <div class="psheet__card" data-card="ride"><p class="abs shead t28 medium">시내 이동</p><div class="rpanel">
         <!-- 네이버 지도 길찾기 구성: 이동 수단 탭 → 출발 · 도착 상자(가운데 바꾸기) → 다시입력 · 길찾기 → 결과 목록 -->
         <div class="rtabs" id="r-tabs">
           <button class="is-on" data-rtab="transit"><img src="assets/bus.svg" alt=""><span class="t24">대중교통</span></button>
@@ -2711,7 +2929,7 @@
   </div>
 
   <div class="abs ftl" id="ftl" aria-label="비행 타임라인">
-    <button class="ftl__end ftl__end--from" data-end="0"><b>ICN</b><span>출발 23:30</span></button>
+    <button class="ftl__end ftl__end--from" data-end="0"><b>ICN</b><span>인천</span></button>
     <button class="ftl__end ftl__left" id="ftl-left" aria-label="비행 타임라인"><em class="ftl__eta"><img src="assets/tl-plane.svg" alt=""><b id="ftl-eta">14h 00m</b><i><s id="eta-fill"></s></i></em></button>
     <div class="ftl__track" id="ftl-track">
       <div class="ftl__bars" id="ftl-bars">
@@ -2724,14 +2942,13 @@
       <div class="ftl__marks" id="ftl-marks"></div>
       <img class="ftl__plane" id="ftl-plane" src="assets/tl-plane.svg" alt="">
     </div>
-    <button class="ftl__end ftl__end--to" data-end="1" id="ftl-to"><b>CDG</b><span>도착 05:30</span></button>
+    <button class="ftl__end ftl__end--to" data-end="1" id="ftl-to"><b>CDG</b><span>파리</span></button>
   </div>
   <div class="abs ftl-pop" id="ftl-pop" role="dialog"></div>
   <!-- 기내 면세점: 어느 모드에서든 우하단에서 바로 -->
   <!-- 로고 옆: 방해 금지 칩 (남은 시간은 타임라인 왼쪽) -->
   <nav class="abs mtabs" id="mtabs" aria-label="메뉴">
     <button class="etab t28" data-mode-go="onboard">엔터테인먼트</button>
-    <button class="etab t28" data-mode-go="rest">휴식</button>
     <button class="etab t28" data-mode-go="prepare">도착 준비</button>
     <button class="etab t28" data-mode-go="travel">여행</button>
   </nav>
@@ -2777,17 +2994,31 @@
       <div class="srow__txt"><span class="t24">언어</span></div>
       <button class="lang-cur t24" id="lang-cur" aria-expanded="false"><span id="lang-cur-txt">한국어</span><img src="assets/chevron-down.svg" alt=""></button>
     </div>
-    <div class="srow">
+    <button class="srow srow--rest" id="set-rest-open">
       <span class="srow__ico"><img src="assets/work-moon.svg" alt=""></span>
-      <div class="srow__txt"><span class="t24">방해 금지</span></div>
-      <button class="rtoggle" id="set-dnd" aria-label="방해 금지" aria-pressed="false"></button>
-    </div>
-    <div class="srow">
-      <span class="srow__ico"><img src="assets/rest/bed.svg" alt=""></span>
-      <div class="srow__txt"><span class="t24">잠들기</span><span class="srow__sub">화면 끄기 · 착륙 준비 때 깨움</span></div>
-      <button class="pill" id="sleep-start"><span class="t24">시작</span></button>
+      <span class="srow__txt"><span class="t24">휴식 모드</span><span class="srow__sub">식사 · 소리</span></span>
+      <img class="srow__go" src="assets/chevron-left.svg" alt="">
+    </button>
     </div>
     </div>
+    <div class="rview" id="set-rest">
+      <div class="srow">
+        <div class="srow__txt"><span class="t24">식사</span><span class="srow__sub" id="rest-meal-name"></span></div>
+      <div class="rmeal-row" id="meal-status">
+        <button class="rmeal" data-rmeal="wake" aria-pressed="false"><img src="assets/rest/fork-knife-32-on.svg" alt=""><span class="t28 medium">식사 때 깨우기</span></button>
+        <button class="rmeal" data-rmeal="skip" aria-pressed="false"><img src="assets/rest/moon-32-on.svg" alt=""><span class="t28 medium">식사 안 함</span></button>
+      </div>
+      </div>
+      <div class="srow srow--snd">
+        <div class="srow__txt"><span class="t24">수면 소리</span></div>
+        <button class="sndsel" id="snd-sel" aria-haspopup="listbox" aria-expanded="false"><span class="t24" id="snd-name">빗소리</span><img src="assets/chevron-down.svg" alt=""></button>
+        <div class="sndmenu" id="snd-menu" role="listbox" aria-label="수면 소리" hidden><button class="sndopt is-on" role="option" aria-selected="true"><span class="t24">빗소리</span></button><button class="sndopt" role="option" aria-selected="false"><span class="t24">파도 소리</span></button><button class="sndopt" role="option" aria-selected="false"><span class="t24">바람 소리</span></button><button class="sndopt" role="option" aria-selected="false"><span class="t24">시냇물 소리</span></button><button class="sndopt" role="option" aria-selected="false"><span class="t24">모닥불 소리</span></button><button class="sndopt" role="option" aria-selected="false"><span class="t24">백색소음</span></button></div>
+        <div class="stepr"><button class="stepr__btn" data-step="rest-vol" data-d="-0.1" aria-label="음량 낮추기"><img src="assets/rest/speaker-low.svg" alt=""></button><div class="pslider" id="rest-vol" data-val="0.45" aria-label="수면 소리 음량"><div class="pslider__fill"></div><div class="pslider__knob"></div></div><button class="stepr__btn" data-step="rest-vol" data-d="0.1" aria-label="음량 높이기"><img src="assets/rest/speaker-high.svg" alt=""></button></div>
+      </div>
+      <div class="srow">
+        <div class="srow__txt"><span class="t24">노이즈 캔슬링</span></div>
+        <button class="rtoggle is-on" id="rest-anc" aria-label="노이즈 캔슬링" aria-pressed="true"></button>
+      </div>
     </div>
     <div class="lang-grid" id="set-lang"></div>
   </div>
@@ -2976,8 +3207,8 @@
   addEventListener('resize', fit);
   fit();
 
-  const order = ['intro', 'onboarding', 'enjoy-hub', 'enjoy-home', 'enjoy-tv', 'music', 'games', 'enjoy-player', 'rest', 'work', 'prepare', 'travel'];
-  const ALIAS = { onboard: 'enjoy-hub' };   // 없어진 화면 주소 → 기내 첫 화면(영화 · TV · 음악)
+  const order = ['intro', 'onboarding', 'enjoy-hub', 'enjoy-home', 'enjoy-tv', 'music', 'games', 'enjoy-player', 'work', 'prepare', 'travel'];
+  const ALIAS = { onboard: 'enjoy-hub', rest: 'enjoy-hub' };   // 없어진 화면 주소 → 기내 첫 화면(영화 · TV · 음악)
   let current = 0;
   const navStack = [];
   const show = (id, { record = true } = {}) => {
@@ -3251,7 +3482,7 @@
   fhomeBtn.addEventListener('click', (e) => { e.stopPropagation(); resetFlight(true); });
   window.MOMEN_FLIGHT = () => { window.MOMEN_LOAD_EARTH?.(); window.MOMEN_CLOSE_SHOP?.(); fpage.classList.add('is-open'); fptr.clear(); if (fproj) resetFlight(false); renderFlightPage(flight.elapsed); dispatchEvent(new Event('shoptoggle')); };
   window.MOMEN_CLOSE_FLIGHT = () => { if (!fpage.classList.contains('is-open')) return; stopFlightAnim(); fptr.clear(); fpage.classList.remove('is-open'); dispatchEvent(new Event('shoptoggle')); };
-  document.getElementById('ftl-left').addEventListener('click', (e) => { e.stopPropagation(); closePop(); const open = !bigEl.classList.contains('is-open'); closeSpops(); bigEl.classList.toggle('is-open', open); });
+  document.getElementById('ftl-left').addEventListener('click', (e) => { e.stopPropagation(); closePop(); closeSpops(); window.MOMEN_TIMELINE(); });
   fpage.querySelector('[data-flight-close]').addEventListener('click', () => window.MOMEN_CLOSE_FLIGHT());
   addEventListener('screenchange', () => window.MOMEN_CLOSE_FLIGHT());
 
@@ -3272,7 +3503,7 @@
   const renderPop = () => {
     const p = POINTS[openIdx];
     let html = `${POP_X}<div class="ftl-pop__head"><p class="t28 medium">${p.label}</p>
-      <div class="ftl-pop__meta"><span class="t24 c-gray1">한국 시간 ${kst(p.at)}</span><span class="t24">${relative(p.at)}</span></div></div>`;
+      <div class="ftl-pop__meta"><span class="t24 c-gray1">${relative(p.at)}</span></div></div>`;
     pop.innerHTML = html;
   };
   const renderBadges = () => {
@@ -3376,6 +3607,25 @@
   mealModal.addEventListener('click', (e) => { e.stopPropagation(); if (e.target === mealModal) closeMeal(); });   // 바깥 어두운 곳을 눌러도 닫힘
 
   stage.addEventListener('click', closePop);
+
+  // 지구 위 자세한 타임라인 (남은 시간 알약)
+  { let back = 'enjoy-hub';
+    const $t = (id) => document.getElementById(id);
+    const paint = () => {
+      { const r = Math.max(FLIGHT - Math.floor(flight.elapsed), 0), h = Math.floor(r / 60), mm = r % 60;
+        $t('tld-left').textContent = !r ? '도착' : [h ? `${h}시간` : '', mm ? `${mm}분` : ''].filter(Boolean).join(' '); }
+    };
+    new MutationObserver(paint).observe($t('ftl-eta'), { childList: true, characterData: true, subtree: true });
+    window.MOMEN_TIMELINE = () => {
+      back = document.querySelector('.screen.is-active').id;
+      show('onboarding');
+      stage.classList.add('tl-detail');
+      renderTimeline(); paint();
+    };
+    addEventListener('screenchange', () => stage.classList.remove('tl-detail'));
+    $t('tld-close').addEventListener('click', (e) => { e.stopPropagation(); closePop(); show(back); });
+    $t('tld-flight').addEventListener('click', (e) => { e.stopPropagation(); closePop(); closeSpops(); window.MOMEN_FLIGHT(); });
+  }
 
   const ACTIVITY = { 'enjoy-hub': 'ENJOY', 'enjoy-home': 'ENJOY', 'enjoy-tv': 'ENJOY', music: 'ENJOY', games: 'ENJOY', 'enjoy-player': 'ENJOY', rest: 'REST', work: 'WORK', prepare: 'PREPARE', travel: 'TRAVEL' };
   // 같은 활동 사이가 잠깐(15분 이내) 끊긴 건 한 구간으로 본다 — 화면을 오갈 때 짧은 막대가 줄줄이 생기지 않게
@@ -3615,20 +3865,21 @@
 
   // ───── 음악 · 게임 ─────
   // 앨범 · 곡 목록 · 표지 = 실제 음반 (assets/momen-music-data.js · assets/albums)
-  const ALBUMS = window.MOMEN_ALBUMS || [];
+  const MIXES = [{"key":"mix-rest","cat":"mix","title":"휴식할 때 듣기 좋은 음악","artist":"MOMEN 플레이리스트","year":"","cover":"assets/mode-rest.jpg","tracks":[["River Flows In You","이루마",189],["Nuvole Bianche","Ludovico Einaudi",357],["One Summer's Day","히사이시 조",272],["Aqua","류이치 사카모토",270],["Reverie","Acoustic Cafe",309],["Le Onde","Ludovico Einaudi",324],["May Be","이루마",241],["Thanksgiving","George Winston",245]]},{"key":"mix-sleep","cat":"mix","title":"잠들기 전 잔잔한 음악","artist":"MOMEN 플레이리스트","year":"","cover":"assets/rest-bg.jpg","tracks":[["1/1","Brian Eno",1042],["Dream 11 / Moth-Like Stars (Pt. 1)","Max Richter",189],["Path 3 / Whose Name Is Written On Water (Pt. 1)","Max Richter",334],["2/1","Brian Eno",534],["Nocturne No. 8 in D-Flat Major, Op. 27 No. 2","Bruce Liu",385],["Reversing","류이치 사카모토",237],["Rest Your Head","George Winston",157]]},{"key":"mix-cloud","cat":"mix","title":"구름 위의 피아노","artist":"MOMEN 플레이리스트","year":"","cover":"assets/travel-sky.jpg","tracks":[["Una Mattina","Ludovico Einaudi",204],["Summer","히사이시 조",153],["Suite bergamasque, CD 82: I. Prélude","조성진",271],["Opus","류이치 사카모토",266],["I","이루마",251],["Joy","George Winston",193],["Rêverie, CD 76","Bruce Liu",260]]},{"key":"mix-focus","cat":"mix","title":"집중할 때 듣는 음악","artist":"MOMEN 플레이리스트","year":"","cover":"assets/mode-work.jpg","tracks":[["Spiritual State (feat. Uyama Hiroto)","Nujabes",392],["Spiral","Nujabes",221],["Energy flow","류이치 사카모토",273],["Experience (Solo Piano)","Ludovico Einaudi",307],["Color of Autumn","Nujabes",104],["Fellows","Nujabes",124],["Do bacteria sleep?","류이치 사카모토",257]]},{"key":"mix-night","cat":"mix","title":"밤 비행 재즈","artist":"MOMEN 플레이리스트","year":"","cover":"assets/mode-enjoy.jpg","tracks":[["Blue in Green","Miles Davis",338],["My Foolish Heart","Bill Evans Trio",294],["My Funny Valentine","Chet Baker",139],["I Loves You, Porgy","Keith Jarrett",345],["Waltz for Debby (Take 2)","Bill Evans Trio",416],["So What","Miles Davis",563],["I Fall In Love Too Easily","Chet Baker",201]]},{"key":"mix-paris","cat":"mix","title":"파리에 닿기 전에","artist":"MOMEN 플레이리스트","year":"","cover":"assets/travel-paris.jpg","tracks":[["Corcovado (Quiet Nights of Quiet Stars)","Stan Getz · João Gilberto",260],["Suite bergamasque, CD 82: II. Menuet","조성진",256],["Trois Mélodies, Op. 7, No. 1: Après un rêve (Arr. for Cello and Orchestra by Robert Ziegler)","HAUSER",245],["The Girl from Ipanema","Stan Getz · João Gilberto",318],["Rêverie, CD 76","Bruce Liu",260],["Après Un Rêve","Acoustic Cafe",179]]}];   // 테마 앨범 (곡은 아래 음반에서 고른 것)
+  const ALBUMS = [...(window.MOMEN_ALBUMS || []), ...MIXES];
   const albumByKey = (k) => ALBUMS.find(a => a.key === k);
-  const coverOf = (k) => `assets/albums/${k}.jpg`;
+  const coverOf = (k) => albumByKey(k)?.cover || `assets/albums/${k}.jpg`;
   const esc = (v) => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const GENRE = { kr: '한국 음악', pop: '팝송', classic: '클래식', jazz: '재즈', theme: '테마 음악' };
   const albumCards = (cat) => ALBUMS.filter(a => a.cat === cat).map(a => `<button class="card card--poster card--album" data-album="${a.key}"><img src="${coverOf(a.key)}" alt="" draggable="false" loading="lazy"><span class="t24 c-gray1">${esc(a.artist)}</span><span class="t32 medium">${esc(a.title)}</span></button>`).join('');
   const buildList = (id, rows, h = 256) => {   // 줄 = [키, 제목, 카드 HTML] · h = 카드 높이 · 메뉴 = 줄 제목 (영화 · TV 와 같은 방식)
     const sc = document.getElementById(`${id}-scroll`), box = document.getElementById(`${id}-content`), tabs = document.getElementById(`${id}-tabs`), bg = document.getElementById(`${id}-tabs-bg`);
-    let top = 264, html = '';
+    let top = box.querySelector('.feat') ? 904 : 264, html = '';
     rows.forEach(([key, title, cards]) => {
       html += `<p class="abs section-title t32 medium" style="top:${top}px;" data-sec="${key}">${title}</p><div class="abs rail rail--scroll" style="top:${top + 60}px;">${cards}</div>`;
       top += h + 180;
     });
-    box.innerHTML = html; box.style.height = `${top + 64}px`;
+    box.insertAdjacentHTML('beforeend', html); box.style.height = `${top + 64}px`;
     tabs.innerHTML = rows.map(([key, title], i) => `<button class="etab t28${i ? '' : ' is-on'}" data-key="${key}">${title}</button>`).join('');
     const y = (k) => Math.max(0, box.querySelector(`[data-sec="${k}"]`).offsetTop - 264);
     const paint = (k) => tabs.querySelectorAll('.etab').forEach(t => t.classList.toggle('is-on', t.dataset.key === k));
@@ -3698,7 +3949,7 @@
   // 휴식 화면 식사 여부: 다음 식사에 반영 (식사 창 · 타임라인과 같은 값)
   document.getElementById('meal-status').addEventListener('click', (e) => {
     const b = e.target.closest('[data-rmeal]'); if (!b) return;
-    e.stopPropagation(); closeSpops();
+    e.stopPropagation();
     const skip = b.dataset.rmeal === 'skip', m = POINTS.find(x => x.meal && x.at > flight.elapsed);
     if (m) {
       const st = mealState[m.label], skipped = !!st?.submitted && st.choice === MEAL_SKIP;
@@ -3714,7 +3965,6 @@
     flight.wake = skip ? 'dnd' : 'meal'; renderTimeline();
   });
   const renderWake = () => { document.getElementById('sleep-opts').innerHTML = WAKE.map(([id, name, desc]) => `<button class="mmodal__opt${flight.wake === id ? ' is-on' : ''}" data-wake="${id}" aria-pressed="${flight.wake === id}"><span class="mopt__txt"><span class="t28 medium">${name}</span><span class="mopt__desc">${desc}</span></span><img src="assets/tl-check.svg" alt=""></button>`).join(''); };
-  document.getElementById('sleep-start').addEventListener('click', (e) => { e.stopPropagation(); closeSpops(); renderWake(); sleepModal.classList.add('is-open'); });
   sleepModal.addEventListener('click', (e) => {
     e.stopPropagation();
     const o = e.target.closest('[data-wake]');
@@ -3882,9 +4132,13 @@
   const langView = (on) => {   // 설정창 안에서 언어 목록 ↔ 설정
     $p('pop-settings').classList.toggle('is-lang', on); $p('set-title').textContent = on ? '언어' : '설정'; $p('lang-cur').setAttribute('aria-expanded', on);
   };
+  const restView = (on) => {   // 설정창 안에서 휴식 모드 ↔ 설정
+    document.getElementById('snd-menu').hidden = true;
+    $p('pop-settings').classList.toggle('is-rest', on); if (on) $p('set-title').textContent = '휴식 모드';
+  };
   const closeSpops = () => {
     Object.values(spops).forEach(p => p.classList.remove('is-open'));
-    langView(false);
+    restView(false); langView(false);
     document.querySelectorAll('[data-pop]').forEach(b => b.classList.remove('is-open'));
   };
   document.querySelectorAll('[data-pop]').forEach(btn => btn.addEventListener('click', (e) => {
@@ -4006,7 +4260,7 @@
     if (now.key !== key) { now.key = key; now.i = 0; now.t = 0; now.playing = true; makeOrder(); }
     $p('av-bg').src = $p('av-cover').src = coverOf(key);
     setTxt($p('av-album'), a.title); setTxt($p('av-artist'), a.artist);
-    setTxt($p('av-info'), `${a.year} · ${a.tracks.length}곡 · ${Math.round(a.tracks.reduce((n, t) => n + t[2], 0) / 60)}분`);
+    setTxt($p('av-info'), `${a.year ? `${a.year} · ` : ''}${a.tracks.length}곡 · ${Math.round(a.tracks.reduce((n, t) => n + t[2], 0) / 60)}분`);
     avList.innerHTML = a.tracks.map(([name, by, d], i) => `<button class="av-row" data-i="${i}"><span class="av-no t24">${i + 1}</span><span class="av-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="av-trk"><span class="t28 medium">${esc(name)}</span>${by ? `<span>${esc(by)}</span>` : ''}</span><span class="av-dur t24">${mmss(d)}</span></button>`).join('');
     avList.scrollTop = 0;
     musicEl.classList.add('is-album'); paintFavs(); paintNow(true);
@@ -4057,6 +4311,7 @@
     favItems.set(src, { title: esc(t[1]), meta: esc(t[0]), album: album ? c.dataset.album : null });
     c.insertAdjacentHTML('beforeend', `<span class="fav" role="button" data-fav="${src}" aria-label="내 목록에 담기"><img src="assets/heart.svg" alt=""></span>`);
   });
+  MIXES.forEach(a => favItems.set(a.cover, { title: a.title, meta: a.artist, album: a.key }));
   let favs = [];
   try { favs = JSON.parse(sessionStorage.getItem('momen-fav') || '[]').filter(k => favItems.has(k)); } catch (e) {}
   const HERO_FAV = [...document.querySelectorAll('.feat [data-feat-fav]')].map(b => [b, b.dataset.featFav]);
@@ -4081,6 +4336,8 @@
   HERO_FAV.forEach(([b, k]) => b.addEventListener('click', () => toggleFav(k)));
   $p('av-fav').addEventListener('click', () => toggleFav(coverOf(now.key)));
   const favModal = $p('fav-modal');
+  // 내 목록 = 분류 탭 줄의 마지막 칸 (오른쪽 위 남은 시간 알약과 겹쳐 보이지 않게)
+  stage.querySelectorAll('.favbtn').forEach(b => { b.classList.remove('abs', 'pill--fill-2'); b.parentElement.querySelector(':scope > .etabs').appendChild(b); });
   stage.querySelectorAll('[data-favopen]').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); closeSpops(); paintFavs(); favModal.classList.add('is-open'); }));
   favModal.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -4355,7 +4612,7 @@
       '실물 SIM을 살 수 있는지 확인해요.': 'check where to buy a physical SIM.',
       '기종은 제조사나 통신사에서도 확인할 수 있어요': 'Your maker or carrier can confirm your model',
       '다시 확인하기': 'Check again',
-      '출발 · CDG 2E 터미널': 'From · CDG Terminal 2E',
+      '출발 · CDG 2E 터미널': 'From · CDG Terminal 2E', '출발': 'From',
       '여행 일정에 담은 장소': 'Saved in your itinerary',
       '인기 지역': 'Popular areas',
       '검색 결과': 'Results',
@@ -4384,7 +4641,7 @@
       '제출하기': 'Submit', '수정하기': 'Change', '확인': 'OK', '닫기': 'Close', '식사 제공이 끝났어요.': 'Meal service has ended.', '수정 가능 시간이 지났어요.': 'The change deadline has passed.',
       // 상단 바 · 설정 · 호출 · Wi-Fi · 메뉴
       '시간 · 날씨': 'Time · Weather', '환율 · 현지 정보': 'Currency · Local Info', '여행지 둘러보기로': 'Back to Explore Destination',
-      '여행 일정': 'Itinerary', '기내에서 보내기': 'Spend the flight', '엔터테인먼트': 'Entertainment', '휴식': 'Rest', '업무': 'Work', '꺼짐': 'Off', '휴식에 필요한 설정입니다.': 'Settings for your rest.', '식사 때 깨우기': 'Wake me for meals', '빗소리 음량': 'Rain volume', '켜짐': 'On', '선택 전': 'Not selected', '엔터테인먼트 · 휴식 · 업무': 'Entertainment · Rest · Work', '엔터테인먼트로': 'Back to Entertainment', '현지 정보': 'Local info', '환율 · 생활 정보': 'Currency · Essentials', '수하물 · eSIM': 'Baggage · eSIM', '입국 준비 · 수하물 · eSIM · 시내 이동': 'Entry · Baggage · eSIM · Getting to town', '가볼 만한 곳 · 여행 일정 · 현지 정보': 'Places · Itinerary · Local info', 'ONBOARD로': 'Back to ONBOARD', '일정': 'Plan', '동선 정리': 'Optimize route', '명소': 'Sights', '카페': 'Cafés', '식당': 'Restaurants', '가볼 만한 곳': 'Places to Go', '휴관': 'Closed', '휴무': 'Closed', '추가된 장소 없음': 'No places yet', '장소 추가': 'Add place', '시작일': 'Start date', '기간': 'Length', '당일': 'Day trip', '만들기': 'Create', '새 일정': 'New plan', '하루 앞으로': 'One day earlier', '하루 뒤로': 'One day later', '하루 줄이기': 'One day shorter', '하루 늘리기': 'One day longer', '30분 앞으로': '30 min earlier', '30분 뒤로': '30 min later', '카페 드 플로르': 'Café de Flore', '레 되 마고': 'Les Deux Magots', '안젤리나 리볼리': 'Angelina Rivoli', '카페 드 라 페': 'Café de la Paix', '카레트 트로카데로': 'Carette Trocadéro', '셰익스피어 앤 컴퍼니 카페': 'Shakespeare and Company Café', '부용 샤르티에': 'Bouillon Chartier', '르 를레 드 랑트르코트': 'Le Relais de l\'Entrecôte', '라스 뒤 팔라펠': 'L\'As du Fallafel', '르 트랭 블루': 'Le Train Bleu', '티 살롱': 'Tea salon', '비스트로': 'Bistro', '스테이크 프리트': 'Steak frites', '팔라펠': 'Falafel', '브라스리': 'Brasserie', '토요일 휴무': 'Closed Saturdays', '일차 삭제': 'Remove day', '일정에서 빼기': 'Remove from itinerary', '휴대폰으로 보내기': 'Send to phone', 'CDG 2E 터미널': 'CDG Terminal 2E', '여행 일정을 휴대폰으로 보냈어요': 'Itinerary sent to your phone', '일차 추가': 'Add day', '위로': 'Move up', '아래로': 'Move down',
+      '여행 일정': 'Itinerary', '기내에서 보내기': 'Spend the flight', '엔터테인먼트': 'Entertainment', '휴식': 'Rest', '휴식 모드': 'Rest mode', '수면 소리': 'Sleep sound', '파도 소리': 'Waves', '바람 소리': 'Wind', '시냇물 소리': 'Stream', '모닥불 소리': 'Campfire', '백색소음': 'White noise', '휴식할 때 듣기 좋은 음악': 'Music for resting', '잠들기 전 잔잔한 음악': 'Calm before sleep', '구름 위의 피아노': 'Piano above the clouds', '집중할 때 듣는 음악': 'Music for focus', '밤 비행 재즈': 'Night flight jazz', '파리에 닿기 전에': 'Before Paris', 'MOMEN 플레이리스트': 'MOMEN playlist', '식사': 'Meal', '식사 · 소리': 'Meals · Sound', '업무': 'Work', '꺼짐': 'Off', '휴식에 필요한 설정입니다.': 'Settings for your rest.', '식사 때 깨우기': 'Wake me for meals', '빗소리 음량': 'Rain volume', '켜짐': 'On', '선택 전': 'Not selected', '엔터테인먼트 · 휴식 · 업무': 'Entertainment · Rest · Work', '엔터테인먼트로': 'Back to Entertainment', '현지 정보': 'Local info', '환율 · 생활 정보': 'Currency · Essentials', '수하물 · eSIM': 'Baggage · eSIM', '입국 준비 · 수하물 · eSIM · 시내 이동': 'Entry · Baggage · eSIM · Getting to town', '가볼 만한 곳 · 여행 일정 · 현지 정보': 'Places · Itinerary · Local info', 'ONBOARD로': 'Back to ONBOARD', '일정': 'Plan', '동선 정리': 'Optimize route', '명소': 'Sights', '카페': 'Cafés', '식당': 'Restaurants', '가볼 만한 곳': 'Places to Go', '휴관': 'Closed', '휴무': 'Closed', '추가된 장소 없음': 'No places yet', '장소 추가': 'Add place', '시작일': 'Start date', '기간': 'Length', '당일': 'Day trip', '만들기': 'Create', '새 일정': 'New plan', '하루 앞으로': 'One day earlier', '하루 뒤로': 'One day later', '하루 줄이기': 'One day shorter', '하루 늘리기': 'One day longer', '30분 앞으로': '30 min earlier', '30분 뒤로': '30 min later', '카페 드 플로르': 'Café de Flore', '레 되 마고': 'Les Deux Magots', '안젤리나 리볼리': 'Angelina Rivoli', '카페 드 라 페': 'Café de la Paix', '카레트 트로카데로': 'Carette Trocadéro', '셰익스피어 앤 컴퍼니 카페': 'Shakespeare and Company Café', '부용 샤르티에': 'Bouillon Chartier', '르 를레 드 랑트르코트': 'Le Relais de l\'Entrecôte', '라스 뒤 팔라펠': 'L\'As du Fallafel', '르 트랭 블루': 'Le Train Bleu', '티 살롱': 'Tea salon', '비스트로': 'Bistro', '스테이크 프리트': 'Steak frites', '팔라펠': 'Falafel', '브라스리': 'Brasserie', '토요일 휴무': 'Closed Saturdays', '일차 삭제': 'Remove day', '일정에서 빼기': 'Remove from itinerary', '휴대폰으로 보내기': 'Send to phone', 'CDG 2E 터미널': 'CDG Terminal 2E', '여행 일정을 휴대폰으로 보냈어요': 'Itinerary sent to your phone', '일차 추가': 'Add day', '위로': 'Move up', '아래로': 'Move down',
       '루브르 박물관': 'Louvre Museum', '오페라 가르니에': 'Palais Garnier', '개선문': 'Arc de Triomphe', '사크레쾨르 대성당': 'Sacré-Cœur Basilica',
       '박물관': 'Museum', '오페라 극장': 'Opera house', '기념물': 'Monument', '전망대': 'Observation tower', '거리': 'Neighborhood', '성당': 'Basilica', '경로': 'Directions', '가까운 역': 'Nearest station',
       '시간': 'Time', '5일 예보': '5-day forecast', '시간별 예보': 'Hourly forecast', '10일간의 예보': '10-day forecast', '지금': 'Now', '오늘': 'Today', '체감 온도': 'Feels like', '습도': 'Humidity', '바람': 'Wind', '일출': 'Sunrise', '일몰': 'Sunset', '자외선 지수': 'UV index', '강수 확률': 'Chance of rain', '기압': 'Pressure', '낮음': 'Low', '매우 높음': 'Very high', '위험': 'Extreme', '높음': 'High', '파리': 'Paris', '서울': 'Seoul', '파리 날씨': 'Paris weather', 'Open-Meteo 예보': 'Forecast by Open-Meteo', '날씨 정보를 불러오지 못함': 'Weather unavailable',
@@ -4527,7 +4784,18 @@
   const LANGS = ['한국어', 'English', '日本語', '简体中文', '繁體中文', 'Español', 'Français', 'Deutsch', 'Italiano', 'Русский', 'Tiếng Việt', 'ไทย', 'Indonesia', 'العربية', 'हिन्दी'];
   $p('set-lang').innerHTML = LANGS.map((l, i) => `<button data-val="${l}"${i ? '' : ' class="is-on"'}>${l}</button>`).join('');
   $p('lang-cur').addEventListener('click', () => langView(true));
-  $p('set-back').addEventListener('click', () => langView(false));
+  $p('set-back').addEventListener('click', () => { restView(false); langView(false); });
+  $p('set-rest-open').addEventListener('click', () => restView(true));
+  const sndOpen = (on) => { $p('snd-menu').hidden = !on; $p('snd-sel').setAttribute('aria-expanded', on); };
+  $p('snd-sel').addEventListener('click', (e) => { e.stopPropagation(); sndOpen($p('snd-menu').hidden); });
+  $p('pop-settings').addEventListener('click', (e) => {   // 수면 소리 고르기 · 바깥을 누르면 닫힘
+    const o = e.target.closest('.sndopt');
+    if (o) {
+      $p('snd-menu').querySelectorAll('.sndopt').forEach(b => { b.classList.toggle('is-on', b === o); b.setAttribute('aria-selected', b === o); });
+      $p('snd-name').textContent = o.textContent;
+    }
+    if (o || !e.target.closest('#snd-menu')) sndOpen(false);
+  }, true);
   $p('set-lang').addEventListener('click', (e) => {
     const b = e.target.closest('[data-val]'); if (!b) return;
     $p('set-lang').querySelectorAll('[data-val]').forEach(x => x.classList.toggle('is-on', x === b));
@@ -4784,16 +5052,8 @@
   }
 
   // ───── 방해 금지 (설정) — 켜면 모든 화면 로고 옆에 표시 ─────
-  $p('set-dnd').addEventListener('click', (e) => {
-    const on = e.currentTarget.classList.toggle('is-on');
-    e.currentTarget.setAttribute('aria-pressed', on);
-    stage.classList.toggle('is-dnd', on);
-    notify(on ? '방해 금지를 켰어요 · 기내 방송만 알려드려요' : '방해 금지를 껐어요');
-  });
-
   // 휴식 화면: 노이즈 캔슬링 · 잠들기(고른 식사 여부 그대로 바로 화면 끄기)
   $p('rest-anc').addEventListener('click', (e) => { e.stopPropagation(); const on = e.currentTarget.classList.toggle('is-on'); e.currentTarget.setAttribute('aria-pressed', on); });
-  $p('rest-sleep').addEventListener('click', (e) => { e.stopPropagation(); closeSpops(); startSleep(); });
 
   // ───── PREPARE: 면세점 · 입국 서류 · eSIM · 수하물 · 시내 이동 ─────
   {
@@ -4895,7 +5155,11 @@
       stgermain: '생제르맹데프레 saint-germain-des-prés saint germain',
       montmartre: '몽마르트르 사크레쾨르 montmartre sacré-cœur sacre coeur',
     };
-    const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[\s·\-]/g, '');
+    const JM = ['ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ', 'ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'];
+    const JS = { 'ㅘ': 'ㅗㅏ', 'ㅙ': 'ㅗㅐ', 'ㅚ': 'ㅗㅣ', 'ㅝ': 'ㅜㅓ', 'ㅞ': 'ㅜㅔ', 'ㅟ': 'ㅜㅣ', 'ㅢ': 'ㅡㅣ', 'ㄳ': 'ㄱㅅ', 'ㄵ': 'ㄴㅈ', 'ㄶ': 'ㄴㅎ', 'ㄺ': 'ㄹㄱ', 'ㄻ': 'ㄹㅁ', 'ㄼ': 'ㄹㅂ', 'ㄽ': 'ㄹㅅ', 'ㄾ': 'ㄹㅌ', 'ㄿ': 'ㄹㅍ', 'ㅀ': 'ㄹㅎ', 'ㅄ': 'ㅂㅅ' };
+    const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[\s·\-]/g, '')
+      .replace(/[\u1100-\u1112]/g, ch => JM[0][ch.charCodeAt(0) - 0x1100]).replace(/[\u1161-\u1175]/g, ch => JM[1][ch.charCodeAt(0) - 0x1161]).replace(/[\u11A8-\u11C2]/g, ch => JM[2][ch.charCodeAt(0) - 0x11A8])
+      .replace(/[ㄱ-ㅣ]/g, ch => JS[ch] || ch);
     // 출발지 · 목적지: 공항(CDG 2E) + 파리 6곳. 안내 데이터가 있는 건 'CDG 2E 출발 → 6곳'뿐 (나머지 구간은 만들지 않고 안내 문구)
     const CDG = { id: 'cdg', name: 'CDG 2E 터미널', area: '샤를 드골 공항' };
     const PLACES = [CDG, ...RIDE];
@@ -5037,17 +5301,13 @@
       if (m) card('esim').classList.toggle('is-no', m.dataset.esim === 'no');
     });
 
-    // 4-1 목적지: 검색창 하나 — 입력 전에는 추천(여행 일정에 담은 장소 → 인기 지역), 입력하면 같은 자리에 결과
+    // 4-1 목적지: 검색창 하나 — 입력 전에는 인기 목적지, 입력하면 같은 자리에 결과
     const acQ = $p('ac-q');
-    const cityBtn = (x, name, sub) => `<button data-pick="${x.id}"><span class="t28 medium">${name}</span><span class="t24">${sub}</span></button>`;
+    const cityBtn = (x, name, sub) => `<button data-pick="${x.id}"><img src="assets/pin.svg" alt=""><span class="t28 medium">${name}</span><span class="t24">${sub}</span></button>`;
     const citySec = (cap, html) => `<section><p class="ap__cap t24">${cap}</p><div class="asug__grid">${html}</div></section>`;
     const cityRender = () => {
-      const q = norm(acQ.value), popular = () => citySec('인기 지역', RIDE.map(x => cityBtn(x, x.name, x.area)).join(''));
-      if (!q) {
-        const saved = (window.MOMEN_PLAN_PLACES?.() || []).filter(p => RIDE.some(x => x.id === p.id)).slice(0, 3);
-        $p('ac-sug').innerHTML = (saved.length ? citySec('여행 일정에 담은 장소', saved.map(p => cityBtn(p, p.name, RIDE.find(x => x.id === p.id).area)).join('')) : '') + popular();
-        return;
-      }
+      const q = norm(acQ.value), popular = () => citySec('인기 목적지', RIDE.map(x => cityBtn(x, x.name, x.area)).join(''));
+      if (!q) { $p('ac-sug').innerHTML = popular(); return; }
       const hits = RIDE.filter(x => norm(x.name + ALIAS[x.id] + I18N.t(x.name)).includes(q));
       $p('ac-sug').innerHTML = hits.length ? citySec('검색 결과', hits.map(x => cityBtn(x, x.name, x.area)).join('')) : '<p class="asug__none t28">검색 결과 없음</p>' + popular();
     };
@@ -5059,6 +5319,7 @@
       if (e.key === 'Enter' && norm(acQ.value)) { const h = RIDE.find(x => norm(x.name + ALIAS[x.id] + I18N.t(x.name)).includes(norm(acQ.value))); if (h) cityGo(h.id); }
       if (e.key === 'Escape') acQ.blur();
     });
+    $p('ac-sug').addEventListener('pointerdown', (e) => e.preventDefault());   // 목록을 눌러도 입력창 · 키보드 유지
     $p('ac-sug').addEventListener('click', (e) => { const b = e.target.closest('[data-pick]'); if (b) cityGo(b.dataset.pick); });
     addEventListener('screenchange', () => acQ.blur());
     cityRender();
@@ -5544,6 +5805,118 @@
     addEventListener('load', () => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(load, first === 'onboarding' ? 0 : 1200))));
     addEventListener('screenchange', (e) => { if (e.detail === 'onboarding') load(); if (e.detail !== first) document.documentElement.classList.remove('resumed'); });
   })();
+</script>
+<!-- 쇼잉 웹으로 돌아가기: 기내 화면 밖의 전시용 버튼 — 마우스를 창 맨 위로 가져가면 작게 나타남 -->
+<a class="to-showing" id="to-showing" href="../index.html#prototype">← 쇼잉 웹</a>
+<style>
+  .to-showing { position: fixed; left: 50%; top: 8px; z-index: 1000; height: 32px; padding: 0 16px; display: flex; align-items: center; border-radius: 100px;
+    font-size: 13px; line-height: 1; white-space: nowrap; color: #fff; text-decoration: none; background: rgba(40,50,62,.82); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.18);
+    opacity: 0; pointer-events: none; transform: translate(-50%, -8px); transition: opacity .2s ease, transform .2s ease; }
+  .to-showing.is-on, .to-showing:focus-visible { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+</style>
+<script>
+  (() => {
+    const a = document.getElementById('to-showing');
+    addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') a.classList.toggle('is-on', e.clientY < 56); });
+    document.documentElement.addEventListener('mouseleave', (e) => { if (e.clientY > 0) a.classList.remove('is-on'); });   // 위로 벗어날 때는 남겨 둠
+  })();
+</script>
+<!-- 화면 키보드: 아이폰 배열(두벌식 · QWERTY), 터치 크기 128×80 -->
+<style>
+  .okb { position: absolute; left: 0; right: 0; bottom: 0; height: 396px; z-index: 80; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; border-radius: 0 0 40px 40px; background: #161b23; box-shadow: inset 0 1px 0 rgba(255,255,255,.14); visibility: hidden; transform: translateY(24px); opacity: 0; transition: opacity .2s ease, transform .2s ease, visibility 0s .2s; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .okb.is-on { visibility: visible; transform: none; opacity: 1; transition: opacity .2s ease, transform .2s ease; }
+  .okb__row { display: flex; gap: 12px; }
+  .okb button { width: 128px; height: 80px; padding: 0; border: 0; border-radius: 12px; display: grid; place-items: center; background: rgba(255,255,255,.16); color: #fff; font: 400 32px/1 Pretendard, sans-serif; cursor: pointer; }
+  .okb button.okb__fn { background: rgba(255,255,255,.07); font-size: 24px; }
+  .okb button:active { background: rgba(255,255,255,.34); }
+  .okb button.is-on { background: #fff; color: #0b0f15; }
+  .okb button svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .okb [data-k="shift"], .okb [data-k="back"] { width: 198px; }
+  .okb [data-k="lang"], .okb [data-k="close"] { width: 198px; }
+  .okb [data-k="space"] { width: 748px; }
+  .okb button[data-k="enter"] { width: 208px; background: #fff; color: #0b0f15; font-size: 24px; font-weight: 500; }
+  /* 키보드가 올라오면 추천 목록은 그 위에서 스크롤 */
+  .stage.has-kb .screen .asug { flex: none; height: 244px; }   /* 위치 · 간격은 그대로, 보이는 높이만 */
+  .stage.has-kb .rpanel > .rbody { align-self: start; max-height: 444px; overflow-y: auto; }
+</style>
+<script>
+(() => {
+  const stage = document.querySelector('.stage');
+  const inputs = ['ac-q', 'r-from', 'r-q'].map(id => document.getElementById(id)).filter(Boolean);
+  const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', JUNG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ', JONG = ['', ...'ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'];
+  const VV = { 'ㅗㅏ': 'ㅘ', 'ㅗㅐ': 'ㅙ', 'ㅗㅣ': 'ㅚ', 'ㅜㅓ': 'ㅝ', 'ㅜㅔ': 'ㅞ', 'ㅜㅣ': 'ㅟ', 'ㅡㅣ': 'ㅢ' };
+  const CC = { 'ㄱㅅ': 'ㄳ', 'ㄴㅈ': 'ㄵ', 'ㄴㅎ': 'ㄶ', 'ㄹㄱ': 'ㄺ', 'ㄹㅁ': 'ㄻ', 'ㄹㅂ': 'ㄼ', 'ㄹㅅ': 'ㄽ', 'ㄹㅌ': 'ㄾ', 'ㄹㅍ': 'ㄿ', 'ㄹㅎ': 'ㅀ', 'ㅂㅅ': 'ㅄ' };
+  const compose = (keys) => {
+    let out = '', c = '', v = '', f = '';
+    const flush = () => {
+      if (c && v) out += String.fromCharCode(0xAC00 + (CHO.indexOf(c) * 21 + JUNG.indexOf(v)) * 28 + JONG.indexOf(f));
+      else out += c + v;
+      c = v = f = '';
+    };
+    for (const k of keys) {
+      if (JUNG.includes(k)) {
+        if (f) {   // 받침이 다음 글자의 첫소리로 넘어감 (겹받침은 뒤 자음만)
+          const pair = Object.keys(CC).find(p => CC[p] === f), next = pair ? pair[1] : f;
+          f = pair ? pair[0] : ''; flush(); c = next; v = k;
+        } else if (v) {
+          if (VV[v + k]) v = VV[v + k]; else { flush(); v = k; }
+        } else v = k;
+      } else if (CHO.includes(k) || JONG.includes(k)) {
+        if (c && v && !f && JONG.includes(k)) f = k;
+        else if (f && CC[f + k]) f = CC[f + k];
+        else { flush(); c = k; }
+      } else { flush(); out += k; }
+    }
+    flush(); return out;
+  };
+
+  const KO = ['ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔ', 'ㅁㄴㅇㄹㅎㅗㅓㅏㅣ', 'ㅋㅌㅊㅍㅠㅜㅡ'], EN = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+  const SHIFT = { 'ㅂ': 'ㅃ', 'ㅈ': 'ㅉ', 'ㄷ': 'ㄸ', 'ㄱ': 'ㄲ', 'ㅅ': 'ㅆ', 'ㅐ': 'ㅒ', 'ㅔ': 'ㅖ' };
+  const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const kb = document.createElement('div'); kb.className = 'okb'; kb.setAttribute('aria-label', '화면 키보드'); stage.appendChild(kb);
+  let target = null, keys = [], ko = true, shift = false;
+  const isEn = () => typeof I18N !== 'undefined' && I18N.t('출발') !== '출발';
+  const draw = () => {
+    const en = isEn();
+    const letters = (row) => [...row].map(ch => { const k = shift ? (ko ? SHIFT[ch] || ch : ch.toUpperCase()) : ch; return `<button type="button" data-ch="${k}">${k}</button>`; }).join('');
+    const rows = ko ? KO : EN;
+    kb.innerHTML = `<div class="okb__row">${letters(rows[0])}</div><div class="okb__row">${letters(rows[1])}</div>`
+      + `<div class="okb__row"><button type="button" class="okb__fn${shift ? ' is-on' : ''}" data-k="shift" aria-label="Shift">${svg('M12 4 4 12h4v7h8v-7h4z')}</button>${letters(rows[2])}`
+      + `<button type="button" class="okb__fn" data-k="back" aria-label="지우기">${svg('M9 5h11v14H9l-6-7zM12 9l5 6M17 9l-5 6')}</button></div>`
+      + `<div class="okb__row"><button type="button" class="okb__fn" data-k="lang">${ko ? 'ABC' : '한글'}</button>`
+      + `<button type="button" class="okb__fn" data-k="space">${en ? 'space' : '간격'}</button>`
+      + `<button type="button" data-k="enter">${en ? 'Search' : '검색'}</button>`
+      + `<button type="button" class="okb__fn" data-k="close" aria-label="키보드 닫기">${svg('M5 9l7 7 7-7')}</button></div>`;
+  };
+  const show = (input) => {
+    if (target !== input || !kb.classList.contains('is-on')) { ko = !isEn(); shift = false; }
+    target = input; keys = [...input.value]; draw(); kb.classList.add('is-on'); stage.classList.add('has-kb');
+  };
+  const hide = () => { kb.classList.remove('is-on'); stage.classList.remove('has-kb'); target = null; };
+  const write = () => { target.value = compose(keys); target.dispatchEvent(new Event('input', { bubbles: true })); };
+  const sync = () => { if (target.value !== compose(keys)) keys = [...target.value]; };   // 다른 곳에서 값이 바뀐 경우
+
+  kb.addEventListener('pointerdown', (e) => e.preventDefault());   // 입력창 포커스 유지
+  kb.addEventListener('mousedown', (e) => e.preventDefault());
+  kb.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const b = e.target.closest('button'); if (!b || !target) return;
+    const k = b.dataset.k;
+    if (b.dataset.ch) { sync(); keys.push(b.dataset.ch); write(); if (shift) { shift = false; draw(); } }
+    else if (k === 'back') { sync(); keys.pop(); write(); }
+    else if (k === 'space') { sync(); keys.push(' '); write(); }
+    else if (k === 'shift') { shift = !shift; draw(); }
+    else if (k === 'lang') { ko = !ko; shift = false; draw(); }
+    else if (k === 'enter') { const t = target; t.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); t.blur(); hide(); }
+    else if (k === 'close') { target.blur(); hide(); }
+  });
+  inputs.forEach(i => {
+    i.setAttribute('inputmode', 'none');   // 기기 기본 키보드는 띄우지 않음
+    i.addEventListener('click', () => show(i));
+    i.addEventListener('blur', () => { if (target === i) hide(); });
+  });
+  addEventListener('screenchange', hide);
+})();
 </script>
 </body>
 </html>

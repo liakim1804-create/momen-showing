@@ -89,11 +89,11 @@
   /* 마지막 지구 — 이륙 이미지와 같은 카드 → 화면 가득 */
   .photo-track.end-track { top: calc((16247.95 + 537.5) * var(--u) + 110vh); height: 170vh; }
   .photo.end-photo img { filter: saturate(.62) brightness(.9); object-position: 50% 62%; }
-  .end-cta { position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%); z-index: 1; display: flex; flex-direction: column; align-items: center; gap: calc(48 * var(--u));
+  .end-cta { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1; display: flex; flex-direction: column; align-items: center; gap: calc(48 * var(--u));
     opacity: clamp(0, calc(var(--p) * 2.5 - 1.5), 1); }
-  .end-lockup { display: flex; flex-direction: column; align-items: center; gap: calc(28 * var(--u)); }
-  .end-lockup .sym { width: calc(208 * var(--u)); height: calc(208 * var(--u)); }
-  .end-mark { font-family: "Michroma", sans-serif; font-weight: 400; font-size: calc(68 * var(--u)); line-height: 1; letter-spacing: .04em; white-space: nowrap; }
+  .end-lockup { display: flex; align-items: center; gap: calc(37 * var(--u)); }   /* 가로 조합 — 메뉴바 로고와 같은 비율 */
+  .end-lockup .sym { width: calc(120 * var(--u)); height: calc(120 * var(--u)); }
+  .end-mark { font-family: "Michroma", sans-serif; font-weight: 400; font-size: calc(68 * var(--u)); line-height: 1; letter-spacing: .04em; white-space: nowrap; position: relative; top: calc(-4.6 * var(--u)); margin-right: -.04em; }
   .cta-btn { display: inline-flex; align-items: center; gap: 8px; padding: 16px 32px; border-radius: 100px; background: #fff; color: #080b10;
     font-weight: 600; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; text-decoration: none; pointer-events: auto; transition: transform .3s ease, box-shadow .3s ease; }
   .cta-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
@@ -445,8 +445,8 @@
     <div class="cont-stage">
       <div class="journey">
         <span class="eyebrow">Core Principle</span>
-        <h2>상황에 맞춰,<br>경험이 이어지다.</h2>
-        <p>정해진 기능을 오가는 기존 IFE와 달리, MOMEN은 승객의 시간과 상황에 맞춰<br>필요한 경험이 자연스럽게 이어지도록 설계했습니다.</p>
+        <h2>착륙해도,<br>끝나지 않다.</h2>
+        <p>기존 IFE가 비행 시간을 채우는 데서 멈춘다면,<br>MOMEN은 입국 준비와 시내 이동, 여행 일정까지<br>기내에서 마치고 휴대폰으로 가져갑니다.</p>
       </div>
       <div class="cp-cards" aria-hidden="true"><div class="cp-card cp-cabin"><b>From in</b></div><div class="cp-card cp-airport"><b>To out</b></div></div>
     </div>
@@ -456,8 +456,8 @@
   <!-- Design System — Core Principle 끝(2394 + 400vh)에서 228, 텍스트 아래 108 에 벤토(1060). 벤토 끝 3929 + 400vh -->
   <section class="abs block on-light rv" id="design" style="top: calc(2622 * var(--u) + 400vh)">
     <span class="eyebrow">Design System</span>
-    <h2>모드가 바뀌어도,<br>익숙함을 이어가다.</h2>
-    <p>여정의 모든 순간이 하나의 경험으로 이어지도록,<br>일관된 컬러와 타이포그래피, 컴포넌트 체계를 구축했습니다.<br>상황과 모드가 달라져도 익숙하고 편안하게 사용할 수 있습니다.</p>
+    <h2>화면이 바뀌어도,<br>익숙함을 이어가다.</h2>
+    <p>여정의 모든 순간이 하나의 경험으로 이어지도록,<br>일관된 컬러와 타이포그래피, 컴포넌트 체계를 구축했습니다.<br>상황과 기능이 달라져도 익숙하고 편안하게 사용할 수 있습니다.</p>
   </section>
 
   <div class="abs bento" style="top: calc(2869 * var(--u) + 400vh)">
@@ -523,9 +523,9 @@
 
   <!-- 웰컴 화면 아래(4473.25)에서 228 -->
   <section class="abs block rv" style="top: calc(4701.25 * var(--u))">
-    <span class="eyebrow">Mode Selection</span>
-    <h2>지금의 시간에 맞춰,<br>화면을 바꾸다.</h2>
-    <p>상단 탭에서 보내고 싶은 시간을 고르면 화면 구성이 그에 맞춰 바뀝니다.<br>엔터테인먼트 · 휴식 · 도착 준비 · 여행은 비행 중 언제든 바꿀 수 있습니다.</p>
+    <span class="eyebrow">Menu</span>
+    <h2>필요한 기능을,<br>한 줄에서 고르다.</h2>
+    <p>엔터테인먼트 · 휴식 · 도착 준비 · 여행을 상단 탭에 나란히 두었습니다.<br>비행 중 언제든 원하는 기능으로 바로 이동할 수 있습니다.</p>
   </section>
 
   <div class="abs ife modes rv" style="top: calc(4948.25 * var(--u))" aria-label="MOMEN IFE 상단 탭 화면: 엔터테인먼트, 휴식, 도착 준비, 여행" role="img">
@@ -546,7 +546,7 @@
   <section class="abs block rv" style="top: calc(6854.5 * var(--u)); left: calc(116 * var(--u))">
     <span class="eyebrow">Enjoy</span>
     <h2>보던 장면부터,<br>다시 빠져들다.</h2>
-    <p>좋아하는 영화를 끊김 없이. 이어보기를 누르면 보던 장면부터 바로 이어서 재생됩니다.</p>
+    <p>영화 · TV · 음악 · 게임을 한 화면에서 고릅니다.<br>이어보기를 누르면 보던 장면부터 바로 이어서 재생됩니다.</p>
   </section>
 
   <!-- 화면이 머무는 동안 스크롤 160vh — 다음 내용은 이 길의 끝(7913.75 + 160vh) 기준으로 잡는다 -->
@@ -573,7 +573,7 @@
   <section class="abs block rv" style="top: calc(9947.5 * var(--u) + 160vh); left: calc(116 * var(--u))">
     <span class="eyebrow">Work</span>
     <h2>쓰던 화면 그대로,<br>크게 이어서 일하다.</h2>
-    <p>노트북이나 태블릿의 창을 좌석 화면에 띄워, 큰 화면으로 이어서 일할 수 있습니다.<br>연결 코드를 입력하면 바로 연결되고, 띄울 창은 목록에서 고릅니다.</p>
+    <p>노트북이나 태블릿의 창을 좌석 화면에 띄워, 큰 화면으로 이어서 일할 수 있습니다.<br>기기의 화면 미러링에서 좌석을 고르고 코드를 입력하면 연결되고,<br>띄울 창은 좌석 화면 목록에서 고릅니다.</p>
   </section>
   <div class="abs ife enjoy-w rv" style="top: calc(10194.5 * var(--u) + 160vh)"><img src="img/ife-work.jpg" alt="MOMEN IFE 기기 연결 화면: 노트북 창을 좌석 화면에 띄운 상태" loading="lazy"></div>
 
@@ -581,8 +581,8 @@
   <section class="abs feat-track" aria-label="Quick Access" style="top: calc(11494 * var(--u) + 160vh)">
     <div class="abs block rv" style="top: calc(130 * var(--u)); left: calc(116 * var(--u))">
       <span class="eyebrow">Quick Access</span>
-      <h2>모드를 벗어나지 않고,<br>바로 꺼내 쓰다.</h2>
-      <p>어느 화면에서든 아래 아이콘 하나로 바로 꺼내 쓰는 기능들입니다.<br>보던 화면을 벗어나지 않고 팝업으로 열립니다.</p>
+      <h2>보던 화면 그대로,<br>바로 꺼내 쓰다.</h2>
+      <p>기기 연결 · 기내식 · 승무원 호출 · 설정은 아래 아이콘으로 바로 열립니다.<br>보던 화면을 벗어나지 않고 팝업으로 뜨고,<br>기내 면세점도 같은 자리에서 열 수 있습니다.</p>
     </div>
     <img class="feat-card rv" src="img/feat-phone.png" alt="휴대폰 연결 QR 팝업" style="left: calc(116 * var(--u)); top: calc(400 * var(--u)); width: calc(434 * var(--u)); transition-delay: 0s" loading="lazy">
     <img class="feat-card rv" src="img/feat-devices.png" alt="기기 연결 · Wi-Fi 팝업" style="left: calc(250 * var(--u)); top: calc(770 * var(--u)); width: calc(288 * var(--u)); transition-delay: 0.08s" loading="lazy">
@@ -596,13 +596,13 @@
   <section class="abs block rv" style="top: calc(13418 * var(--u) + 160vh)">
     <span class="eyebrow">Prepare</span>
     <h2>도착하기 전에,<br>준비를 끝내다.</h2>
-    <p>도착 전에 필요한 준비를 확인하고,<br>기내에서 미리 완료할 수 있습니다.</p>
+    <p>입국 준비 · 수하물 · eSIM · 시내 이동까지,<br>도착한 뒤 필요한 순서대로 기내에서 확인합니다.</p>
   </section>
   <!-- 기능 카드 셋 — 540 × 540 정사각형, 간격 40, 오른쪽으로 갈수록 80 씩 내려가는 계단. 맨 아래 카드 끝 11136 -->
   <div class="abs arrival" style="top: calc(13665 * var(--u) + 160vh)">
     <article class="acard rv" style="left: 0; top: 0">
       <div class="acard__img"><img src="img/arrival-documents.jpg" alt="" loading="lazy"></div>
-      <div class="acard__body"><h3>입국 서류 작성</h3><p>필요한 입국 서류를 확인하고 기내에서 미리 작성합니다.</p></div>
+      <div class="acard__body"><h3>입국 서류 작성</h3><p>준비물과 순서를 확인하고,<br>신고할 것이 있으면 서류를 미리 작성합니다.</p></div>
     </article>
     <article class="acard rv" style="left: calc(576 * var(--u)); top: calc(80 * var(--u)); transition-delay: .12s">
       <div class="acard__img"><img src="img/arrival-esim.jpg" alt="" loading="lazy"></div>
@@ -618,7 +618,7 @@
   <section class="abs block rv" style="top: calc(14593 * var(--u) + 160vh)">
     <span class="eyebrow">Travel</span>
     <h2>착륙 후의 일정까지,<br>미리 담아 두다.</h2>
-    <p>도착 시각과 날씨, 이동 시간에 맞춰 지금 갈 수 있는 장소를 제안합니다.<br>담아 둔 일정은 착륙 후 휴대폰의 여행 보드에서 그대로 이어갑니다.</p>
+    <p>가볼 만한 곳을 둘러보고 일정을 만들며, 현지 날씨와 환율을 확인합니다.<br>만든 일정은 휴대폰으로 보내 착륙 후에도 그대로 이어갑니다.</p>
   </section>
   <div class="abs travel" style="top: calc(14840 * var(--u) + 160vh)">
     <article class="tcard t-left rv">
