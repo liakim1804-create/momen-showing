@@ -15,12 +15,16 @@
   .hint { position: fixed; left: 50%; bottom: 36px; transform: translateX(-50%); color: rgba(255,255,255,.62); font: 500 14px/1 "Pretendard", system-ui, sans-serif; letter-spacing: .02em; transition: opacity .4s; pointer-events: none; }
   .back { position: fixed; left: 24px; top: 24px; z-index: 5; padding: 12px 20px; border: 0; border-radius: 100px; background: rgba(12,20,29,.7); color: #fff; font: 500 14px/1 "Pretendard", system-ui, sans-serif; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .3s; backdrop-filter: blur(8px); }
   body.live .back { opacity: 1; pointer-events: auto; }
+  .topbar { position: fixed; left: 0; right: 0; top: 0; height: 88px; z-index: 10; display: flex; justify-content: center; align-items: flex-start; }   /* 위쪽에 마우스를 올리면 나타난다 */
+  .topbar a { margin-top: 20px; padding: 12px 22px; border-radius: 100px; background: rgba(12,20,29,.78); color: #fff; font: 500 14px/1 "Pretendard", system-ui, sans-serif; text-decoration: none; backdrop-filter: blur(8px); opacity: 0; transform: translateY(-12px); transition: opacity .25s, transform .25s; }
+  .topbar:hover a, .topbar a:focus-visible { opacity: 1; transform: none; }
 </style>
 </head>
 <body>
 <div class="stage" id="stage">
   <div class="screen"><iframe src="prototype/index.html?embed#onboarding" title="MOMEN IFE 프로토타입"></iframe></div>
 </div>
+<div class="topbar"><a href="index.html">← 쇼잉 웹으로 돌아가기</a></div>
 <div class="hint" id="hint">스크롤하면 모니터로 다가갑니다 ↓</div>
 <button class="back" id="back" type="button">← 물러나기</button>
 <script>
