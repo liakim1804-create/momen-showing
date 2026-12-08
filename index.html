@@ -58,7 +58,7 @@
    letter-spacing: -0.02em; }
   /* 전체 높이 = 디자인 시스템 벤토 끝(9570.75 + 묶음 위치 · 히어로 220vh · 이륙 이미지 560vh · ENJOY 160vh) + 아래 여백 228.
      = 890vh + (9570.75 − 415 − 309.5 + 228) + 이동량 */
-  .page { position: relative; width: 100%; height: calc(1010vh + 18082.5 * var(--u) + 400 * var(--u)); }   /* 마지막 지구 트랙 끝 */
+  .page { position: relative; width: 100%; height: calc(1010vh + 19513.75 * var(--u) + 400 * var(--u)); }   /* 마지막 지구 트랙 끝 */
 
   /* 히어로 — 처음엔 창문 블라인드가 닫혀 있고, 스크롤하면 블라인드가 위로 걷히며 창밖이 드러난다.
      .hero(길) = 무대 높이 + 스크롤 120vh. 무대(.stage)는 길 안에서 화면 위에 붙어 있다.
@@ -306,7 +306,8 @@
      비행기는 x 1262–1714 · y 114–457. 이미지 가장자리(왼쪽 · 위아래)는 바탕으로 스며들게 */
   .inflight-glow { left: calc(-160 * var(--u)); top: calc(7780 * var(--u)); width: calc(1100 * var(--u)); height: calc(800 * var(--u)); z-index: 0; pointer-events: none;
     background: radial-gradient(closest-side, rgba(77,98,116,.10) 0%, rgba(77,98,116,.045) 50%, rgba(77,98,116,0) 100%); }   /* 날개가 바탕에서 살짝 떠 보이게 — 은은한 푸른 빛 */
-  .inflight-cut { left: calc(116 * var(--u)); top: calc(7685.75 * var(--u)); height: calc(760 * var(--u)); width: auto; z-index: 1; pointer-events: none; filter: saturate(.46) hue-rotate(-16deg) brightness(1.2) contrast(1.0); }   /* 사이트의 청회색 톤에 맞춰 보라 기를 덜어낸다 */   /* 띠 왼쪽 아래 · 위아래 50 */
+  .inflight-cut { left: calc(116 * var(--u)); top: calc(7685.75 * var(--u)); height: calc(760 * var(--u)); width: auto; z-index: 1; pointer-events: none; filter: saturate(.3) hue-rotate(10deg) brightness(1.45) contrast(.96); }   /* 사이트의 청회색 톤에 맞춰 보라 기를 덜어낸다 */   /* 띠 왼쪽 아래 · 위아래 50 */
+  .inflight-wing { filter: saturate(.22) hue-rotate(10deg) brightness(2.8) contrast(.95); -webkit-mask-image: linear-gradient(to bottom, transparent 54%, #000 64%, #000 82%, transparent 90%), linear-gradient(to right, #000 0%, #000 34%, transparent 44%, transparent 58%, #000 68%, #000 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, transparent 54%, #000 64%, #000 82%, transparent 90%), linear-gradient(to right, #000 0%, #000 34%, transparent 44%, transparent 58%, #000 68%, #000 100%); mask-composite: intersect; }
   .band img { position: absolute; left: calc(857 * var(--u)); top: calc(24 * var(--u)); width: calc(1100 * var(--u)); height: calc(550 * var(--u)); max-width: none;
     -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%), linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
     -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 0%, #000 18%), linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%); mask-composite: intersect; }
@@ -475,6 +476,7 @@
     .after { position: relative !important; width: auto; top: auto !important; }
     /* IN FLIGHT */
     .inflight-glow { display: none; }
+    .inflight-wing { display: none; }
     .inflight-cut { height: 320px; width: auto; margin: 96px var(--m) 0 !important; }
     .flow .inflight-cut + .phase { margin-top: 16px; }
     /* Quick Access */
@@ -662,6 +664,7 @@
   <!-- IN FLIGHT 구간 구분 — 화면 양옆까지 꽉 찬 하늘과 비행기. 모드 화면과 Enjoy 사이 여백의 가운데에서 시작·끝 -->
   <div class="abs inflight-glow" aria-hidden="true"></div>
   <img class="abs inflight-cut" src="img/inflight-plane-cut.png?v=1" alt="" aria-hidden="true">
+  <img class="abs inflight-cut inflight-wing" src="img/inflight-plane-cut.png?v=1" alt="" aria-hidden="true">
   <h2 class="abs phase rv" data-stage="flight" style="left: calc(1110 * var(--u)); top: calc(8445.75 * var(--u) - 3.2 * var(--fs-body) - var(--fs-h1) * 1.04 - 32px)">IN FLIGHT</h2>
   <p class="abs phase-desc rv" style="left: calc(1110 * var(--u)); top: calc(8445.75 * var(--u) - 3.2 * var(--fs-body))">이륙하고 나면 콘텐츠를 즐기고 여행을 준비하며, <br>MOMEN과 함께하는 기내 시간이 이어집니다.</p>
 
