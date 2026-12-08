@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOMEN — 좌석 모니터 라이브 목업</title>
+<style>
+  html, body { margin: 0; background: #000; }
+  body { height: 520vh; }   /* 스크롤 길이 = 확대되는 거리 */
+  .stage { position: fixed; left: 0; top: 0; width: 2880px; height: 1620px; transform-origin: 0 0; background: #000 url("img/momen-mockup-blank.jpg") center/100% 100% no-repeat; will-change: transform; }
+  /* 유리 영역: x 1033~1892, y 518~1027 (859 × 509). 프로토타입 1920×1080 을 폭 859 에 맞춰 줄이고(×0.4474) 세로 가운데 */
+  .screen { position: absolute; left: 1033px; top: 518px; width: 859px; height: 509px; background: #000; overflow: hidden; }
+  .screen iframe { position: absolute; left: 0; top: 13px; width: 1920px; height: 1080px; border: 0; transform: scale(.44740); transform-origin: 0 0; background: #000; pointer-events: none; }
+  body.live .screen iframe { pointer-events: auto; }   /* 다 확대된 뒤에만 화면을 누를 수 있다 */
+  .hint { position: fixed; left: 50%; bottom: 36px; transform: translateX(-50%); color: rgba(255,255,255,.62); font: 500 14px/1 "Pretendard", system-ui, sans-serif; letter-spacing: .02em; transition: opacity .4s; pointer-events: none; }
+  .back { position: fixed; left: 24px; top: 24px; z-index: 5; padding: 12px 20px; border: 0; border-radius: 100px; background: rgba(12,20,29,.7); color: #fff; font: 500 14px/1 "Pretendard", system-ui, sans-serif; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .3s; backdrop-filter: blur(8px); }
+  body.live .back { opacity: 1; pointer-events: auto; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="screen"><iframe src="prototype/index.html?embed#onboarding" title="MOMEN IFE 프로토타입"></iframe></div>
+</div>
+<div class="hint" id="hint">스크롤하면 모니터로 다가갑니다 ↓</div>
+<button class="back" id="back" type="button">← 물러나기</button>
+<script>
+  const st = document.getElementById('stage'), hint = document.getElementById('hint');
+  const CX = 2880 / 2, CY = 1620 / 2;          // 처음: 목업 전체가 보이는 가운데
+  const SX = 1033 + 859 / 2, SY = 518 + 509 / 2;   // 끝: 모니터 유리 가운데
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  function render() {
+    const vw = innerWidth, vh = innerHeight;
+    const k0 = Math.min(vw / 2880, vh / 1620);
+    const k1 = Math.min(vw * .72 / 859, vh * .72 / 483);   // 최대 확대: 화면이 창 폭의 약 90%
+    const max = document.documentElement.scrollHeight - vh;
+    const raw = max > 0 ? Math.min(1, scrollY / (max * .9)) : 0;   // 마지막 10% 는 끝에 머무는 구간
+    const e = ease(raw);
+    const k = k0 * Math.pow(k1 / k0, e);       // 배율은 곱셈으로 보간(느낌이 고르다)
+    const cx = CX + (SX - CX) * e, cy = CY + (SY - CY) * e;
+    st.style.transform = `translate(${vw / 2}px, ${vh / 2}px) scale(${k}) translate(${-cx}px, ${-cy}px)`;
+    hint.style.opacity = raw > .03 ? 0 : 1;
+    document.body.classList.toggle('live', raw >= 1);
+  }
+  addEventListener('scroll', render, { passive: true }); addEventListener('resize', render); render();
+  document.getElementById('back').onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
+</script>
+</html>

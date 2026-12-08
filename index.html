@@ -9,14 +9,24 @@
 <link rel="preload" href="fonts/Pretendard-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Pretendard-Medium.woff2" as="font" type="font/woff2" crossorigin>
 <script>
-  // 새로고침(강력 새로고침 포함)하면 보던 위치 · #구간 을 버리고 항상 히어로에서 다시 시작한다
+  // 새로고침하면 보던 위치에서 다시 시작한다(맨 위에서 새로고침한 경우에만 인트로부터). 위치는 탭 안에서만 기억한다
   history.scrollRestoration = 'manual';
+  let restoreY = 0;
   if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
-    try { if (location.hash) history.replaceState(null, '', location.href.split('#')[0]); } catch (e) {}
-    addEventListener('load', () => { if (!document.documentElement.classList.contains('is-intro')) scrollTo({ top: 0, behavior: 'instant' }); });
+    restoreY = +sessionStorage.getItem('momen-y') || 0;
+    if (restoreY < 50) { restoreY = 0; try { if (location.hash) history.replaceState(null, '', location.href.split('#')[0]); } catch (e) {} }
   }
-  // 인트로를 틀지 첫 그리기 전에 정한다(주소에 #구간 을 달고 처음 들어왔거나 '동작 줄이기'면 건너뜀). 스크립트가 멈춰도 12초 뒤엔 걷힌다
-  if ((!location.hash || location.hash === '#top') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  { let t = 0;
+    const save = () => { try { sessionStorage.setItem('momen-y', Math.round(scrollY)); } catch (e) {} };
+    addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(save, 120); }, { passive: true });
+    addEventListener('pagehide', save); }
+  if (restoreY) {
+    const go = () => scrollTo({ top: restoreY, behavior: 'instant' });
+    addEventListener('DOMContentLoaded', () => { go(); document.querySelectorAll('img[loading="lazy"]').forEach(i => { i.loading = 'eager'; }); });   // 보던 위치로 점프해도 이미지가 비지 않도록 바로 불러온다
+    addEventListener('load', () => { go(); requestAnimationFrame(go); setTimeout(go, 400); setTimeout(go, 1200); });
+  }
+  // 인트로를 틀지 첫 그리기 전에 정한다(주소에 #구간 을 달고 처음 들어왔거나 '동작 줄이기'거나 보던 위치로 돌아갈 때는 건너뜀). 스크립트가 멈춰도 12초 뒤엔 걷힌다
+  if (!restoreY && (!location.hash || location.hash === '#top') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.documentElement.classList.add('is-intro');
     setTimeout(() => document.documentElement.classList.remove('is-intro'), 12000);
   }
@@ -32,8 +42,9 @@
 
   /* 글자 크기 · 굵기 — polaroid-campaign 과 같은 값. 화면 폭 비례(--u)가 아니라 그 사이트의 px · clamp 그대로.
      제목 56 / 40 / 32, 한글 제목은 .88배(35.2 · 28.2), 본문 14, 라벨 16, 작은 라벨 12 */
-  :root { --fs-h1: clamp(32px, 4vw, 56px); --fs-h2: clamp(28px, 2.8vw, 40px);
-    --fs-h2-ko: calc(var(--fs-h2) * .88); --fs-h3-ko: calc(clamp(24px, 2.4vw, 32px) * .88); }
+  :root { --fs-h1: clamp(40px, 4.2vw, 80px); --fs-h2: clamp(36px, 3.6vw, 68px);
+    --fs-body: clamp(16px, 1.15vw, 22px); --fs-eb: clamp(16px, 1.05vw, 20px); --fs-lbl: clamp(14px, .9vw, 17px);
+    --fs-h2-ko: calc(var(--fs-h2) * .88 - 4px); --fs-h3-ko: calc(clamp(28px, 2.8vw, 52px) * .88); }
   :root { --u: calc(100vw / 1920);
     /* Rest + BEFORE LANDING 섹션(Prepare + Travel, 끝 12791)이 들어가며 Design System 이하가 밀린 양 — 후속 위치 계산에 같이 쓴다 */
     --shift: calc(4855.25 * var(--u)); }
@@ -47,7 +58,7 @@
    letter-spacing: -0.02em; }
   /* 전체 높이 = 디자인 시스템 벤토 끝(9570.75 + 묶음 위치 · 히어로 220vh · 이륙 이미지 560vh · ENJOY 160vh) + 아래 여백 228.
      = 890vh + (9570.75 − 415 − 309.5 + 228) + 이동량 */
-  .page { position: relative; width: 100%; height: calc(1010vh + 17633 * var(--u)); }   /* 마지막 지구 트랙 끝 */
+  .page { position: relative; width: 100%; height: calc(1010vh + 18082.5 * var(--u) + 400 * var(--u)); }   /* 마지막 지구 트랙 끝 */
 
   /* 히어로 — 처음엔 창문 블라인드가 닫혀 있고, 스크롤하면 블라인드가 위로 걷히며 창밖이 드러난다.
      .hero(길) = 무대 높이 + 스크롤 120vh. 무대(.stage)는 길 안에서 화면 위에 붙어 있다.
@@ -65,14 +76,14 @@
   /* 유리 모양 마스크(원본에서 열린 · 닫힌 사진 차이로 뽑아 맞춘 모양) — 유리 밖으로는 블라인드가 보이지 않는다 */
   /* 마스크는 페이지 안에 직접(--glass-mask, 맨 아래) — 로컬 파일(file://)로 열면 Chrome 이 마스크 이미지 파일을 막는다 */
   .glass { -webkit-mask: var(--glass-mask) 0 0 / 100% 100% no-repeat; mask: var(--glass-mask) 0 0 / 100% 100% no-repeat; }
-  /* 블라인드 — 유리를 덮는 네모난 판(원본 530–815 × 283–687). 닫힌 사진(Midjourney)의 블라인드 면을 판 크기로 펴서 쓰고,
-     열림만큼 제 높이를 위 하우징 속으로 올라간다. 아래 끝은 곧은 선 */
-  .shade { position: absolute; left: calc(530 / 1344 * 100%); top: calc(283 / 896 * 100%); width: calc(286 / 1344 * 100%); height: calc(405 / 896 * 100%);
-    background: url("img/hero-shade.jpg") 0 0 / 100% 100%; filter: saturate(.5) brightness(.92) contrast(1.06);
-    transform: translateY(calc(var(--o) * -100%)); will-change: transform; }
-  /* 블라인드 아래 끝 — 밝은 테두리와 그 아래 창밖으로 지는 옅은 그림자 */
-  .shade::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 14px; margin-top: -3px;
-    background: linear-gradient(180deg, rgba(169,191,214,.55) 0, rgba(169,191,214,.55) 2px, rgba(0,0,0,.4) 3px, rgba(0,0,0,0) 100%); }
+  /* 블라인드 — ChatGPT 로 만든 '블라인드 닫힌' 사진(img/hero-window-shut.jpg, 열린 사진과 같은 틀·같은 위치)을 유리 모양 안에 겹친다.
+     열림만큼 사진의 아래 끝(--y, 사진 높이의 79% → 31%)이 위로 걷히고, 그 끝에 옅은 그림자(.edge)가 붙어 따라 올라간다 */
+  .glass { --y: calc(100% - var(--o) * 66%); }
+  .shade { position: absolute; inset: 0; width: 100%; height: 100%; filter: saturate(.5) brightness(.92) contrast(1.06);
+    clip-path: inset(0 0 calc(100% - var(--y)) 0); }
+  /* 블라인드 끝 아래로 지는 옅은 그림자(막대 없이 빛만) */
+  .edge { position: absolute; left: 0; width: 100%; height: calc(34 * var(--s)); top: var(--y); pointer-events: none; opacity: min(1, calc(var(--o) * 30));
+    background: linear-gradient(180deg, rgba(0,0,0,.36) 0, rgba(0,0,0,.2) 18%, rgba(0,0,0,.09) 45%, rgba(0,0,0,.03) 75%, rgba(0,0,0,0) 100%); }
   /* 유리 둘레 그늘 — 블라인드든 창밖이든 둥근 유리 안에 있는 것처럼 */
   .glass::after { content: ""; position: absolute; left: calc(530 / 1344 * 100%); top: calc(283 / 896 * 100%); width: calc(286 / 1344 * 100%); height: calc(405 / 896 * 100%);
     background: radial-gradient(ellipse 62% 58% at 50% 50%, rgba(0,0,0,0) 62%, rgba(0,0,0,.32) 100%); pointer-events: none; }
@@ -87,31 +98,52 @@
   .flow { left: 0; top: calc(220vh + (240 + 228 - 1395) * var(--u)); width: 100%; bottom: 0; }
   .abs { position: absolute; }
   /* 마지막 지구 — 이륙 이미지와 같은 카드 → 화면 가득 */
-  .photo-track.end-track { top: calc((16247.95 + 537.5) * var(--u) + 110vh); height: 170vh; }
+  .site-foot { left: 0; bottom: 0; width: 100%; height: calc(400 * var(--u)); padding: calc(64 * var(--u)) calc(120 * var(--u)) calc(56 * var(--u)); display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr; column-gap: calc(60 * var(--u)); color: rgba(255,255,255,.55); background: #04070b; border-top: 1px solid rgba(255,255,255,.1); font-size: var(--fs-lbl); line-height: 1.6; }
+  .site-foot .sf-id { grid-column: 1; }
+  .site-foot .sf-brand { display: flex; align-items: center; gap: .4em; }
+  .site-foot .sf-brand img { height: 1.5em; width: 1.5em; }
+  .site-foot .sf-brand { font-family: "Michroma", sans-serif; font-size: clamp(20px, 1.9vw, 36px); letter-spacing: .1em; color: #fff; }
+  .site-foot .sf-id p { margin-top: calc(8 * var(--u));  font-size: clamp(16px, .9vw, 17px); }
+  .site-foot dl { grid-column: 1; align-self: end; display: grid; gap: calc(14 * var(--u)); }
+  .site-foot dl div { display: grid; grid-template-columns: calc(120 * var(--u)) 1fr; }
+  .site-foot dt { color: #fff; font-weight: 600; }
+  .site-foot nav { grid-column: 2; grid-row: 1 / 3; align-self: end; display: flex; flex-direction: column; align-items: flex-end; gap: calc(18 * var(--u)); }
+  .site-foot nav a { color: #fff; text-decoration: none; opacity: .85; transition: opacity .2s; }
+  .site-foot nav { position: relative; }
+  .site-foot nav span { color: rgba(255,255,255,.55); }
+  .sf-pop { position: fixed; right: calc(120 * var(--u)); bottom: calc(24 * var(--u)); z-index: 80; width: min(680px, 92vw); max-height: min(72vh, 640px); overflow: auto; padding: 28px 32px; border-radius: 16px; background: #0d1218; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 24px 60px -20px rgba(0,0,0,.7); color: rgba(255,255,255,.72); font-size: 14px; line-height: 1.7; }
+  .sf-pop[hidden] { display: none; }
+  .sf-pop h3 { margin: 0 0 14px; font-size: 18px; font-weight: 600; color: #fff; }
+  .sf-pop h4 { margin: 20px 0 6px; font-size: 14px; font-weight: 600; color: #fff; }
+  .sf-pop p { margin: 0; }
+  .sf-pop a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+  .sf-pop .sf-note { margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.12); font-size: 13px; color: rgba(255,255,255,.5); }
+  .site-foot nav a:hover { opacity: 1; text-decoration: underline; }
+  .photo-track.end-track { top: calc((16697.5 + 537.5) * var(--u) + 110vh); height: 170vh; }
   .photo.end-photo img { filter: saturate(.62) brightness(.9); object-position: 50% 62%; }
   .end-cta { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1; display: flex; flex-direction: column; align-items: center; gap: calc(48 * var(--u));
     opacity: clamp(0, calc(var(--p) * 2.5 - 1.5), 1); }
   .end-lockup { display: flex; align-items: center; gap: calc(37 * var(--u)); }   /* 가로 조합 — 메뉴바 로고와 같은 비율 */
   .end-lockup .sym { width: calc(120 * var(--u)); height: calc(120 * var(--u)); }
   .end-mark { font-family: "Michroma", sans-serif; font-weight: 400; font-size: calc(68 * var(--u)); line-height: 1; letter-spacing: .04em; white-space: nowrap; position: relative; top: calc(-4.6 * var(--u)); margin-right: -.04em; }
-  .cta-btn { display: inline-flex; align-items: center; gap: 8px; padding: 16px 32px; border-radius: 100px; background: #fff; color: #080b10;
-    font-weight: 600; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; text-decoration: none; pointer-events: auto; transition: transform .3s ease, box-shadow .3s ease; }
-  .cta-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+  .cta-btn { display: inline-flex; align-items: center; gap: calc(4 * var(--u)); padding: calc(20 * var(--u)) calc(30 * var(--u)); border-radius: 100px; background: #fff; color: #080b10;
+    font-weight: 600; font-size: var(--fs-body); line-height: 1.4; letter-spacing: -0.01em; text-decoration: none; pointer-events: auto; transition: transform .3s ease, box-shadow .3s ease; }
+  .cta-btn svg { width: 1.6em; height: 1.6em; fill: none; stroke: currentColor; stroke-width: 1.8; }
   .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px -10px rgba(0,0,0,.5); }
   /* 메뉴바 — 로고(왼쪽) + Planning · Design · Prototype(오른쪽). 평소엔 숨어 있고 화면 맨 위에 마우스를 올리면 내려온다. 터치 기기는 항상 보인다 */
-  .nav { position: fixed; left: 0; right: 0; top: 0; z-index: 60; display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 calc(116 * var(--u));
+  .nav { position: fixed; left: 0; right: 0; top: 0; z-index: 60; display: flex; align-items: center; justify-content: space-between; height: calc(73 * var(--u)); padding: 0 calc(116 * var(--u));
     background: #04070b; border-bottom: 1px solid rgba(255,255,255,.1); transform: translateY(-100%); transition: transform .35s cubic-bezier(.22, .7, .18, 1); }
   .nav::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 24px; }   /* 숨어 있을 때 마우스를 받는 위쪽 띠 */
   .nav:hover, .nav:focus-within { transform: none; }
   @media (hover: none) { .nav { transform: none; } .nav::after { display: none; } }
   .nav a { color: #fff; text-decoration: none; }
-  .nav__logo { display: flex; align-items: center; gap: 8px; height: 100%; font: 400 14.75px / 1 "Michroma", sans-serif; letter-spacing: .04em; }   /* 심볼–글자 간격: 인트로 · 조합 카드와 같은 비율 */
-  .nav__logo img { width: 26px; height: 26px; }
+  .nav__logo { display: flex; align-items: center; gap: calc(10.4 * var(--u)); height: 100%; font: 400 calc(19.3 * var(--u)) / 1 "Michroma", sans-serif; letter-spacing: .04em; }   /* 심볼–글자 간격: 인트로 · 조합 카드와 같은 비율 */
+  .nav__logo img { width: calc(34 * var(--u)); height: calc(34 * var(--u)); }
   .nav__logo span { position: relative; top: -1px; }
-  .nav__links { display: flex; gap: 48px; height: 100%; }
-  .nav__links a { display: flex; align-items: center; font-size: 14px; font-weight: 500; letter-spacing: -0.01em; opacity: .6; transition: opacity .25s; }
+  .nav__links { display: flex; gap: calc(62.7 * var(--u)); height: 100%; }
+  .nav__links a { display: flex; align-items: center; font-size: calc(18.3 * var(--u)); font-weight: 500; letter-spacing: -0.01em; opacity: .6; transition: opacity .25s; }
   .nav__links a:hover, .nav__links a.is-active { opacity: 1; }
-  @media (max-width: 700px) { .nav__links { gap: 16px; } .nav__links a { font-size: 12px; } .nav__logo span { display: none; } }
+  @media (max-width: 700px) { .nav { height: 48px; } .nav__logo img { width: 26px; height: 26px; } .nav__links { gap: 16px; } .nav__links a { font-size: 12px; } .nav__logo span { display: none; } }
   /* 메뉴에서 이동할 때 제목이 메뉴바 아래에 오게 */
   #overview, #design { scroll-margin-top: calc(170 * var(--u)); }
   @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
@@ -182,15 +214,15 @@
     height: calc(520 * var(--u)); border-radius: calc(40 * var(--u)) 0 0 calc(40 * var(--u)); overflow: hidden; background: #0d1218; }
   .ov-img img { width: 100%; height: 100%; object-fit: cover; object-position: 30% 50%; filter: saturate(.55) brightness(.95) contrast(1.04); }
   .ov-img::after { content: ""; position: absolute; inset: 0; background: #4d6274; mix-blend-mode: soft-light; opacity: .4; pointer-events: none; }   /* 프로토타입 지구 배경의 스틸 블루로 — 칙칙하지 않게, 보라 기 없이 */
-  .after { left: 0; width: 100%; top: calc(510vh + 1774.5 * var(--u)); bottom: 0; }   /* 이륙 이미지 끝(4694.5 + 510vh) + 350 에 Boarding(3270) */   /* 이미지 끝(2698.5 + 510vh) + 350 에 Boarding(3270) */   /* 이륙 이미지 끝(2698.5 + 510vh) + 59 에 BEFORE TAKEOFF(2776) */
+  .after { left: 0; width: 100%; top: calc(510vh + 3205.75 * var(--u)); bottom: 0; }   /* 이륙 이미지 끝(4694.5 + 510vh) + 350 에 Boarding(3270) */   /* 이미지 끝(2698.5 + 510vh) + 350 에 Boarding(3270) */   /* 이륙 이미지 끝(2698.5 + 510vh) + 59 에 BEFORE TAKEOFF(2776) */
 
   /* 제목 + 설명 묶음(Frame 75 · 76) */
   /* 글자 위계 — 작은 라벨(16) → 큰 헤드라인(40 · 두 줄) → 설명(14 · 오른쪽 단, 헤드라인 아랫선에 맞춤). 작은 글자는 좁은 화면에서도 14px 아래로 줄지 않는다 */
   .block, .journey { width: calc(1688 * var(--u)); display: grid; grid-template-columns: calc(994 * var(--u)) minmax(0, 1fr); align-content: start; align-items: end; word-break: keep-all; }
   .block { left: calc(116 * var(--u)); }
-  .eyebrow { grid-column: 1; justify-self: start; margin-bottom: 24px; font-size: 16px; font-weight: 500; line-height: 24px; letter-spacing: -0.01em; color: rgba(255,255,255,.55); white-space: nowrap; }
-  .block h2, .journey h2 { grid-column: 1; grid-row: 2; font-weight: 400; font-size: var(--fs-h2-ko); line-height: 1.18; letter-spacing: -0.02em; }
-  .block p, .journey p { grid-column: 2; grid-row: 2; font-weight: 400; font-size: 14px; line-height: 1.6; letter-spacing: -0.02em; color: rgba(255,255,255,.72); }
+  .eyebrow { grid-column: 1; justify-self: start; margin-bottom: 24px; font-size: max(16px, 1.0884vw); font-weight: 500; line-height: 1.5; letter-spacing: -0.01em; color: rgba(255,255,255,.55); white-space: nowrap; }
+  .block h2, .journey h2 { grid-column: 1; grid-row: 2; font-weight: 400; font-size: var(--fs-h2-ko); line-height: 1.22; letter-spacing: -0.02em; }
+  .block p, .journey p { grid-column: 2; grid-row: 2; font-weight: 400; font-size: var(--fs-body); line-height: 1.6; letter-spacing: -0.02em; color: rgba(255,255,255,.72); }
 
   /* Rectangle 9 — 이륙 이미지. 스크롤하면 --p(0→1)에 따라 양옆으로 꽉 차고 곡률이 사라진다.
      높이는 그대로 두고, 이미지는 가운데 기준으로 채워서 늘어나도 찌그러지지 않는다 */
@@ -216,7 +248,7 @@
   .cont-stage > * { position: relative; z-index: 1; }
   /* 이륙 이미지 — Overview 바로 아래(시안 자리 1642, 텍스트 아래 108). 카드(1700 × 1075)로 올라와 화면 가득 펼쳐진 뒤 잠깐(60vh) 머물렀다 지나간다.
      무대 가운데에 카드가 오므로, 접힌 카드가 1642 에 놓이게 길을 둔다 */
-  .photo-track { left: 0; width: 100%; top: calc((3929 + 228 + 537.5) * var(--u) + 350vh); height: 160vh; }   /* Core Principle 끝 + 228 에 접힌 카드 */
+  .photo-track { left: 0; width: 100%; top: calc((5360.25 + 228 + 537.5) * var(--u) + 350vh); height: 160vh; }   /* Core Principle 끝 + 228 에 접힌 카드 */
   .photo-stage { position: sticky; top: 0; width: 100%; height: 100vh; }
   .photo { --p: 0; --q: 0; --h: calc(1075 * var(--u) + (100vh - 1075 * var(--u)) * var(--p));
     left: calc(116 * (1 - var(--p)) * var(--u)); top: calc((100vh - var(--h)) / 2); width: calc((1688 + 232 * var(--p)) * var(--u)); height: var(--h);
@@ -229,16 +261,25 @@
   .journey p { opacity: clamp(0, calc(var(--q) * 2 - 1), 1); transform: translateY(calc((1 - clamp(0, calc(var(--q) * 2 - 1), 1)) * 24 * var(--u))); }
 
   /* Quick Access — 카드가 한 화면(1080)에 흩어져 떠 있다. 좌표는 1920 기준 · 왼쪽 위가 0 */
-  .feat-track { left: 0; width: 100%; height: calc(1080 * var(--u)); }
+  .feat-track { left: 0; width: 100%; height: calc(1600 * var(--u)); }
   .feat-card { position: absolute; height: auto; box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 calc(24 * var(--u)) calc(60 * var(--u)) calc(-16 * var(--u)) rgba(0,0,0,.6); border-radius: calc(17 * var(--u)); }
 
   /* BEFORE TAKEOFF */
-  .phase { left: calc(116 * var(--u)); top: calc(2776 * var(--u)); font-family: "Michroma", sans-serif; font-weight: 400; font-size: var(--fs-h1); line-height: 1.04; letter-spacing: .02em; white-space: nowrap; }
-  .phase-desc { left: calc(116 * var(--u)); white-space: nowrap;   /* 두 줄 — 줄바꿈은 문장에서 직접 */ font-weight: 400; font-size: 14px; line-height: 1.6; letter-spacing: -0.02em; color: rgba(255,255,255,.72); word-break: break-word; }
+  .phase { left: calc(116 * var(--u)); top: calc(4207.25 * var(--u)); font-family: "Michroma", sans-serif; font-weight: 400; font-size: var(--fs-h1); line-height: 1.04; letter-spacing: .02em; white-space: nowrap; }
+  .phase-desc { left: calc(116 * var(--u)); white-space: nowrap;   /* 두 줄 — 줄바꿈은 문장에서 직접 */ font-weight: 400; font-size: var(--fs-body); line-height: 1.6; letter-spacing: -0.02em; color: rgba(255,255,255,.72); word-break: break-word; }
 
   /* Rectangle 10 자리 — IFE 프로토타입 화면을 그대로(1920 × 1080 화면을 1700 폭으로, 모서리 40 → 35.42) */
   .ife { left: calc(116 * var(--u)); width: calc(1688 * var(--u)); aspect-ratio: 16 / 9; border-radius: calc(40 * 1688 / 1920 * var(--u)); overflow: hidden; background: #000; }
   .ife img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  /* TRIP — 프로토타입 화면을 그대로 띄워 두고, 섹션에 도달하면 가볼 만한 곳을 열어 장소를 빠르게 저장한다. 로드 전·실패 시엔 캡처 이미지가 보인다 */
+  .ife.trip-live .poster { position: absolute; inset: 0; }
+  .ife.trip-live iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; pointer-events: none; background: #000; opacity: 0; transition: opacity .4s ease; }
+  .ife.trip-live.ready iframe { opacity: 1; }
+  .ife.trip-live .tl-cursor { position: absolute; left: 0; top: 0; z-index: 3; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: rgba(255,255,255,.88); box-shadow: 0 0 0 6px rgba(255,255,255,.25), 0 4px 16px rgba(0,0,0,.35); opacity: 0; pointer-events: none; will-change: transform; }
+  .ife.trip-live .tl-cursor::after { content: ""; position: absolute; inset: 0; border-radius: 50%; transition: transform .14s ease; }
+  .ife.trip-live .tl-cursor.down { filter: brightness(.9); }
+  .ife.trip-live .tl-cursor.down::after { transform: scale(.7); background: rgba(10,16,30,.25); }
 
   /* 모드 선택 — 상단 탭 화면 네 장을 겹쳐 두고 차례로 바꾼다. 새 장이 이전 장 위에서 떠오르므로 중간에 어두워지지 않는다 */
   .ife.modes img { position: absolute; inset: 0; }
@@ -260,9 +301,12 @@
   .home .header { position: absolute; inset: 0; width: 100%; height: 100%; }
 
   /* IN FLIGHT 밤하늘 띠 — 5904.5(모드 화면 끝) + 175 ~ 6854.5(Enjoy) − 175 */
-  .band { left: 0; top: calc(6079.5 * var(--u)); width: 100%; height: calc(600 * var(--u)); overflow: hidden; background: linear-gradient(90deg, #091e31 0%, #091e31 45%, #031420 80%, #011119 100%); filter: saturate(.55) brightness(.7); }   /* 이미지 하늘색 — 왼쪽은 밝고 오른쪽으로 갈수록 어둡다 */
+  .band { left: 0; top: calc(7510.75 * var(--u)); width: 100%; height: calc(600 * var(--u)); overflow: hidden; background: linear-gradient(90deg, #091e31 0%, #091e31 45%, #031420 80%, #011119 100%); filter: saturate(.55) brightness(.7); }   /* 이미지 하늘색 — 왼쪽은 밝고 오른쪽으로 갈수록 어둡다 */
   /* 1536 × 768 → 1100 × 550. 비행기 가운데 x 1488 그대로, 세로는 띠 가운데(300)보다 살짝 위(285)로 — 눈으로 보기에 가운데.
      비행기는 x 1262–1714 · y 114–457. 이미지 가장자리(왼쪽 · 위아래)는 바탕으로 스며들게 */
+  .inflight-glow { left: calc(-160 * var(--u)); top: calc(7780 * var(--u)); width: calc(1100 * var(--u)); height: calc(800 * var(--u)); z-index: 0; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(77,98,116,.10) 0%, rgba(77,98,116,.045) 50%, rgba(77,98,116,0) 100%); }   /* 날개가 바탕에서 살짝 떠 보이게 — 은은한 푸른 빛 */
+  .inflight-cut { left: calc(116 * var(--u)); top: calc(7685.75 * var(--u)); height: calc(760 * var(--u)); width: auto; z-index: 1; pointer-events: none; filter: saturate(.46) hue-rotate(-16deg) brightness(1.2) contrast(1.0); }   /* 사이트의 청회색 톤에 맞춰 보라 기를 덜어낸다 */   /* 띠 왼쪽 아래 · 위아래 50 */
   .band img { position: absolute; left: calc(857 * var(--u)); top: calc(24 * var(--u)); width: calc(1100 * var(--u)); height: calc(550 * var(--u)); max-width: none;
     -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%), linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
     -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 0%, #000 18%), linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%); mask-composite: intersect; }
@@ -280,7 +324,7 @@
   .acard:hover .acard__img img { transform: scale(1.02); }
   .acard__body { position: absolute; left: 0; right: 0; bottom: 0; padding: calc(40 * var(--u)); display: flex; flex-direction: column; gap: calc(12 * var(--u)); }   /* 아래 · 좌우 40 */
   .acard h3 { font-weight: 400; font-size: var(--fs-h3-ko); line-height: 1.25; letter-spacing: -0.02em; color: #fff; }
-  .acard p { font-size: 14px; line-height: 22px; letter-spacing: -0.02em; color: rgba(255,255,255,.72); }
+  .acard p { font-size: var(--fs-body); line-height: 1.55; letter-spacing: -0.02em; color: rgba(255,255,255,.72); }
   /* 글자 위아래 행간 여백을 덜어, 글의 실제 끝이 카드 가장자리에서 좌우와 같은 40 에 오게 */
   .acard p { margin-bottom: -0.3em; } .acard h3 { margin-top: -0.16em; }
   @media (prefers-reduced-motion: reduce) { .acard__img img { transition: none; } .acard:hover .acard__img img { transform: none; } }
@@ -302,18 +346,18 @@
   .t-right::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 52%; pointer-events: none;
     background: linear-gradient(180deg, rgba(4,7,11,0) 0%, rgba(4,7,11,.6) 50%, rgba(4,7,11,.9) 100%); }
   .route { position: absolute; left: calc(88 * var(--u)); right: calc(88 * var(--u)); bottom: calc(88 * var(--u)); z-index: 1; color: #fff; }
-  .route__line { display: flex; align-items: center; gap: calc(18 * var(--u)); font-size: 16px; font-weight: 500; line-height: 24px; letter-spacing: -0.01em; }
+  .route__line { display: flex; align-items: center; gap: calc(18 * var(--u)); font-size: var(--fs-eb); font-weight: 500; line-height: 24px; letter-spacing: -0.01em; }
   .route__line i { flex: 1; height: 1px; background: rgba(255,255,255,.55); }
   .route__line svg { width: calc(22 * var(--u)); height: calc(22 * var(--u)); fill: #fff; transform: rotate(90deg); }
   .route__main { display: flex; justify-content: space-between; align-items: flex-start; margin-top: calc(40 * var(--u)); }
   .route__main > div { display: flex; flex-direction: column; gap: calc(6 * var(--u)); }
   .route__main .r { text-align: right; }
   .route__main b { font-family: "Michroma", sans-serif; font-weight: 400; font-size: var(--fs-h1); line-height: 1; letter-spacing: .02em; }
-  .route__main span { font-size: 14px; line-height: 22px; color: rgba(255,255,255,.72); }
-  .route__main em { font-style: normal; font-size: 14px; line-height: 22px; color: rgba(255,255,255,.72); margin-top: calc(10 * var(--u)); }
-  .route__time { display: flex; justify-content: space-between; margin-top: calc(40 * var(--u)); font-size: 16px; line-height: 24px; }
+  .route__main span { font-size: var(--fs-body); line-height: 1.5; color: rgba(255,255,255,.72); }
+  .route__main em { font-style: normal; font-size: var(--fs-body); line-height: 1.5; color: rgba(255,255,255,.72); margin-top: calc(10 * var(--u)); }
+  .route__time { display: flex; justify-content: space-between; margin-top: calc(40 * var(--u)); font-size: var(--fs-eb); line-height: 24px; }
   .route__time .r { text-align: right; }
-  .route__time small { font-size: 12px; line-height: 16px; color: rgba(255,255,255,.72); }
+  .route__time small { font-size: var(--fs-lbl); line-height: 1.4; color: rgba(255,255,255,.72); }
 
   /* 흰 구간 */
   .on-light { color: #fff; }
@@ -326,9 +370,9 @@
   .tile { position: relative; overflow: hidden; border-radius: calc(40 * var(--u)); background: linear-gradient(180deg, #11171e 0%, #0b1016 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); }
   /* 카드 안 여백은 상하좌우 모두 44 */
   .tile { --pad: calc(44 * var(--u)); }
-  .tile .lbl { position: absolute; left: var(--pad); top: var(--pad); font-size: 12px; font-weight: 600; line-height: 16px; letter-spacing: -0.01em; color: rgba(255,255,255,.55); z-index: 2; }
-  .tile .note { position: absolute; left: var(--pad); right: var(--pad); bottom: var(--pad); font-size: 14px; line-height: 22px; letter-spacing: -0.02em; color: rgba(255,255,255,.72); z-index: 2; }
-  .tile .note b { display: block; font-weight: 600; font-size: 20px; line-height: 32px; color: #fff; letter-spacing: -0.02em; margin-bottom: 4px; }
+  .tile .lbl { position: absolute; left: var(--pad); top: var(--pad); font-size: var(--fs-lbl); font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; color: rgba(255,255,255,.55); z-index: 2; }
+  .tile .note { position: absolute; left: var(--pad); right: var(--pad); bottom: var(--pad); font-size: var(--fs-body); line-height: 1.55; letter-spacing: -0.02em; color: rgba(255,255,255,.72); z-index: 2; }
+  .tile .note b { display: block; font-weight: 600; font-size: calc(var(--fs-body) * 1.2); line-height: 1.5; color: #fff; letter-spacing: -0.02em; margin-bottom: 4px; }
   .tile .note b:last-child { margin-bottom: 0; }
 
   /* 로고 — 지구 곡면 위 워드마크 */
@@ -342,7 +386,7 @@
   .faces { position: absolute; left: var(--pad); right: var(--pad); top: var(--pad); bottom: var(--pad); display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--pad); }
   .face { position: relative; }
   .face .glyph { position: absolute; left: 0; top: 48%; transform: translateY(-50%); font-size: min(128px, 170 * var(--u)); line-height: 1; white-space: nowrap; font-weight: 500; }   /* 서체 이름과 같은 왼쪽 선 */
-  .face .name { position: absolute; bottom: 0; font-weight: 400; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; }
+  .face .name { position: absolute; bottom: 0; font-weight: 400; font-size: var(--fs-eb); line-height: 1.5; letter-spacing: -0.01em; }
   /* 글자 안쪽 여백(사이드 베어링)만큼 당겨 잉크가 이름의 첫 글자와 같은 선에 오게 — Pretendard Medium: A .0186em · 가 .0332em */
   .face.en .glyph { font-family: "Pretendard", sans-serif; letter-spacing: -0.06em; transform: translate(-.0186em, -50%); }
   .face.ko .glyph { font-family: "Pretendard", sans-serif; letter-spacing: -0.02em; transform: translate(-.0332em, -50%); }
@@ -352,7 +396,7 @@
   .swatches { position: absolute; left: var(--pad); right: var(--pad); top: calc(var(--pad) + 52 * var(--u)); bottom: var(--pad); display: grid; grid-template-columns: repeat(6, 1fr); gap: calc(12 * var(--u)); }
   .sw { display: flex; flex-direction: column; gap: calc(12 * var(--u)); }
   .sw i { flex: 1; border-radius: calc(20 * var(--u)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
-  .sw span { font-size: 12px; line-height: 16px; color: rgba(255,255,255,.72); letter-spacing: -0.01em; }
+  .sw span { font-size: var(--fs-lbl); line-height: 1.35; color: rgba(255,255,255,.72); letter-spacing: -0.01em; }
   .sw span b { display: block; font-weight: 600; color: #fff; }
 
   /* 로고 조합 — 심볼 구조선 + 가로 조합 */
@@ -364,13 +408,13 @@
   .construct i { position: absolute; border-color: rgba(169,188,205,.2); border-style: solid; border-width: 0; }
   .construct .h { left: -100vw; right: -100vw; border-top-width: 1px; }
   .construct .v { top: -100vh; bottom: -100vh; border-left-width: 1px; }
-  .t-grid .font { position: absolute; right: var(--pad); top: var(--pad); font-size: 12px; font-weight: 600; line-height: 16px; color: rgba(255,255,255,.55); z-index: 2; }
+  .t-grid .font { position: absolute; right: var(--pad); top: var(--pad); font-size: var(--fs-lbl); font-weight: 600; line-height: 1.3; color: rgba(255,255,255,.55); z-index: 2; }
   /* 글자 크기 체계 */
   .t-scale { grid-area: scale; }
   .rows { position: absolute; left: var(--pad); right: var(--pad); top: calc(var(--pad) + 52 * var(--u)); bottom: var(--pad); display: flex; flex-direction: column; justify-content: space-between; font-family: "Pretendard", sans-serif; }
   .rows div { display: flex; align-items: baseline; justify-content: space-between; gap: calc(24 * var(--u)); padding-bottom: calc(12 * var(--u)); border-bottom: 1px solid rgba(255,255,255,.08); }
   .rows div:last-child { border-bottom: 0; padding-bottom: 0; }
-  .rows small { font-family: "Pretendard", sans-serif; font-size: 12px; line-height: 16px; color: rgba(255,255,255,.48); letter-spacing: -0.02em; white-space: nowrap; }
+  .rows small { font-family: "Pretendard", sans-serif; font-size: var(--fs-lbl); line-height: 1.3; color: rgba(255,255,255,.48); letter-spacing: -0.02em; white-space: nowrap; }
   .rows span { white-space: nowrap; }
 
   /* 벤토 카드는 차례로 떠오른다 */
@@ -387,6 +431,83 @@
 
   /* img/hero-glass-mask.png 그대로 */
   :root { --glass-mask: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABUAAAAOACAYAAAD7Ptm1AAAQAElEQVR4AezdaZYbObImUHZvrKpXVsqVddbK3gtIilQMHHwA4DCzWyepIJ3ugNk1On98J1T6vzf/I0CAAAECBAgQIECAAAECBLIL6I8AAQJlBQSgZUevcQIECBAgQIBARQE9EyBAgAABAgQIVBMQgFabuH4JECDQBDwIECBAgAABAgQIECBAgEARgdIBaJEZa5MAAQIECBAgQIAAAQIECJQW0DwBArUFBKC15697AgQIECBAgACBOgI6JUCAAAECBAiUFBCAlhy7pgkQIFBZQO8ECBAgQIAAAQIECBAgUElAAFpp2h979ZwAAQIECBAgQIAAAQIECBDIL6BDAgRuAlAfAgIECBAgQIAAAQIE0gtokAABAgQIEKgrIACtO3udEyBAgEA9AR0TIECAAAECBAgQIECgnIAAtNzINXy7MSBAgAABAgQIECBAgAABAgTyC+iQwC8BAegvB38SIECAAAECBAgQIEAgp4CuCBAgQIBAcQEBaPEPgPYJECBAgEAVAX0SIECAAAECBAgQIFBTQABac+66riugcwIECBAgQIAAAQIECBAgQCC/gA4/CAhAP2B4SoAAAQIECBAgQIAAAQKZBPRCgAABAgRuNwGoTwEBAgQIECBAILuA/ggQIECAAAECBAgUFhCAFh6+1glUE9AvAQIECBAgQIAAAQIECBAgkF/ga4cC0K8iXhMgQIAAAQIECBAgQIAAgfgCOiBAgACB3wIC0N8QfhAgQIAAAQIECGQU0BMBAgQIECBAgEB1AQFo9U+A/gkQqCGgSwIECBAgQIAAAQIECBAgUFSgVABadMbaJkCAAAECBAgQIECAAAECpQQ0S4AAgY8CAtCPGp4TIECAAAECBAgQyCOgEwIECBAgQIAAgTcBAegbgv8IECBAILOA3ggQIECAAAECBAgQIECgsoAAtMr09UmAAAECBAgQIECAAAECBAjkF9AhAQLfBASg30gcIECAAAECBAgQIEAguoD6CRAgQIAAAQLvAgLQdwk/CRAgQIBAPgEdESBAgAABAgQIECBAoLyAALT8R6ACgB4JECBAgAABAgQIECBAgACB/AI6JHBfQAB638VRAgQIECBAgAABAgQIxBRQNQECBAgQIPBJQAD6icMLAgQIECBAIIuAPggQIECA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AgQI5BfQIQEC3QUEoN1JLUiAAAECBAgQIECAwFkB1xMgQIAAAQIEegkIQHtJWocAAQIECPQXsCIBAgQIECBAgAABAgQInBQQgJ4EdPkMAXsQIECAAAECBAgQIECAAAEC+QV0SGCMgAB0jKtVCRAgQIAAAQIECBAgcEzAVQQIECBAgEBXAQFoV06LESBAgAABAr0ErEOAAAECBAgQIECAAIEeAgLQHorWIDBOwMoECBAgQIAAAQIECBAgQIBAfgEdDhQQgA7EtTQBAgQIECBAgAABAgQI7BFwLgECBAgQ6C8gAO1vakUCBAgQIECAwDkBVxMgQIAAAQIECBAg0E1AANqN0kIECPQWsB4BAgQIECBAgAABAgQIECCQX2B0hwLQ0cLWJ0CAAAECBAgQIECAAAECrwWcQYAAAQKDBASgg2AtS4AAAQIECBAgcETANQQIECBAgAABAgT6CghA+3pajQABAn0ErEKAAAECBAgQIECAAAECBAh0EVg6AO3SoUUIECBAgAABAgQIECBAgACBpQUUR4AAgZECAtCRutYmQIAAAQIECBAgsF3AmQQIECBAgAABAgMEBKADUC1JgAABAmcEXEuAAAECBAgQIECAAAECBPoJCED7WfZdyWoECBAgQIAAAQIECBAgQIBAfgEdEiAwXEAAOpzYBgQIECBAgAABAgQIvBLwPgECBAgQIEBglIAAdJSsdQkQIECAwH4BVxAgQIAAAQIECBAgQIBAZwEBaGdQy/UQsAYBAgQIECBAgAABAgQIECCQX0CHBOYICEDnONuFAAECBAgQIECAAAEC9wUcJUCAAAECBIYKCECH8lqcAAECBAgQ2CrgPAIECBAgQIAAAQIECIwQEICOULUmgeMCriRAgAABAgQIECBAgAABAgTyC+hwooAAdCK2rQgQIECAAAECBAgQIEDgo4DnBAgQIEBgvIAAdLyxHQgQIECAAAECzwW8S4AAAQIECBAgQIDAMAEB6DBaCxMgsFfA+QQIECBAgAABAgQIECBAgEB+gdkdCkBni9uPAAECBAgQIECAAAECBAjcbgwIECBAYJKAAHQStG0IECBAgAABAgTuCThGgAABAgQIECBAYKyAAHSsr9UJECCwTcBZBAgQIECAAAECBAgQIECAwBCBpQLQIR1alAABAgQIECBAgAABAgQIEFhKQDEECBCYKSAAnaltLwIECBAgQIAAAQJ/BDwjQIAAAQIECBCYICAAnYBsCwIECBB4JuA9AgQIECBAgAABAgQIECAwTkAAOs5238rOJkCAAAECBAgQIECAAAECBPIL6JAAgekCAtDp5DYkQIAAAQIECBAgQIAAAQIECBAgQGCWgAB0lrR9CBAgQIDAdwFHCBAgQIAAAQIECBAgQGCwgAB0MLDltwg4hwABAgQIECBAgAABAgQIEMgvoEMC1wgIQK9xtysBAgQIECBAgAABAlUF9E2AAAECBAhMFRCATuW2GQECBAgQIPAu4CcBAgQIECBAgAABAgRmCAhAZyjbg8BjAe8QIECAAAECBAgQIECAAAEC+QV0eKGAAPRCfFsTIECAAAECBAgQIECgloBuCRAgQIDAfAEB6HxzOxIgQIAAAQLVBfRPgAABAgQIECBAgMA0AQHoNGobESDwVcBrAgQIECBAgAABAgQIECBAIL/A1R0KQK+egP0JECBAgAABAgQIECBAoIKAHgkQIEDgIgEB6EXwtiVAgAABAgQI1BTQNQECBAgQIECAAIG5AgLQud52I0CAwC8BfxIgQIAAAQIECBAgQIAAAQJTBC4NQKd0aBMCBAgQIECAAAECBAgQIEDgUgGbEyBA4EoBAeiV+vYmQIAAAQIECBCoJKBXAgQIECBAgACBCwQEoBeg25IAAQK1BXRPgAABAgQIECBAgAABAgTmCQhA3KnnwwAAEABJREFU51l/3skrAgQIECBAgAABAgQIECBAIL+ADgkQuFxAAHr5CBRAgAABAgQIECBAIL+ADgkQIECAAAECVwkIQK+Sty8BAgQIVBTQMwECBAgQIECAAAECBAhMFhCATga3XRPwIECAAAECBAgQIECAAAECBPIL6JDAGgIC0DXmoAoCBAgQIECAAAECBLIK6IsAAQIECBC4VEAAeim/zQkQIECAQB0BnRIgQIAAAQIECBAgQOAKAQHoFer2rCygdwIECBAgQIAAAQIECBAgQCC/gA4XEhCALjQMpRAgQIAAAQIECBAgQCCXgG4IECBAgMD1AgLQ62egAgIECBAgQCC7gP4IECBAgAABAgQIELhMQAB6Gb2NCdQT0DEBAgQIECBAgAABAgQIECCQX2C1DgWgq01EPQQIECBAgAABAgQIECCQQUAPBAgQILCIgAB0kUEogwABAgQIECCQU0BXBAgQIECAAAECBK4VEIBe6293AgSqCOiTAAECBAgQIECAAAECBAgQuERgagB6SYc2JUCAAAECBAgQIECAAAECBKYK2IwAAQIrCQhAV5qGWggQIECAAAECBDIJ6IUAAQIECBAgQGABAQHoAkNQAgECBHIL6I4AAQIECBAgQIAAAQIECFwnIACdZW8fAgQIECBAgAABAgQIECBAIL+ADgkQWE5AALrcSBREgAABAgQIECBAIL6ADggQIECAAAECqwgIQFeZhDoIECBAIKOAnggQIECAAAECBAgQIEDgYgEB6MUDqLG9LgkQIECAAAECBAgQIECAAIH8AjoksKaAAHTNuaiKAAECBAgQIECAAIGoAuomQIAAAQIElhIQgC41DsUQIECAAIE8AjohQIAAAQIECBAgQIDACgIC0BWmoIbMAnojQIAAAQIECBAgQIAAAQIE8gvocGEBAejCw1EaAQIECBAgQIAAAQIEYgmolgABAgQIrCcgAF1vJioiQIAAAQIEoguonwABAgQIECBAgACBZQQEoMuMQiEE8gnoiAABAgQIECBAgAABAgQIEMgvsHqHAtDVJ6Q+AgQIECBAgAABAgQIEIggoEYCBAgQWFRAALroYJRFgAABAgQIEIgpoGoCBAgQIECAAAECawkIQNeah2oIEMgioA8CBAgQIECAAAECBAgQIEBgCYGhAegSHSqCAAECBAgQIECAAAECBAgQGCpgcQIECKwsIABdeTpqI0CAAAECBAgQiCSgVgIECBAgQIAAgQUFBKALDkVJBAgQiC2gegIECBAgQIAAAQIECBAgsI6AAHTULKxLgAABAgQIECBAgAABAgQI5BfQIQECywsIQJcfkQIJECBAgAABAgQIrC+gQgIECBAgQIDAqgIC0FUnoy4CBAgQiCigZgIECBAgQIAAAQIECBBYTEAAuthAcpSjCwIECBAgQIAAAQIECBAgQCC/gA4JxBAQgMaYkyoJECBAgAABAgQIEFhVQF0ECBAgQIDA0gIC0KXHozgCBAgQIBBHQKUECBAgQIAAAQIECBBYUUAAuuJU1BRZQO0ECBAgQIAAAQIECBAgQIBAfgEdBhIQgAYallIJECBAgAABAgQIECCwloBqCBAgQIDA+gIC0PVnpEICBAgQIEBgdQH1ESBAgAABAgQIECCwrIAAdNnRKIxAPAEVEyBAgAABAgQIECBAgAAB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S4AAAQIECBAgQIAAAQIECOQX0GEhAQFooWFrlQABAgQIECBAgAABAp8FvCJAgAABAvkFBKD5Z6xDAgQIECBA4JWA9wkQIECAAAECBAgQSCsgAE07Wo0R2C/gCgIECBAgQIAAAQIECBAgQCC/QLUOBaDVJq5fAgQIECBAgAABAgQIEGgCHgQIECBQREAAWmTQ2iRAgAABAgQI3BdwlAABAgQIECBAgEBuAQFo7vnqjgCBrQLOI0CAAAECBAgQIECAAAECBFIKfApAU3aoKQIECBAgQIAAAQIECBAgQOCTgBcECBCoJCAArTRtvRIgQIAAAQIECHwU8JwAAQIECBAgQKCAgAC0wJC1SIAAgecC3iVAgAABAgQIECBAgAABAnkFBKDvs/WTAAECBAgQIECAAAECBAgQyC+gQwIEygkIQMuNXMMECBAgQIAAAQIEbjcGBAgQIECAAIEqAgLQKpPWJwECBAjcE3CMAAECBAgQIECAAAECBJILCECTD3hbe84iQIAAAQIECBAgQIAAAQIE8gvokEBNAQFozbnrmgABAgQIECBAgEBdAZ0TIECAAAECpQQEoKXGrVkCBAgQIPBHwDMCBAgQIECAAAECBAhUEBCAVpiyHp8JeI8AAQIECBAgQIAAAQIECBDIL6DDwgIC0MLD1zoBAgQIECBAgAABAtUE9EuAAAECBOoJCEDrzVzHBAgQIECAAAECBAgQIECAAAECBMoICEDLjFqjBL4LOEKAAAECBAgQIECAAAECBAjkF6jeoQC0+idA/wQIECBAgAABAgQIEKghoEsCBAgQKCogAC06eG0TIECAAAECVQX0TYAAAQIECBAgQKCWgAC01rx1S4DAu4CfBAgQIECAAAECBAgQIECAQH6Btw4FoG8I/iNAgAABAgQIECBAgAABApkF9EaAAIHKAgLQytPXOwECBAgQIECgloBuCRAgQIAAAQIECgoIQAsOXcsECFQX0D8BAgQIECBAgAABAgQIEKgjUDcArTNjnRIgQIAAAQIECBAgQIAAgboCOidAoLyAALT8RwAAAQIECBAgQIBABQE9EiBAgAABAgSqCghAq05e3wQIEKgpoGsCBAgQIECAAAECBAgQKCYgAC028F/t+pMAAQIECBAgQIAAAQIECBDIL6BDAgSagAC0KXgQIECAAAECBAgQIJBXQGcECBAgQIBAaQEBaOnxa54AAQIEKgnolQABAgQIECBAgAABAhUFBKAVp167Z90TIECAAAECBAgQIECAAAEC+QV0SOAfAQHoPxSeECBAgAABAgQIECBAIJuAfggQIECAAAEBqM8AAQIECBAgkF9AhwQIECBAgAABAgQIlBUQgJYdvcYrCuiZAAECBAgQIECAAAECBAgQyC+gw88CAgyeEnMAABAASURBVNDPHl4RIECAAAECBAgQIECAQA4BXRAgQIAAgZ8CAtCfDP4gQIAAAQIECGQV0BcBAgQIECBAgACB2gIC0Nrz1z2BOgI6JUCAAAECBAgQIECAAAECBPIL3OlQAHoHxSECBAgQIECAAAECBAgQIBBZQO0ECBAg8EdAAPrHwjMCBAgQIECAAIFcArohQIAAAQIECBAgcBOA+hAQIEAgvYAGCRAgQIAAAQIECBAgQIBAXYE6AWjdGeucAAECBAgQIECAAAECBAjUEdApAQIEvggIQL+AeEmAAAECBAgQIEAgg4AeCBAgQIAAAQIEfgkIQH85+JMAAQIEcgroigABAgQIECBAgAABAgSKCwhAS3wANEmAAAECBAgQIECAAAECBAjkF9AhAQL3BASg91QcI0CAAAECBAgQIEAgroDKCRAgQIAAAQIfBASgHzA8JUCAAAECmQT0MlTg32+r/9jx+P9v5/6Px43B7a5B+3zs+Ty1z9/bx8l/BAgQIECAAAECWwQEoFuUnBNZQO0ECBAgQGCrQAuVvoZQjwK7Flj9523hrY+29tvp/iNwV6B9PrZ+ltp57fP36LP59TPc1r67qYMECBAgQCCZgHYIPBQQgD6k8QYBAgQIECCQVOBjQPQxRGqhUguXPj6SEmgrscDHz2973j7XHz/nHz//iRkqt6Z3AgQIECBA4KuAAPSriNcECBAgQIBAfIE/HbTffmuBz8cQqIVC748/Z3pGoIbA+2e//XwPRtv90e6Tdr/UUNAlAQIECBAgUEpAAFpq3JqtJqBfAgQIFBVoQU4LdFq40362oEewU/TDoO1NAu3+aPdJu1/e75t2H2262EkECBAgQIDA9QIqeC4gAH3u410CBAgQIEAghkALa97DmxbktEAnRuWqJLCeQLt/2n0kDF1vNip6LuBdAgQIECBwV0AAepfFQQIECBAgQCCAQAtphJ7fBuUAga4C7T77GIa21103sBgBAgQIECBAYLSAAHS0sPUJELhGwK4ECGQWaAFMCz7boz3P3KveCKwk0O63dt+1R3u+Um1qIUCAAAECBKoKbOhbALoBySkECBAgQIDAEgItcGnBS3u050sUpQgCBQXa/dfuw/ZozwsSaJnAegIqIkCAAIHHAgLQxzbeIUCAAAECBNYQaAFLC1raoz1foypVrCigprkC7X5s92V7tOdzd7cbAQIECBAgQGCjgAB0I5TTCBAgEEdApQRSCbz/40bClVRj1UwygXZ/thC03a/JWtMOAQIECBAgkEEgbwCaYTp6IECAAAECtQVaoNL+8ZXaCronEEeg3a/tvo1TsUoJEMghoAsCBAi8EBCAvgDyNgECBAgQIDBdoP022f+87dp+vv3wHwECWwQWOafdt+7fRYahDAIECBAgQOCXgAD0l4M/CRAgQCCHgC7iC7TwxG+QxZ+jDgi0+7jdzyQIECBAgAABApcLCEAvH8GIAqxJgAABAgRCCrSwpIUmIYtXNAEC3wTa/dzu629vOECAAAECvQSsQ4DAFgEB6BYl5xAgQIAAAQKjBVpI0sKS0ftYnwCBuQLtvm7399hdrU6AAAECBAgQeCIgAH2C4y0CBAgQIBBJIHCtLRxpIUngFpROgMATgXZ/t/v8ySneIkCAAAECBAiMExCAjrO18jUCdiVAgACBWAItFGnhSKyqVUuAwF6Bdp+3+33vdc4nQIAAAQKPBBwnsFlAALqZyokECBAgQIBAZ4EWhrRQpPOyliNAYFGBdr+3+37R8qKWpW4CBAgQIEDglYAA9JWQ9wkQIECAAIFRAv/ptrCFCBCIIuC+jzIpdRIgQIAAgUQCAtBEw9QKAQIECBAIJOA3wQINS6kEOgq03wBt93/HJS1FgAABAgTqCeh4n4AAdJ+XswkQIECAAIHzAi0AaY/zK1mBAIGIAu3+b4+Itat5LQHVECBAgACBTQIC0E1MTiJAgAABAgQ6Cvjtr46Yt5vFCIQU8D0QcmyKJkCAAAECMQUEoDHnpmoCBL4KeE2AQBSBH1EKVScBAsMFfB8MJ7YBAQIECBBIKHCgJQHoATSXECBAgAABAocE2l959Q+gHKJzEYGUAu37oH0vpGxOUwRGC1ifAAECBLYLCEC3WzmTAAECBAgQOCfQwo5zK7iawGcBr+IL+F6IP0MdECBAgACB5QUEoMuPSIEECBB4JeB9AiEE2m95tUeIYhVJgMA0gfa90B7TNrQRAQIECBAgUE8gTwBab3Y6JkCAAAECkQT8llekaamVwFwB3w9zve1GIL6ADggQILBTQAC6E8zpBAgQIECAwG6B9ttd7bH7QhcQIPBYINE77fuhPRK1pBUCBAgQIEBgJQEB6ErTUAsBAgQI7BVwfgwBwUaMOamSwJUCvieu1Lc3AQIECBBILiAATTFgTRAgQIAAgaUF/PXWpcejOAJLCPieWGIMiiBAYH0BFRIgcERAAHpEzTUECBAgQIDAVoEfW090HgEC5QW2f1+UpwJAgAABAgQI7BEQgO7Rci4BAgQIEFhIIEgp/wpSpzIJELhewPfF9TNQAQECBAgQSCkgAE051lJNaZYAAQIE1hVo/59+7bFuhSojQGAlgfZ90R4r1aQWAgQIEFhHQCUEDgsIQA/TuZAAAQIECBB4ISDIeAHkbQIEvgn43vhG8vWA1wQIECBAgMBeAQHoXjHnEyBAgAABAlsFxv2jJlsrcB4BAtEEfG9Em5h6CRAgQIBAAAEBaIAhKZHAIwHHCRAgQIAAAQIECBAgQIAAgfwCOjwnIAA95+dqAgQIECBA4L7Aj/uHHSVAgMBLAd8fL4nKnqBxAgQIECBwSEAAeojNRQQIECBAgMALAf+a8wug42+7kkB6Ad8f6UesQQIECBAgMFdAADrX224ECPQSsA4BAqsL+IdMVp+Q+gisK+D7Y93ZqIwAAQIECMwX6LCjALQDoiUIECBAgACBTwLCi08cXhAgcEDA98gBNJfkFtAdAQIECBwXEIAet3MlAQIECBAgcF9AcHHfxdHzAlaoI+B7pM6sdUqAAAECBIYLCECHE9uAAAECvQWsR2B5Af//fcuPSIEElhfwPbL8iBRIgAABAgTiCMQNQOMYq5QAAQIECFQT8Jtb1SauXwL9BXyP9De1IoG4AionQIDASQEB6ElAlxMgQIAAAQKfBIQWnzi8INBPoOBKvk8KDl3LBAgQIEBghIAAdISqNQkQIEBglIB11xcQWKw/IxUSiCLg+yTKpNRJgAABAgQWFxCALj6g++U5SoAAAQIECBAgQIAAAQIECOQX0CEBAj0EBKA9FK1BgAABAgQIvAv85/2JnwQIEDgp8Of75ORCLidAgAABAgRqCwhAa89f9wQIECAQSECpBAgQIECAAAECBAgQILBfQAC638wV1wrYnQABAgQIECBAgAABAgQIEMgvoEMC3QQEoN0oLUSAAAECBMoL/CgvAIAAgd4CvlduvUmtR4AAAQIE6gkIQOvNXMcECBAgQCCegIoJECBAgAABAgQIECBwUEAAehDOZQSuELAnAQIECBAgQIAAAQIECBAgkF9Ah30FBKB9Pa1GgAABAgQqC/yncvN6J0BgiIDvlSGsYRZVKAECBAgQ6CIgAO3CaBECBAgQIECAwCgB6xIgQIAAAQIECBAgcEZAAHpGz7UECMwTsBMBAgQIECBAgAABAgQIECCQX2BAhwLQAaiWJECAAAECBQX+XbBnLRMgMEfA98scZ7ssJqAcAgQIEOgnIADtZ2klAgQIECBQWUBAUXn643q3MoEm4PulKXgQIECAAAEChwUEoIfpXEiAAIFZAvYhQIAAAQIECBAgQIAAAQIEjgrECUCPdug6AgQIECBAgAABAgQIECBAII6ASgkQINBZQADaGdRyBAgQIECgqMC/ivatbQLDBCz8j4Dvl38oPCFAgAABAgSOCAhAj6i5hgABAgRmCdgnjoD/j744s1IpgWgCvl+iTUy9BAgQIEBgMQEB6GIDuV+OowQIECBAgAABAgQIECBAgEB+AR0SIDBCQAA6QtWaBAgQIECAAAECBAgcF3AlAQIECBAgQKCjgAC0I6alCBAgQIBATwFrESBAgAABAgQIECBAgMB5AQHoeUMrjBWwOgECBAgQIECAAAECBAgQIJBfQIcEhgkIQIfRWpgAAQIECJQR+FGmU40SIHCVQKHvmauI7UuAAAECBPIKCEDzzlZnBAgQIEAgroDKCRAgQIAAAQIECBAg0ElAANoJ0jIERghYkwABAgQIECBAgAABAgQIEMgvoMOxAgLQsb5WJ0CAAAECBAgQIECAAIFtAs4iQIAAAQJDBASgQ1gtSoAAAQIECBA4KuA6AgQIECBAgAABAgR6CghAe2paiwCBfgJWIkCAAAECBAgQIECAAAECBPILTOhQADoB2RYECBAgQCC5wL+S96c9AgSuF/A9c/0MVDBYwPIECBAgME5AADrO1soECBAgQKCKwL+rNKrP4QI2IPBIwPfMIxnHCRAgQIAAgZcCAtCXRE4gQIDAbAH7ESBAgAABAgQIECBAgAABAr0E1g1Ae3VoHQIECBAgQIAAAQIECBAgQGBdAZURIEBgsIAAdDCw5QkQIECAAAECBAhsEXAOAQIECBAgQIDAGAEB6BhXqxIgQIDAMQFXESBAgAABAgQIECBAgACBrgIC0K6cvRazDgECBAgQIECAAAECBAgQIJBfQIcECMwQEIDOULYHAQIECBAgQIAAAQKPBbxDgAABAgQIEBgoIAAdiGtpAgQIECCwR8C5BAgQIECAAAECBAgQINBfQADa39SK5wRcTYAAAQIECBAgQIAAAQIECOQX0CGBaQIC0GnUNiJAgAABAikFfqTsSlMECKwokPT7ZkVqNREgQIAAgVwCAtBc89QNAQIECBCIKaBqAgQIECBAgAABAgQIDBIQgA6CtSyBIwKuIUCAAAECBAgQIECAAAECBPIL6HCugAB0rrfdCBAgQIAAAQIECBAgQOCXgD8JECBAgMAUAQHoFGabECBAgAABAgQeCThOgAABAgQIECBAgMBIAQHoSF1rEyCwXcCZBAgQIECAAAECBAgQIECAQH6BCzoUgF6AbksCBAgQIECAAAECBAgQqC2gewIECBCYJyAAnWdtJwIECBAgQIAAgc8CXhEgQIAAAQIECBAYLiAAHU5sAwIECLwS8D4BAgQIECBAgAABAgQIECAwSmCdAHRUh9YlQIAAAQIECBAgQIAAAQIE1hFQCQECBCYLCEAng9uOAAECBAgQIECAQBPwIECAAAECBAgQmCMgAJ3jbBcCBAgQuC/gKAECBAgQIECAAAECBAgQGCogAB3Ku3Vx5xEgQIAAAQIECBAgQIAAAQL5BXRIgMAVAgLQK9TtSYAAAQIECBAgQKCygN4JECBAgAABAhMFBKATsW1FgAABAgQ+CnhOgAABAgQIECBAgAABAuMFBKDjje3wXMC7BAgQIECAAAECBAgQIECAQH6lN81bAAAQAElEQVQBHRK4TEAAehm9jQkQIECAAAECBAgQqCegYwIECBAgQGC2gAB0trj9CBAgQIAAgduNAQECBAgQIECAAAECBCYJCEAnQduGwD0BxwgQIJBA4F8JetACAQIxBHzfxJiTKgkQIEDgjoBD1woIQK/1tzsBAgQIEIgu8O/oDaifAIEwAr5vwozqYaHeIECAAAEClwgIQC9htykBAgQIECBQV0DnBAgQIECAAAECBAjMFBCAztS2FwECfwQ8I0CAAAECBAgQIECAAAECBPILLNChAHSBISiBAAECBAgQIECAAAECBHIL6I4AAQIErhMQgF5nb2cCBAgQIECAQDUB/RIgQIAAAQIECBCYLiAAnU5uQwIECBAgQIAAAQIECBAgQIAAAQIEZglcF4DO6tA+BAgQIECAAAECBAgQIECAwHUCdiZAgMDFAgLQiwdgewIECBAgQIAAgRoCuiRAgAABAgQIELhGQAB6jbtdCRAgUFVA3wQIECBAgAABAgQIECBAYKqAAHQq9/tmfhIgQIAAAQIECBAgQIAAAQL5BXRIgMAKAgLQFaagBgIECBAgQIAAAQKZBfRGgAABAgQIELhQQAB6Ib6tCRAgQKCWgG4JECBAgAABAgQIECBAYL6AAHS+efUd9U+AAAECBAgQIECAAAECBAjkF9AhgWUEBKDLjEIhBAgQIECAAAECBAjkE9ARAQIECBAgcLWAAPTqCdifAAECBAhUENAjAQIECBAgQIAAAQIELhIQgF4Eb9uaAromQIAAAQIECBAgQIAAAQIE8gvocC0BAeha81ANAQIECBAgQIAAAQIEsgjogwABAgQILCEgAF1iDIogQIAAAQIE8grojAABAgQIECBAgACBKwUEoFfq25tAJQG9EiBAgAABAgQIECBAgAABAvkFFuxQALrgUJREgAABAgQIECBAgAABArEFVE+AAAEC6wgIQNeZhUoIECBAgAABAtkE9EOAAAECBAgQIEDgcgEB6OUjUAABAvkFdEiAAAECBAgQIECAAAECBAhcJTAvAL2qQ/sSIECAAAECBAgQIECAAAEC8wTsRIAAgcUEBKCLDUQ5BAgQIECAAAECOQR0QYAAAQIECBAgsIaAAHSNOaiCAAECWQX0RYAAAQIECBAgQIAAAQIELhUQgE7htwkBAgQIECBAgAABAgQIECCQX0CHBAisKCAAXXEqaiJAgAABAgQIECAQWUDtBAgQIECAAIGFBASgCw1DKQQIECCQS0A3BAgQIECAAAECBAgQIHC9gAD0+hlkr0B/BAgQIECAAAECBAgQIECAQH4BHRJYVkAAuuxoFEaAAAECBAgQIECAQDwBFRMgQIAAAQKrCQhAV5uIeggQIECAQAYBPRAgQIAAAQIECBAgQGARAQHoIoNQRk4BXREgQIAAAQIECBAgQIAAAQL5BXS4toAAdO35qI4AAQIECBAgQIAAAQJRBNRJgAABAgSWFBCALjkWRREgQIAAAQJxBVROgAABAgQIECBAgMBKAgLQlaahFgKZBPRCgAABAgQIECBAgAABAgQI5BcI0KEANMCQlEiAAAECBAgQIECAAAECawuojgABAgTWFRCArjsblREgQIAAAQIEogmolwABAgQIECBAgMByAgLQ5UaiIAIE4gvogAABAgQIECBAgAABAgQIEFhFYFwAukqH6iBAgAABAgQIECBAgAABAgTGCViZAAECiwsIQBcfkPIIECBAgAABAgRiCKiSAAECBAgQIEBgTQEB6JpzURUBAgSiCqibAAECBAgQIECAAAECBAgsJSAAHTIOixIgQIAAAQIECBAgQIAAAQL5BXRIgEAEAQFohCmpkQABAgQIECBAgMDKAmojQIAAAQIECCwsIABdeDhKI0CAAIFYAqolQIAAAQIECBAgQIAAgfUEBKDrzSR6ReonQIAAAQIECBAgQIAAAQIE8gvokEAYAQFomFEplAABAgQIECBAgACB9QRURIAAAQIECKwuIABdfULqI0CAAAECEQTUSIAAAQIECBAgQIAAgUUFBKCLDkZZMQVUTYAAAQIECBAgQIAAAQIECOQX0GEsAQForHmplgABAgQIECBAgAABAqsIqIMAAQIECIQQEICGGJMiCRAgQIAAgXUFVEaAAAECBAgQIECAwMoCAtCVp6M2ApEE1EqAAAECBAgQIECAAAECBAjkFwjYoQA04NCUTIAAAQIECBAgQIAAAQLXCtidAAECBOIICEDjzEqlBAgQIECAAIHVBNRDgAABAgQIECBAYHkBAejyI1IgAQLrC6iQAAECBAgQIECAAAECBAgQWFWgXwC6aofqIkCAAAECBAgQIECAAAECBPoJWIkAAQLBBASgwQamXAIECBAgQIAAgTUEVEGAAAECBAgQIBBDQAAaY06qJECAwKoC6iJAgAABAgQIECBAgAABAksLCEC7jMciBAgQIECAAAECBAgQIECAQH4BHRIgEFFAABpxamomQIAAAQIECBAgcKWAvQkQIECAAAECgQQEoIGGpVQCBAgQWEtANQQIECBAgAABAgQIECCwvoAAdP0ZrV6h+ggQIECAAAECBAgQIECAAIH8AjokEFZAABp2dAonQIAAAQIECBAgQGC+gB0JECBAgACBaAIC0GgTUy8BAgQIEFhBQA0ECBAgQIAAAQIECBAIIiAADTIoZa4poCoCBAgQIECAAAECBAgQIEAgv4AOYwsIQGPPT/UECBAgQIAAAQIECBCYJWAfAgQIECAQUkAAGnJsiiZAgAABAgSuE7AzAQIECBAgQIAAAQKRBASgkaalVgIrCaiFAAECBAgQIECAAAECBAgQyC+QoEMBaIIhaoEAAQIECBAgQIAAAQIExgpYnQABAgTiCghA485O5QQIECBAgACB2QL2I0CAAAECBAgQIBBOQAAabmQKJkDgegEVECBAgAABAgQIECBAgAABAlEEjgegUTpUJwECBAgQIECAAAECBAgQIHBcwJUECBAILiAADT5A5RMgQIAAAQIECMwRsAsBAgQIECBAgEBMAQFozLmpmgABAlcJ2JcAAQIECBAgQIAAAQIECIQSEIAeGpeLCBAgQIAAAQIECBAgQIAAgfwCOiRAIIOAADTDFPVAgAABAgQIECBAYKSAtQkQIECAAAECgQUEoIGHp3QCBAgQmCtgNwIECBAgQIAAAQIECBCIJyAAjTezqyu2PwECBAgQIECAAAECBAgQIJBfQIcE0ggIQNOMUiMECBAgQIAAAQIECPQXsCIBAgQIECAQXUAAGn2C6idAgAABAjME7EGAAAECBAgQIECAAIGgAgLQoINT9jUCdiVAgAABAgQIECBAgAABAgTyC+gwl4AANNc8dUOAAAECBAgQIECAAIFeAtYhQIAAAQIpBASgKcaoCQIECBAgQGCcgJUJECBAgAABAgQIEIgsIACNPD21E5gpYC8CBAgQIECAAAECBAgQIEAgv0DCDgWgCYeqJQIECBAgQIAAAQIECBA4J+BqAgQIEMgjIADNM0udECBAgAABAgR6C1iPAAECBAgQIECAQHgBAWj4EWqAAIHxAnYgQIAAAQIECBAgQIAAAQIEogpsD0CjdqhuAgQIECBAgAABAgQIECBAYLuAMwkQIJBMQACabKDaIUCAAAECBAgQ6CNgFQIECBAgQIAAgRwCAtAcc9QFAQIERglYlwABAgQIECBAgAABAgQIhBYQgG4an5MIECBAgAABAgQIECBAgACB/AI6JEAgo4AANONU9USAAAECBAgQIEDgjIBrCRAgQIAAAQKJBASgiYapFQIECBDoK2A1AgQIECBAgAABAgQIEIgvIACNP8PRHVifAAECBAgQIECAAAECBAgQyC+gQwJpBQSgaUerMQIECBAgQIAAAQIE9gu4ggABAgQIEMgmIADNNlH9ECBAgACBHgLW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CFwjYFcCBAgQIECAQCwBAWiseamWAAECBFYRUAcBAgQIECBAgAABAgQIhBAQgIYY07pFqowAAQIECBAgQIAAAQIECBDIL6BDApEFBKCRp6d2AgQIECBAgAABAgRmCtiLAAECBAgQCCggAA04NCUTIECAAIFrBexOgAABAgQIECBAgACBOAIC0DizUulqAuohQIAAAQIECBAgQIAAAQIE8gvoMLyAADT8CDVAgAABAgQIECBAgACB8QJ2IECAAAECUQUEoFEnp24CBAgQIEDgCgF7EiBAgAABAgQIECAQTEAAGmxgyiWwhoAqCBAgQIAAAQIECBAgQIAAgfwCOToUgOaYoy4IECBAgAABAgQIECBAYJSAdQkQIEAgtIAANPT4FE+AAAECBAgQmCdgJwIECBAgQIAAAQIRBQSgEaemZgIErhSwNwECBAgQIECAAAECBAgQIBBI4GAAGqhDpRIgQIAAAQIECBAgQIAAAQIHBVxGgACB+AIC0Pgz1AEBAgQIECBAgMBoAesTIECAAAECBAiEFRCAhh2dwgkQIDBfwI4ECBAgQIAAAQIECBAgQCCagAB0/8RcQYAAAQIECBAgQIAAAQIECOQX0CEBAkkEBKBJBqkNAgQIECBAgAABAmMErEqAAAECBAgQiC0gAI09P9UTIECAwCwB+xAgQIAAAQIECBAgQIBASAEBaMixXVe0nQkQIECAAAECBAgQIECAAIH8AjokkElAAJppmnohQIAAAQIECBAgQKCngLUIECBAgACBBAIC0ARD1AIBAgQIEBgrYHUCBAgQIECAAAECBAjEFRCAxp2dymcL2I8AAQIECBAgQIAAAQIECBDIL6DDdAIC0HQj1RABAgQIECBAgAABAgTOC1iBAAECBAhkERCAZpmkPggQIECAAIERAtYkQIAAAQIECBAgQCC4gAA0+ACVT2COgF0IECBAgAABAgQIECBAgACB/AI5OxSA5pyrrggQIECAAAECBAgQIEDgqIDrCBAgQCCVgAA01Tg1Q4AAAQIECBDoJ2AlAgQIECBAgAABAhkEBKAZpqgHAgRGClibAAECBAgQIECAAAECBAgQCCywMQAN3KHSCRAgQIAAAQIECBAgQIAAgY0CTiNAgEA+AQFovpnqiAABAgQIECBA4KyA6wkQIECAAAECBNIICEDTjFIjBAgQ6C9gRQIECBAgQIAAAQIECBAgEF1AAPp6gs4gQIAAAQIECBAgQIAAAQIE8gvokACBpAIC0KSD1RYBAgQIECBAgACBYwKuIkCAAAECBAjkEhCA5pqnbggQIECgl4B1CBAgQIAAAQIECBAgQCCFgAA0xRjHNWFlAgQIECBAgAABAgQIECBAIL+ADglkFhCAZp6u3ggQIECAAAECBAgQ2CPgXAIECBAgQCChgAA04VC1RIAAAQIEzgm4mgABAgQIECBAgAABAnkEBKB5ZqmT3gLWI0CAAAECBAgQIECAAAECBPIL6DC9gAA0/Yg1SIAAAQIECBAgQIAAgdcCziBAgAABAlkFBKBZJ6svAgQIECBA4IiAawgQIECAAAECBAgQSCYgAE02UO0Q6CNgFQIECBAgQIAAAQIECBAgQCC/QI0OBaA15qxLAgQIECBAgAABAgQIEHgk4DgBAgQIpBYQgKYer+YIECBAgAABAtsFnEmAAAECBAgQIEAgo4AANONU9USAwBkB1xKSmzbzAAAQAElEQVQgQIAAAQIECBAgQIAAAQKJBB4EoIk61AoBAgQIECBAgAABAgQIECDwQMBhAgQI5BcQgOafsQ4JECBAgAABAgReCXifAAECBAgQIEAgrYAANO1oNUaAAIH9Aq4gQIAAAQIECBAgQIAAAQLZBASg3yfqCAECBAgQIECAAAECBAgQIJBfQIcECBQREIAWGbQ2CRAgQIAAAQIECNwXcJQAAQIECBAgkFtAAJp7vrojQIAAga0CziNAgAABAgQIECBAgACBlAIC0JRjPd6UKwkQIECAAAECBAgQIECAAIH8AjokUElAAFpp2nolQIAAAQIECBAgQOCjgOcECBAgQIBAAQEBaIEha5EAAQIECDwX8C4BAgQIECBAgAABAgTyCghA885WZ3sFnE+AAAECBAgQIECAAAECBAjkF9BhOQEBaLmRa5gAAQIECBAgQIAAAQK3GwMCBAgQIFBFQABaZdL6JECAAAECBO4JOEaAAAECBAgQIECAQHIBAWjyAWuPwDYBZxEgQIAAAQIECBAgQIAAAQL5BWp2KACtOXddEyBAgAABAgQIECBAoK6AzgkQIECglIAAtNS4NUuAAAECBAgQ+CPgGQECBAgQIECAAIEKAgLQClPWIwECzwS8R4AAAQIECBAgQIAAAQIECCQW+B2AJu5QawQIECBAgAABAgQIECBAgMBvAT8IECBQT0AAWm/mOiZAgAABAgQIECBAgAABAgQIECBQRkAAWmbUGiVAgMB3AUcIECBAgAABAgQIECBAgEB2AQHo7ZZ9xvojQIAAAQIECBAgQIAAAQIEbjcGBAgUFRCAFh28tgkQIECAAAECBKoK6JsAAQIECBAgUEtAAFpr3rolQIAAgXcBPwkQIECAAAECBAgQIECghIAAtMSYHzfpHQIECBAgQIAAAQIECBAgQCC/gA4JVBYQgFaevt4JECBAgAABAgQI1BLQLQECBAgQIFBQQABacOhaJkCAAIHqAvonQIAAAQIECBAgQIBAHQEBaJ1Z6/SrgNcECBAgQIAAAQIECBAgQIBAfgEdlhcQgJb/CAAgQIAAAQIECBAgQKCCgB4JECBAgEBVAQFo1cnrmwABAgQI1BTQNQECBAgQIECAAAECxQQEoMUGrl0CvwT8SYAAAQIECBAgQIAAAQIECOQX0GETEIA2BQ8CBAgQIECAAAECBAgQyCugMwIECBAoLSAALT1+zRMgQIAAAQKVBPRKgAABAgQIECBAoKKAALTi1PVMoLaA7gkQIECAAAECBAgQIECAAIH8Av90KAD9h8ITAgQIECBAgAABAgQIECCQTUA/BAgQICAA9RkgQIAAAQIECBDIL6BDAgQIECBAgACBsgIC0LKj1zgBAhUF9EyAAAECBAgQIECAAAECBKoJVAxAq81YvwQIECBAgAABAgQIECBAoKKAngkQIPBTQAD6k8EfBAgQIECAAAECBLIK6IsAAQIECBAgUFtAAFp7/ronQIBAHQGdEiBAgAABAgQIECBAgEBJAQFosbFrlwABAgQIECBAgAABAgQIEMgvoEMCBP4ICED/WHhGgAABAgQIECBAgEAuAd0QIECAAAECBG4CUB8CAgQIECCQXkCDBAgQIECAAAECBAgQqCsgAK07+3qd65gAAQIECBAgQIAAAQIECBDIL6BDAl8EBKBfQLwkQIAAAQIECBAgQIBABgE9ECBAgAABAr8EBKC/HPxJgAABAgQI5BTQFQECBAgQIECAAAECxQUEoMU/ANqvIqBPAgQIECBAgAABAgQIECBAIL+ADu8JCEDvqThGgAABAgQIECBAgAABAnEFVE6AAAECBD4ICEA/YHhKgAABAgQIEMgkoBcCBAgQIECAAAECBG43AahPAQEC2QX0R4AAAQIECBAgQIAAAQIECOQXeNihAPQhjTcIECBAgAABAgQIECBAgEA0AfUSIECAwFcBAehXEa8JECBAgAABAgTiC+iAAAECBAgQIECAwG8BAehvCD8IECCQUUBPBAgQIECAAAECBAgQIECgukCFALT6jPVPgAABAgQIECBAgAABAgQqCOiRAAECdwUEoHdZHCRAgAABAgQIECAQVUDdBAgQIECAAAECHwUEoB81PCdAgACBPAI6IUCAAAECBAgQIECAAAECbwIC0DeEzP/pjQABAgQIECBAgAABAgQIEMgvoEMCBB4LCEAf23iHAAECBAgQIECAAIFYAqolQIAAAQIECHwTEIB+I3GAAAECBAhEF1A/AQIECBAgQIAAAQIECLwLCEDfJfzMJ6AjAgQIECBAgAABAgQIECBAIL+ADgm8EBCAvgDyNgECBAgQIECAAAECBCIIqJEAAQIECBC4LyAAve/iKAECBAgQIBBTQNUECBAgQIAAAQIECBD4JCAA/cThBYEsAvogQIAAAQIECBAgQIAAAQIE8gvocIuAAHSLknMIECBAgAABAgQIECBAYF0BlREgQIAAgScCAtAnON4iQIAAAQIECEQSUCsBAgQIECBAgAABAt8FBKDfTRwhQCC2gOoJECBAgAABAgQIECBAgACB/AKbOxSAbqZyIgECBAgQIECAAAECBAgQWE1APQQIECDwSkAA+krI+wQIECBAgAABAusLqJAAAQIECBAgQIDAAwEB6AMYhwkQIBBRQM0ECBAgQIAAAQIECBAgQIDAZ4GMAejnDr0iQIAAAQIECBAgQIAAAQIEMgroiQABApsEBKCbmJxEgAABAgQIECBAYFUBdREgQIAAAQIECDwTEIA+0/EeAQIECMQRUCkBAgQIECBAgAABAgQIELgjIAC9gxL5kNoJECBAgAABAgQIECBAgACB/AI6JEBgu4AAdLuVMwkQIECAAAECBAgQWEtANQQIECBAgACBlwIC0JdETiBAgAABAqsLqI8AAQIECBAgQIAAAQIEHgkIQB/JOB5PQMUECBAgQIAAAQIECBAgQIBAfgEdEtgpIADdCeZ0AgQIECBAgAABAgQIrCCgBgIECBAgQGCbgAB0m5OzCBAgQIAAgTUFVEWAAAECBAgQIECAAIGnAgLQpzzeJBBFQJ0ECBAgQIAAAQIECBAgQIBAfgEdHhEQgB5Rcw0BAgQIECBAgAABAgQIXCdgZwIECBAgsENAALoDy6kECBAgQIAAgZUE1EKAAAECBAgQIECAwGsBAehrI2cQILC2gOoIECBAgAABAgQIECBAgACB/AKHOxSAHqZzIQECBAgQIECAAAECBAgQmC1gPwIECBDYKyAA3SvmfAIECBAgQIAAgesFVECAAAECBAgQIEBgo4AAdCOU0wgQILCigJoIECBAgAABAgQIECBAgACB5wIZAtDnHXqXAAECBAgQIECAAAECBAgQyCCgBwIECBwSEIAeYnMRAQIECBAgQIAAgasE7EuAAAECBAgQILBHQAC6R8u5BAgQILCOgEoIECBAgAABAgQIECBAgMAGAQHoBqSVT1EbAQIECBAgQIAAAQIECBAgkF9AhwQIHBcQgB63cyUBAgQIECBAgAABAnMF7EaAAAECBAgQ2C0gAN1N5gICBAgQIHC1gP0JECBAgAABAgQIECBAYKuAAHSrlPPWE1ARAQIECBAgQIAAAQIECBAgkF9AhwROCghATwK6nAABAgQIECBAgAABAjME7EGAAAECBAgcExCAHnNzFQECBAgQIHCNgF0JECBAgAABAgQIECCwS0AAuovLyQRWEVAHAQIECBAgQIAAAQIECBAgkF9Ahz0EBKA9FK1BgAABAgQIECBAgAABAuMErEyAAAECBE4ICEBP4LmUAAECBAgQIDBTwF4ECBAgQIAAAQIECOwXEIDuN3MFAQLXCtidAAECBAgQIECAAAECBAgQyC/QrUMBaDdKCxEgQIAAAQIECBAgQIAAgd4C1iNAgACBswIC0LOCridAgAABAgQIEBgvYAcCBAgQIECAAAECBwUEoAfhXEaAAIErBOxJgAABAgQIECBAgAABAgQI7BOIGIDu69DZBAgQIECAAAECBAgQIECAQEQBNRMgQKCLgAC0C6NFCBAgQIAAAQIECIwSsC4BAgQIECBAgMAZAQHoGT3XEiBAgMA8ATsRIECAAAECBAgQIECAAIEDAgLQA2hXXmJvAgQIECBAgAABAgQIECBAIL+ADgkQ6CcgAO1naSUCBAgQIECAAAECBPoKWI0AAQIECBAgcFpAAHqa0AIECBAgQGC0gPUJECBAgAABAgQIECBA4KiAAPSonOvmC9iRAAECBAgQIECAAAECBAgQyC+gQwKdBQSgnUEtR4AAAQIECBAgQIAAgR4C1iBAgAABAgT6CAhA+zhahQABAgQIEBgjYFUCBAgQIECAAAECBAicEhCAnuJzMYFZAvYhQIAAAQIECBAgQIAAAQIE8gvocISAAHSEqjUJECBAgAABAgQIECBA4LiAKwkQIECAQEcBAWhHTEsRIECAAAECBHoKWIsAAQIECBAgQIAAgfMCAtDzhlYgQGCsgNUJECBAgAABAgQIECBAgACB/ALDOhSADqO1MAECBAgQIECAAAECBAgQ2CvgfAIECBDoLSAA7S1qPQIECBAgQIAAgfMCViBAgAABAgQIECDQSUAA2gnSMgQIEBghYE0CBAgQIECAAAECBAgQIEDgnECEAPRch64mQIAAAQIECBAgQIAAAQIEIgiokQABAkMEBKBDWC1KgAABAgQIECBA4KiA6wgQIECAAAECBHoKCEB7alqLAAECBPoJWIkAAQIECBAgQIAAAQIECHQQEIB2QBy5hLUJECBAgAABAgQIECBAgACB/AI6JEBgnIAAdJytlQkQIECAAAECBAgQ2CfgbAIECBAgQIBAdwEBaHdSCxIgQIAAgbMCridAgAABAgQIECBAgACBXgIC0F6S1ukvYEUCBAgQIECAAAECBAgQIEAgv4AOCQwWEIAOBrY8AQIECBAgQIAAAQIEtgg4hwABAgQIEBgjIAAd42pVAgQIECBA4JiAqwgQIECAAAECBAgQINBVQADaldNiBHoJWIcAAQIECBAgQIAAAQIECBDIL6DDGQIC0BnK9iBAgAABAgQIECBAgACBxwLeIUCAAAECAwUEoANxLU2AAAECBAgQ2CPgXAIECBAgQIAAAQIE+gsIQPubWpEAgXMCriZAgAABAgQIECBAgAABAgTyC0zrUAA6jdpGBAgQIECAAAECBAgQIEDgq4DXBAgQIDBaQAA6Wtj6BAgQIECAAAECrwWcQYAAAQIECBAgQGCQgAB0EKxlCRAgcETANQQIECBAgAABAgQIECBAgEBfgRUD0L4dWo0AAQIECBAgQIAAAQIECBBYUUBNBAgQmCIgAJ3CbBMCBAgQIECAAAECjwQcJ0CAAAECBAgQGCkgAB2pa20CBAgQ2C7gTAIECBAgQIAAAQIECBAgMEBAADoA9cySriVAgAABAgQIECBAgAABAgTyC+iQAIF5AgLQedZ2IkCAAAECBAgQIEDgCam1PwAAAdlJREFUs4BXBAgQIECAAIHhAgLQ4cQ2IECAAAECrwS8T4AAAQIECBAgQIAAAQKjBASgo2Stu1/AFQQIECBAgAABAgQIECBAgEB+AR0SmCwgAJ0MbjsCBAgQIECAAAECBAg0AQ8CBAgQIEBgjoAAdI6zXQgQIECAAIH7Ao4SIECAAAECBAgQIEBgqIAAdCivxQlsFXAeAQIECBAgQIAAAQIECBAgkF9Ah1cICECvULcnAQIECBAgQIAAAQIEKgvonQABAgQITBQQgE7EthUBAgQIECBA4KOA5wQIECBAgAABAgQIjBcQgI43tgMBAs8FvEuAAAECBAgQIECAAAECBAjkF7isQwHoZfQ2JkCAAAECBAgQIECAAIF6AjomQIAAgdkCAtDZ4vYjQIAAAQIECBC43RgQIECAAAECBAgQmCQgAJ0EbRsCBAjcE3CMAAECBAgQIECAAAECBAgQGCuwQgA6tkOrEyBAgAABAgQIECBAgAABAisIqIEAAQKXCAhAL2G3KQECBAgQIECAQF0BnRMgQIAAAQIECMwUEIDO1LYXAQIECPwR8IwAAQIECBAgQIAAAQIECEwQEIBOQH62hfcIECBAgAABAgQIECBAgACB/AI6JEDgOoH/BQAA///+4okXAAAABklEQVQDAKCPCB9UsakrAAAAAElFTkSuQmCC"); }
+
+  /* ===== 모바일 · 태블릿 세로 (≤ 900px) — 1920 시안 비율 배치를 위에서 아래로 쌓는 한 줄 배치로 바꾼다. 스크롤에 맞춰 늘어나던 동작은 정지 상태로 ===== */
+  @media (max-width: 900px) {
+    :root { --m: 20px; --fs-h1: 30px; --fs-h2: 36px; --fs-body: 16px; }
+    .dial { display: none !important; }
+    .page { height: auto; display: flow-root; }
+    .flow { position: relative; top: auto; bottom: auto; margin-top: calc(220vh + 8px); padding-bottom: 0; height: auto; }
+    .flow .abs, .flow .abs.block { position: relative !important; top: auto !important; left: auto !important; right: auto !important; }
+    /* 글 묶음 */
+    .block, .journey { width: auto; display: block; margin: 96px var(--m) 24px; }
+    .block h2, .journey h2 { margin: 8px 0 16px; font-size: 28px; line-height: 1.3; }
+    .block p, .journey p { font-size: 16px; line-height: 1.7; }
+    .block p br, .journey p br, .phase-desc br { display: none; }
+    .eyebrow { margin-bottom: 0; }
+    .phase { white-space: normal; font-size: var(--fs-h1); margin: 96px var(--m) 8px; }
+    .phase-desc { white-space: normal; margin: 0 var(--m) 24px; font-size: 16px; }
+    /* 화면 이미지 */
+    .ife, .ife.enjoy-w { width: auto; margin: 0 var(--m); border-radius: 14px; }
+    .ife.enjoy { position: relative; top: auto; }
+    .track { width: auto; height: auto; margin: 0 var(--m); }
+    .track .ife.enjoy { margin: 0; }
+    .ov-img { margin: 24px 0 0 var(--m); height: 220px; border-radius: 20px 0 0 20px; }
+    /* Core Principle — 정지 */
+    .cont-track { height: auto; margin-top: 96px; }
+    .cont-stage { position: relative; height: auto; overflow: visible; }
+    .cont-stage > .cp-cards { position: relative; top: auto; height: 240px; margin-top: 32px; }
+    .cp-card b { font-size: 24px; opacity: 1 !important; transform: none !important; }
+    .journey { position: relative !important; left: auto !important; top: auto !important; margin-top: 0; }
+    .journey .eyebrow, .journey h2, .journey p { opacity: 1 !important; transform: none !important; }
+    /* 사진 트랙(이륙 · 마지막 지구) — 접힌 카드 상태로 정지 */
+    .photo-track, .photo-track.end-track { height: auto; margin: 96px 0 0; --p: 1 !important; --q: 1 !important; }
+    .photo-stage { position: relative; height: auto; }
+    .photo { position: relative !important; left: auto !important; top: auto !important; width: auto !important; height: 420px !important; margin: 0 var(--m); border-radius: 20px !important; --p: 1; --q: 1; }
+    .photo.end-photo { height: 480px !important; }
+    .phase.on-photo { position: absolute !important; left: 20px !important; top: 24px !important; margin: 0; opacity: 1 !important; transform: none !important; font-size: 26px; }
+    .phase-desc.on-photo-desc { position: absolute !important; left: 20px !important; top: 72px !important; margin: 0; opacity: 1 !important; transform: none !important; font-size: 15px; }
+    .end-cta { gap: 24px; opacity: 1 !important; }
+    .end-lockup { gap: 14px; }
+    .end-lockup .sym { width: 52px; height: 52px; }
+    .end-mark { font-size: 30px; top: -2px; }
+    .cta-btn { padding: 14px 24px; font-size: 15px; gap: 6px; }
+    .after { position: relative !important; width: auto; top: auto !important; }
+    /* IN FLIGHT */
+    .inflight-glow { display: none; }
+    .inflight-cut { height: 320px; width: auto; margin: 96px var(--m) 0 !important; }
+    .flow .inflight-cut + .phase { margin-top: 16px; }
+    /* Quick Access */
+    .feat-track { height: auto; display: flex; flex-direction: column; gap: 16px; padding: 0 var(--m); margin-top: 96px; }
+    .feat-track > .block { margin: 0 0 8px; }
+    .feat-card { position: relative !important; left: auto !important; top: auto !important; width: 100% !important; border-radius: 14px; }
+    /* Prepare · Travel */
+    .arrival { width: auto; height: auto; margin: 0 var(--m); display: grid; gap: 16px; }
+    .acard { position: relative !important; left: auto !important; top: auto !important; width: 100%; height: auto; aspect-ratio: 1 / 1; border-radius: 20px; }
+    .acard__body { padding: 20px; gap: 6px; }
+    .acard h3 { font-size: 22px; } .acard p { font-size: 15px; }
+    .travel { width: auto; height: auto; margin: 0 var(--m); display: grid; gap: 16px; }
+    .tcard { position: relative !important; width: 100%; left: auto !important; right: auto !important; top: auto !important; border-radius: 20px; }
+    .t-left { height: auto; aspect-ratio: 830 / 680; }
+    .t-right { height: auto; aspect-ratio: 824 / 1000; }
+    .route { left: 24px; right: 24px; bottom: 24px; }
+    .route__main { margin-top: 20px; } .route__time { margin-top: 20px; }
+    .route__main b { font-size: 30px; }
+    .route__line svg { width: 18px; height: 18px; }
+    /* Design System 벤토 */
+    .bento { width: auto; height: auto; margin: 24px var(--m) 0; display: grid; grid-template-columns: 1fr; grid-template-areas: none; gap: 12px; }
+    .bento .tile { grid-area: auto !important; min-height: 220px; border-radius: 20px; }
+    .tile { --pad: 20px; }
+    .phase-desc, .block p, .journey p, .acard p { word-break: keep-all; overflow-wrap: break-word; }
+    .t-color .sw span { font-size: 11px; line-height: 1.3; }
+    .t-scale .rows > div:first-child { margin-top: 16px; }
+    /* 바닥글 */
+    .site-foot { position: relative !important; height: auto; padding: 40px var(--m) 32px; grid-template-columns: 1fr; gap: 28px; margin-top: 96px; font-size: 14px; }
+    .site-foot nav { grid-column: 1; grid-row: auto; flex-direction: row; align-items: center; gap: 20px; }
+    .site-foot dl { gap: 10px; } .site-foot dl div { grid-template-columns: 72px 1fr; }
+    .site-foot .sf-brand { font-size: 22px; }
+    .sf-pop { right: 12px; left: 12px; width: auto; bottom: 12px; padding: 20px; }
+  }
 </style>
 </head>
 <body>
@@ -423,7 +544,7 @@
     <div class="stage">
       <div class="photo-stack">
         <img src="img/hero-window.jpg" alt="어두운 기내, 창밖으로 보이는 새벽 활주로">
-        <div class="glass"><div class="shade"></div></div>
+        <div class="glass"><img class="shade" src="img/hero-window-shut.jpg" alt=""><div class="edge"></div></div>
         <div class="spill"></div>
       </div>
     </div>
@@ -435,8 +556,8 @@
   <!-- Overview — 글(1395) 아래 108 에 오른쪽 끝까지 붙은 이미지 카드(1646 – 2166) -->
   <section class="abs block rv" id="overview" style="top: calc(1395 * var(--u))">
     <span class="eyebrow">Overview</span>
-    <h2>좌석에서 도착지까지,<br>하나의 여정으로 잇다.</h2>
-    <p>MOMEN은 좌석에 앉는 순간부터 여행지에 도착한 이후까지,<br>비행기 안과 밖의 모든 시간을 하나의 여정으로 잇는 항공사 IFE 서비스입니다.</p>
+    <h2>좌석에서 도착지까지, <br>하나의 여정으로 잇다.</h2>
+    <p>MOMEN은 좌석에 앉는 순간부터 여행지에 도착한 이후까지, <br>비행기 안과 밖의 모든 시간을 하나의 여정으로 잇는 항공사 IFE 서비스입니다.</p>
   </section>
   <div class="abs ov-img rv" style="top: calc(1646 * var(--u))"><img src="img/overview-plane.jpg" alt="노을 진 남색 하늘을 나는 여객기"></div>
 
@@ -445,22 +566,30 @@
     <div class="cont-stage">
       <div class="journey">
         <span class="eyebrow">Core Principle</span>
-        <h2>착륙해도,<br>끝나지 않다.</h2>
-        <p>기존 IFE가 비행 시간을 채우는 데서 멈춘다면,<br>MOMEN은 입국 준비와 시내 이동, 여행 일정까지<br>기내에서 마치고 휴대폰으로 가져갑니다.</p>
+        <h2>착륙해도,<br>끝나지 않는 경험.</h2>
+        <p>기존 IFE가 비행 시간을 채우는 데서 멈춘다면, <br>MOMEN은 입국 준비와 시내 이동, 여행 일정까지 기내에서 마치고 <br>휴대폰으로 가져갑니다. 좌석에 앉는 순간 시작된 여정이 <br>착륙한 뒤의 하루까지 끊기지 않도록, 비행 전과 중, 후의 시간을 <br>하나의 흐름으로 이어 설계했습니다.</p>
       </div>
       <div class="cp-cards" aria-hidden="true"><div class="cp-card cp-cabin"><b>From in</b></div><div class="cp-card cp-airport"><b>To out</b></div></div>
     </div>
   </section>
 
 
+  <!-- 기내 면세점 — Core Principle 끝(2394 + 400vh)에서 228 → 텍스트 · 화면(247 아래) · 다음 섹션은 화면 끝에서 228 -->
+  <section class="abs block rv" id="shop" style="top: calc(2622 * var(--u) + 400vh)">
+    <span class="eyebrow">Duty Free</span>
+    <h2>면세점도,<br>좌석에서 둘러보다.</h2>
+    <p>뷰티 · 주류 · 패션 · 전자까지 카테고리별로 상품을 찾고, 오늘의 추천과 인기 상품을 먼저 만날 수 있습니다. <br>상품 상세에서 수량을 정해 장바구니에 담거나 바로 구매할 수 있어, 비행 중에 쇼핑을 끝낼 수 있습니다.</p>
+  </section>
+  <div class="abs ife rv" style="top: calc(2869 * var(--u) + 400vh)"><img src="img/ife-shop.jpg?v=1" alt="MOMEN IFE 기내 면세점: 카테고리 탭, 오늘의 추천, 인기 상품, 모든 상품" loading="lazy"></div>
+
   <!-- Design System — Core Principle 끝(2394 + 400vh)에서 228, 텍스트 아래 108 에 벤토(1060). 벤토 끝 3929 + 400vh -->
-  <section class="abs block on-light rv" id="design" style="top: calc(2622 * var(--u) + 400vh)">
+  <section class="abs block on-light rv" id="design" style="top: calc(4053.25 * var(--u) + 400vh)">
     <span class="eyebrow">Design System</span>
-    <h2>화면이 바뀌어도,<br>익숙함을 이어가다.</h2>
-    <p>여정의 모든 순간이 하나의 경험으로 이어지도록,<br>일관된 컬러와 타이포그래피, 컴포넌트 체계를 구축했습니다.<br>상황과 기능이 달라져도 익숙하고 편안하게 사용할 수 있습니다.</p>
+    <h2>화면이 바뀌어도,<br>익숙함은 그대로.</h2>
+    <p>여정의 모든 순간이 하나의 경험으로 이어지도록, <br>일관된 컬러와 타이포그래피, 컴포넌트 체계를 구축했습니다. <br>상황과 기능이 달라져도 익숙하고 편안하게 사용할 수 있습니다.</p>
   </section>
 
-  <div class="abs bento" style="top: calc(2869 * var(--u) + 400vh)">
+  <div class="abs bento" style="top: calc(4300.25 * var(--u) + 400vh)">
     <div class="tile t-logo rv">
       <canvas role="img" aria-label="MOMEN 심볼이 격자와 원, 윤곽선에서 완성되고 MOMEN 글자가 나타나는 모션"></canvas>
     </div>
@@ -489,10 +618,10 @@
     <div class="tile t-scale rv">
       <span class="lbl">Type Scale</span>
       <div class="rows">
-        <div><span style="font-size: calc(56 * var(--u) * .75); font-weight: 500">Hero</span><small>56 · Medium</small></div>
-        <div><span style="font-size: calc(40 * var(--u) * .75); font-weight: 500">Title</span><small>40 · Medium</small></div>
-        <div><span style="font-size: calc(28 * var(--u) * .75); font-weight: 500">Subtitle</span><small>28 · Medium</small></div>
-        <div><span style="font-size: calc(22 * var(--u) * .75)">Body</span><small>22 · Regular</small></div>
+        <div><span style="font-size: calc(56 * var(--u) * .85); font-weight: 500">Hero</span><small>56 · Medium</small></div>
+        <div><span style="font-size: max(22px, calc(40 * var(--u) * .85)); font-weight: 500">Title</span><small>40 · Medium</small></div>
+        <div><span style="font-size: max(18px, calc(28 * var(--u) * .85)); font-weight: 500">Subtitle</span><small>28 · Medium</small></div>
+        <div><span style="font-size: max(16px, calc(22 * var(--u) * .85))">Body</span><small>22 · Regular</small></div>
       </div>
     </div>
   </div>
@@ -502,7 +631,7 @@
     <div class="photo-stage">
       <div class="abs photo"><img src="img/takeoff-front.jpg" alt="밤의 활주로에 선 여객기 정면">
         <h2 class="phase on-photo">BEFORE TAKEOFF</h2>
-        <p class="phase-desc on-photo-desc">탑승하고 좌석에 앉는 순간부터,<br>MOMEN과 함께하는 기내 경험이 시작됩니다.</p>
+        <p class="phase-desc on-photo-desc">탑승하고 좌석에 앉는 순간부터, <br>MOMEN과 함께하는 기내 경험이 시작됩니다.</p>
       </div>
     </div>
   </div>
@@ -512,97 +641,86 @@
 
 
   <!-- BEFORE TAKEOFF 아래(2920)에서 350 -->
-  <section class="abs block rv" style="top: calc(3270 * var(--u))">
+  <section class="abs block rv" style="top: calc(4701.25 * var(--u))">
     <span class="eyebrow">Boarding</span>
-    <h2>자리에 앉는 순간,<br>여정을 시작하다.</h2>
-    <p>탑승하고 이륙하기 전, 좌석에 앉는 순간부터 경험이 시작됩니다.<br>화면 아래 기기 연결에서 QR 코드로 휴대폰을 연결해 경험을 이어갈 수 있습니다.</p>
+    <h2>앉는 순간부터<br>시작되는 여정.</h2>
+    <p>탑승하고 이륙하기 전, 좌석에 앉는 순간부터 경험이 시작됩니다. <br>우상단 남은 시간을 누르면 식사와 도착 시각이 타임라인으로, 비행 정보에서는 지구 위 항로가 이어집니다.</p>
   </section>
 
   <!-- 텍스트 아래 108 — 화면 높이 956.25(16:9) -->
-  <div class="abs ife rv" style="top: calc(3517 * var(--u))"><img src="img/ife-onboarding.jpg" alt="MOMEN IFE 웰컴 화면: 탑승을 환영합니다, 32A 님"></div>
+  <div class="abs ife rv" style="top: calc(4948.25 * var(--u))"><img src="img/ife-onboarding.jpg?v=2" alt="MOMEN IFE 웰컴 화면: 탑승을 환영합니다, 32A 님"></div>
 
-  <!-- 웰컴 화면 아래(4473.25)에서 228 -->
-  <section class="abs block rv" style="top: calc(4701.25 * var(--u))">
-    <span class="eyebrow">Menu</span>
-    <h2>필요한 기능을,<br>한 줄에서 고르다.</h2>
-    <p>엔터테인먼트 · 휴식 · 도착 준비 · 여행을 상단 탭에 나란히 두었습니다.<br>비행 중 언제든 원하는 기능으로 바로 이동할 수 있습니다.</p>
+  <!-- 웰컴 화면 아래(4473.25)에서 228 — 우상단 알약을 누르면 나오는 화면 둘 -->
+  <section class="abs block rv" style="top: calc(6132.5 * var(--u))">
+    <span class="eyebrow">Timeline</span>
+    <h2>도착까지 남은 시간,<br>한눈에 보이게.</h2>
+    <p>우상단 알약을 누르면 남은 시간과 식사, 도착 시각이 타임라인으로 펼쳐집니다. <br>비행 정보를 눌러 항로와 남은 거리 · 고도 · 속도도 확인할 수 있습니다.</p>
   </section>
-
-  <div class="abs ife modes rv" style="top: calc(4948.25 * var(--u))" aria-label="MOMEN IFE 상단 탭 화면: 엔터테인먼트, 휴식, 도착 준비, 여행" role="img">
-    <img class="base" src="img/ife-mode-enjoy.jpg" alt="">
-    <img class="card on" src="img/ife-mode-enjoy.jpg" alt="">
-    <img class="card" src="img/ife-mode-rest.jpg" alt="">
-    <img class="card" src="img/ife-mode-prepare.jpg" alt="">
-    <img class="card" src="img/ife-mode-travel.jpg" alt="">
-  </div>
+  <div class="abs ife rv" style="top: calc(6379.5 * var(--u))"><img src="img/ife-timeline.jpg?v=1" alt="MOMEN IFE 남은 시간 타임라인: 저녁 식사, 아침 식사, 도착" loading="lazy"></div>
 
   <!-- 모드 화면 아래(5904.5)에서 350 · 설명은 Figma 그대로 제목 위쪽에서 196 아래, 폭 280 -->
   <!-- IN FLIGHT 구간 구분 — 화면 양옆까지 꽉 찬 하늘과 비행기. 모드 화면과 Enjoy 사이 여백의 가운데에서 시작·끝 -->
-  <div class="abs band" aria-hidden="true"><img src="img/inflight-plane.jpg" alt=""></div>
-  <h2 class="abs phase rv" data-stage="flight" style="top: calc(6450.5 * var(--u) - var(--fs-h1) * 1.04 - 32px)">IN FLIGHT</h2>
-  <p class="abs phase-desc rv" style="top: calc(6450.5 * var(--u))">이륙 후에는 보고, 쉬고, 일하며<br>원하는 방식으로 기내 시간을 보낼 수 있습니다.</p>
+  <div class="abs inflight-glow" aria-hidden="true"></div>
+  <img class="abs inflight-cut" src="img/inflight-plane-cut.png?v=1" alt="" aria-hidden="true">
+  <h2 class="abs phase rv" data-stage="flight" style="left: calc(1110 * var(--u)); top: calc(8445.75 * var(--u) - 3.2 * var(--fs-body) - var(--fs-h1) * 1.04 - 32px)">IN FLIGHT</h2>
+  <p class="abs phase-desc rv" style="left: calc(1110 * var(--u)); top: calc(8445.75 * var(--u) - 3.2 * var(--fs-body))">이륙하고 나면 콘텐츠를 즐기고 여행을 준비하며, <br>MOMEN과 함께하는 기내 시간이 이어집니다.</p>
 
   <!-- 설명 아래(6504.5)에서 350 · Figma Frame 78 / Rectangle 11 — x 238, 텍스트 아래 108 -->
-  <section class="abs block rv" style="top: calc(6854.5 * var(--u)); left: calc(116 * var(--u))">
-    <span class="eyebrow">Enjoy</span>
-    <h2>보던 장면부터,<br>다시 빠져들다.</h2>
-    <p>영화 · TV · 음악 · 게임을 한 화면에서 고릅니다.<br>이어보기를 누르면 보던 장면부터 바로 이어서 재생됩니다.</p>
+  <section class="abs block rv" style="top: calc(8795.75 * var(--u)); left: calc(116 * var(--u))">
+    <span class="eyebrow">Entertainment</span>
+    <h2>영화부터 게임까지,<br>취향대로 즐기는 비행.</h2>
+    <p>영화 · TV · 음악 · 게임까지, 비행 시간에 맞춰 다양한 콘텐츠를 즐길 수 있습니다. <br>보고 싶은 카드를 골라 원하는 방식으로 기내 시간을 보내 보세요.</p>
   </section>
 
   <!-- 화면이 머무는 동안 스크롤 160vh — 다음 내용은 이 길의 끝(7913.75 + 160vh) 기준으로 잡는다 -->
-  <div class="abs track" style="top: calc(7101.5 * var(--u))">
+  <div class="abs track" style="top: calc(9042.75 * var(--u))">
     <div class="ife enjoy rv" role="img" aria-label="MOMEN IFE ENJOY 홈에서 이어보기를 눌러 재생 화면으로 넘어가는 장면">
       <div class="zoom">
         <div class="home">
-          <img class="content" src="img/ife-enjoy-home.jpg" alt="">
+          <img class="content" src="img/ife-enjoy-home.jpg?v=2" alt="">
         </div>
-        <img class="player" src="img/ife-enjoy-player.jpg" alt="">
+        <img class="player" src="img/ife-enjoy-player.jpg?v=2" alt="">
       </div>
     </div>
   </div>
 
-  <!-- Rest — ENJOY 길의 끝(7913.75 + 160vh)에서 350(Enjoy 와 같은 간격), 텍스트 아래 108 에 화면(Enjoy 와 같은 1444 × 812.25, 왼쪽 238). 끝 9323 -->
-  <section class="abs block rv" style="top: calc(8401 * var(--u) + 160vh); left: calc(116 * var(--u))">
-    <span class="eyebrow">Rest</span>
-    <h2>방해 없이,<br>편안히 쉬다.</h2>
-    <p>식사 여부와 사운드를 고르고 잠들기를 누르면,<br>노이즈 캔슬링과 빗소리가 함께 켜집니다.<br>식사를 고른 경우에만 식사 시간에 깨워, 방해 없이 쉴 수 있습니다.</p>
-  </section>
-  <div class="abs ife enjoy-w rv" style="top: calc(8648 * var(--u) + 160vh)"><img src="img/ife-rest.jpg" alt="MOMEN IFE REST 화면 — 식사 여부, 사운드, 잠들기"></div>
-
-  <!-- Work · 설정 · 기내식 — Rest 와 같은 틀(글 → 화면 1444 × 812.25, 간격 350). 한 섹션이 1409.25 씩 차지 -->
-  <section class="abs block rv" style="top: calc(9947.5 * var(--u) + 160vh); left: calc(116 * var(--u))">
-    <span class="eyebrow">Work</span>
-    <h2>쓰던 화면 그대로,<br>크게 이어서 일하다.</h2>
-    <p>노트북이나 태블릿의 창을 좌석 화면에 띄워, 큰 화면으로 이어서 일할 수 있습니다.<br>기기의 화면 미러링에서 좌석을 고르고 코드를 입력하면 연결되고,<br>띄울 창은 좌석 화면 목록에서 고릅니다.</p>
-  </section>
-  <div class="abs ife enjoy-w rv" style="top: calc(10194.5 * var(--u) + 160vh)"><img src="img/ife-work.jpg" alt="MOMEN IFE 기기 연결 화면: 노트북 창을 좌석 화면에 띄운 상태" loading="lazy"></div>
-
   <!-- Quick Access — 모드가 아닌 기능(설정 · 기내식 · 호출 · Wi-Fi · 휴대폰 연결)은 화면 대신 팝업 카드로. 카드가 겹치지 않게 흩어져 떠 있다. 좌우 여백은 좁은 쪽(116)에 맞춘다 -->
-  <section class="abs feat-track" aria-label="Quick Access" style="top: calc(11494 * var(--u) + 160vh)">
+  <section class="abs feat-track" aria-label="Quick Access" style="top: calc(10212.25 * var(--u) + 160vh)">
     <div class="abs block rv" style="top: calc(130 * var(--u)); left: calc(116 * var(--u))">
       <span class="eyebrow">Quick Access</span>
-      <h2>보던 화면 그대로,<br>바로 꺼내 쓰다.</h2>
-      <p>기기 연결 · 기내식 · 승무원 호출 · 설정은 아래 아이콘으로 바로 열립니다.<br>보던 화면을 벗어나지 않고 팝업으로 뜨고,<br>기내 면세점도 같은 자리에서 열 수 있습니다.</p>
+      <h2>보던 화면 위에<br>바로 꺼내 쓰는 기능들.</h2>
+      <p>연결 · 식사 · 설정 · 호출처럼 자주 쓰는 기능을 팝업으로 모았습니다. <br>영화를 보다가도 팝업 하나로 음량 · 기내식 · 호출을 바로 처리하고, <br>닫으면 보던 장면 그대로 이어집니다. 기내 면세점도 같은 자리에서 열립니다.</p>
     </div>
-    <img class="feat-card rv" src="img/feat-phone.png" alt="휴대폰 연결 QR 팝업" style="left: calc(116 * var(--u)); top: calc(400 * var(--u)); width: calc(434 * var(--u)); transition-delay: 0s" loading="lazy">
-    <img class="feat-card rv" src="img/feat-devices.png" alt="기기 연결 · Wi-Fi 팝업" style="left: calc(250 * var(--u)); top: calc(770 * var(--u)); width: calc(288 * var(--u)); transition-delay: 0.08s" loading="lazy">
-    <img class="feat-card rv" src="img/feat-meal.png" alt="기내식 팝업" style="left: calc(580 * var(--u)); top: calc(540 * var(--u)); width: calc(434 * var(--u)); transition-delay: 0.16s" loading="lazy">
-    <img class="feat-card rv" src="img/feat-settings.png" alt="설정 팝업" style="left: calc(1036 * var(--u)); top: calc(400 * var(--u)); width: calc(768 * var(--u)); transition-delay: 0.24s" loading="lazy">
-    <img class="feat-card rv" src="img/feat-call.png" alt="승무원 호출 팝업" style="left: calc(1230 * var(--u)); top: calc(810 * var(--u)); width: calc(360 * var(--u)); transition-delay: 0.32s" loading="lazy">
+    <img class="feat-card rv" src="img/feat-meal.png?v=3" alt="기내식 팝업" style="left: calc(116 * var(--u)); top: calc(540 * var(--u)); width: calc(560 * var(--u)); transition-delay: 0s" loading="lazy">
+    <img class="feat-card rv" src="img/feat-devices.png?v=3" alt="기기 연결 · Wi-Fi 팝업" style="left: calc(600 * var(--u)); top: calc(940 * var(--u)); width: calc(380 * var(--u)); transition-delay: 0.08s" loading="lazy">
+    <img class="feat-card rv" src="img/feat-settings.png?v=3" alt="설정 팝업" style="left: calc(904 * var(--u)); top: calc(440 * var(--u)); width: calc(900 * var(--u)); transition-delay: 0.16s" loading="lazy">
+    <img class="feat-card rv" src="img/feat-call.png?v=3" alt="승무원 호출 팝업" style="left: calc(1180 * var(--u)); top: calc(840 * var(--u)); width: calc(420 * var(--u)); transition-delay: 0.24s" loading="lazy">
   </section>
 
+  <!-- Trip — Quick Access 끝(9871 + 160vh)에서 230, 글 → 화면(텍스트 아래 247) -->
+  <section class="abs block rv" style="top: calc(12042.25 * var(--u) + 160vh)">
+    <span class="eyebrow">Trip</span>
+    <h2>파리에서의 하루를<br>미리 그려 보다.</h2>
+    <p>가볼 만한 곳, 여행 일정, 현지 정보를 한 화면에서 확인할 수 있습니다. <br>도착하기 전에 둘러보고, AI가 짜 주는 일정으로 파리의 하루를 준비해 보세요.</p>
+  </section>
+  <div class="abs ife trip-live rv" style="top: calc(12289.25 * var(--u) + 160vh)" role="img" aria-label="MOMEN IFE TRIP 화면: 파리의 가볼 만한 곳을 열어 장소 여러 곳을 저장하는 장면">
+    <img class="poster" src="img/ife-trip.jpg?v=1" alt="" loading="lazy">
+    <i class="tl-cursor" aria-hidden="true"></i>
+    <iframe data-src="prototype/index.html?embed#travel" title="MOMEN IFE TRIP 프로토타입" tabindex="-1" aria-hidden="true"></iframe>
+  </div>
+
   <!-- BEFORE LANDING — Rest 화면 끝(9345 + 160vh)에서 350. BEFORE TAKEOFF → Boarding 과 같은 간격(350 · 텍스트 아래 108) -->
-  <h2 class="abs phase rv" data-stage="landing" style="top: calc(13068 * var(--u) + 160vh - var(--fs-h1) * 1.04)">BEFORE LANDING</h2>
-  <section class="abs block rv" style="top: calc(13418 * var(--u) + 160vh)">
+  <h2 class="abs phase rv" data-stage="landing" style="top: calc(13517.5 * var(--u) + 160vh - var(--fs-h1) * 1.04)">BEFORE LANDING</h2>
+  <section class="abs block rv" style="top: calc(13867.5 * var(--u) + 160vh)">
     <span class="eyebrow">Prepare</span>
     <h2>도착하기 전에,<br>준비를 끝내다.</h2>
-    <p>입국 준비 · 수하물 · eSIM · 시내 이동까지,<br>도착한 뒤 필요한 순서대로 기내에서 확인합니다.</p>
+    <p>입국 준비 · 수하물 · eSIM · 시내 이동까지, <br>도착한 뒤 필요한 순서대로 기내에서 확인합니다.</p>
   </section>
   <!-- 기능 카드 셋 — 540 × 540 정사각형, 간격 40, 오른쪽으로 갈수록 80 씩 내려가는 계단. 맨 아래 카드 끝 11136 -->
-  <div class="abs arrival" style="top: calc(13665 * var(--u) + 160vh)">
+  <div class="abs arrival" style="top: calc(14114.5 * var(--u) + 160vh)">
     <article class="acard rv" style="left: 0; top: 0">
       <div class="acard__img"><img src="img/arrival-documents.jpg" alt="" loading="lazy"></div>
-      <div class="acard__body"><h3>입국 서류 작성</h3><p>준비물과 순서를 확인하고,<br>신고할 것이 있으면 서류를 미리 작성합니다.</p></div>
+      <div class="acard__body"><h3>입국 서류 작성</h3><p>준비물과 순서를 확인하고, <br>신고할 것이 있으면 서류를 미리 작성합니다.</p></div>
     </article>
     <article class="acard rv" style="left: calc(576 * var(--u)); top: calc(80 * var(--u)); transition-delay: .12s">
       <div class="acard__img"><img src="img/arrival-esim.jpg" alt="" loading="lazy"></div>
@@ -615,12 +733,12 @@
   </div>
 
   <!-- Travel — Prepare 카드 끝(11136)에서 228, 다른 섹션처럼 텍스트 아래 108 에 벤토(830 × 680 · 830 × 1180, 간격 40). 끝 12791 -->
-  <section class="abs block rv" style="top: calc(14593 * var(--u) + 160vh)">
+  <section class="abs block rv" style="top: calc(15042.5 * var(--u) + 160vh)">
     <span class="eyebrow">Travel</span>
-    <h2>착륙 후의 일정까지,<br>미리 담아 두다.</h2>
-    <p>가볼 만한 곳을 둘러보고 일정을 만들며, 현지 날씨와 환율을 확인합니다.<br>만든 일정은 휴대폰으로 보내 착륙 후에도 그대로 이어갑니다.</p>
+    <h2>착륙 후의 하루를<br>미리 그려 두는 곳.</h2>
+    <p>가볼 만한 곳을 둘러보고 일정을 만들며, 현지 날씨와 환율을 확인합니다. <br>만든 일정은 휴대폰으로 보내 착륙 후에도 그대로 이어갑니다.</p>
   </section>
-  <div class="abs travel" style="top: calc(14840 * var(--u) + 160vh)">
+  <div class="abs travel" style="top: calc(15289.5 * var(--u) + 160vh)">
     <article class="tcard t-left rv">
       <img src="img/travel-phone.jpg" alt="QR 코드가 뜬 아이폰">
       <!-- 화면 — 830 × 680 기준 좌표의 네 모서리에 맞춘 원근(사진 속 화면 각도 그대로). 크기는 카드 폭에 맞춰 JS 로 -->
@@ -631,7 +749,7 @@
       <div class="route">
         <div class="route__line"><span>FROM</span><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg><i></i><span>TO</span></div>
         <div class="route__main"><div><b>ICN</b><span>인천</span></div><em>14h 00m</em><div class="r"><b>CDG</b><span>파리</span></div></div>
-        <div class="route__time"><div>11:30 PM<br><small>OCT 19. 2026</small></div><div class="r">6:30 AM<br><small>OCT 20. 2026</small></div></div>
+        <div class="route__time"><div>11:30 PM <br><small>OCT 19. 2026</small></div><div class="r">6:30 AM <br><small>OCT 20. 2026</small></div></div>
       </div>
     </article>
   </div>
@@ -642,16 +760,45 @@
       <div class="abs photo end-photo"><img src="img/earth.jpg" alt="새벽빛이 번지는 지구의 곡면">
         <div class="end-cta">
           <div class="end-lockup"><span class="sym mk-end" aria-hidden="true"><img class="sym__in" src="img/logo/in-white.svg" alt=""><img class="sym__out" src="img/logo/out-white.svg" alt=""></span><p class="end-mark">MOMEN</p></div>
-          <a class="cta-btn" href="prototype/index.html#onboarding" target="_blank" rel="noopener">MOMEN 체험하기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="cta-btn" href="mockup-live.html" target="_blank" rel="noopener">MOMEN 체험하기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div>
       </div>
     </div>
   </div>
 
+  <footer class="abs site-foot">
+    <div class="sf-id"><div class="sf-brand"><img src="img/logo/small-white.svg" alt=""><span>MOMEN</span></div><p>모멘 · 창 너머의 시간을 위한 기내 엔터테인먼트 경험</p></div>
+    <dl>
+      <div><dt>학교</dt><dd>계원예술대학교 디지털미디어디자인과</dd></div>
+      <div><dt>과목</dt><dd>인터렉션 디자인</dd></div>
+      <div><dt>제작</dt><dd>22561012 김리아</dd></div>
+    </dl>
+    <nav aria-label="바닥글"><a href="#top">맨 위로</a><span>2026.12.09</span><a href="#" id="sf-credits" aria-expanded="false">출처</a></nav>
+  </footer>
+  <div class="sf-pop" id="sf-pop" hidden role="dialog" aria-label="출처 · 라이선스">
+    <h3>출처 · 라이선스</h3>
+    <p>이 쇼잉의 화면 · 글 · 프로토타입은 김리아가 만들었습니다. 아래는 함께 쓴 외부 자료와 그 조건입니다. 비상업 수업 과제입니다.</p>
+    <h4>지구 · 지도</h4>
+    <p>지구 텍스처 — Solar System Scope 8K · CC BY 4.0 (NASA 이미지 기반) <br>지도 타일 — Esri (ArcGIS Canvas)</p>
+    <h4>사진</h4>
+    <p>파리 장소 · 시내 이동 카드 사진 — Wikimedia Commons · 작가별 CC BY / CC BY-SA / CC0 · 공개 도메인 <br>작가 · 라이선스 전체 목록: <a href="prototype/assets/pins/CREDITS.txt" target="_blank" rel="noopener">장소 사진</a> · <a href="prototype/assets/ride-credits.txt" target="_blank" rel="noopener">이동 수단 사진</a></p>
+    <h4>실시간 정보</h4>
+    <p>날씨 — Open-Meteo · 환율 — ExchangeRate-API (open.er-api.com)</p>
+    <h4>글꼴</h4>
+    <p>Pretendard — 길형진 · OFL 1.1 <br>Michroma · OFL 1.1</p>
+    <h4>제작 도구 · 생성 이미지</h4>
+    <p>지구 · 히어로 · 비행기 장면은 Blender로 렌더했고, 비행기 장면의 일부는 Midjourney로 만든 이미지를 바탕으로 했습니다. 실제 장소 · 인물과 관계가 없습니다.</p>
+    <p class="sf-note">앱 화면 속 항공편 · 좌석 · 이름 등은 시연을 위해 지어낸 것입니다.</p>
+  </div>
   </div>
   </div>
 </main>
 <script>
+  (() => { const btn = document.getElementById("sf-credits"), pop = document.getElementById("sf-pop");
+    const set = on => { pop.hidden = !on; btn.setAttribute("aria-expanded", String(on)); };
+    btn.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); set(pop.hidden); });
+    document.addEventListener("click", e => { if (!pop.hidden && !pop.contains(e.target)) set(false); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") set(false); }); })();
   // 히어로 — 스크롤 120vh 동안: .05–.85 블라인드가 걷힌다 · 전체에 걸쳐 창으로 아주 살짝 다가간다
   (() => {
     const hero = document.querySelector('.hero'), stage = hero.querySelector('.stage');
@@ -1030,7 +1177,7 @@
 
   // 모드 선택 — 화면이 보이기 시작하면 엔터테인먼트 → 휴식 → 도착 준비 → 여행 순서로 넘긴다. 화면 밖에선 멈춘다
   (() => {
-    const box = document.querySelector('.ife.modes');
+   document.querySelectorAll('.ife.modes').forEach(box => {
     const imgs = [...box.querySelectorAll('.card')];
     let i = 0, z = 1, timer = null;
     const next = () => {
@@ -1042,9 +1189,117 @@
       setTimeout(() => prev.classList.remove('on'), 550);      // 다 덮은 뒤에 이전 장을 내린다
     };
     new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !timer) timer = setInterval(next, 1600);
+      if (e.isIntersecting && !timer) timer = setInterval(next, +box.dataset.gap || 1600);
       else if (!e.isIntersecting && timer) { clearInterval(timer); timer = null; }
     }, { threshold: .6 }).observe(box);
+   });
+  })();
+
+  // TRIP — 섹션에 도달하면 자동 재생: 커서가 가볼 만한 곳을 열고, 스크롤하며 장소 5곳을 저장한 뒤 'AI 일정 만들기'로 줌인해 누른다.
+  // 끝나면 프로토타입이 쓰는 저장값(localStorage)을 재생 전 상태로 되돌려 둔다
+  (() => {
+    const box = document.querySelector('.ife.trip-live'); if (!box) return;
+    const fr = box.querySelector('iframe'), cur = box.querySelector('.tl-cursor');
+    const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+    let k = 1, z = 1, fx = 960, fy = 540, token = 0, loaded = false, snap = null;
+    const view = (nz, cx, cy, ms) => {                         // 프레임 안 (cx, cy) 가 가운데 오도록 nz 배 줌 — 모션 그래픽처럼 부드럽게
+      z = nz; fx = cx; fy = cy;
+      const W = box.clientWidth, H = box.clientHeight;
+      const tx = nz === 1 ? 0 : W / 2 - cx * k * nz, ty = nz === 1 ? 0 : H / 2 - cy * k * nz;
+      fr.style.transition = `transform ${ms}ms cubic-bezier(.65,0,.35,1), opacity .4s ease`;
+      fr.style.transform = `translate(${tx}px, ${ty}px) scale(${k * nz})`;
+      return { tx, ty };
+    };
+    const at = (x, y) => { const W = box.clientWidth, H = box.clientHeight; const tx = z === 1 ? 0 : W / 2 - fx * k * z, ty = z === 1 ? 0 : H / 2 - fy * k * z; return [tx + x * k * z, ty + y * k * z]; };
+    const fit = () => { k = box.clientWidth / 1920; fr.style.transition = 'none'; view(z, fx, fy, 0); };
+    fit(); addEventListener('resize', fit);
+    const center = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+    const moveTo = async (x, y, ms) => {                         // 커서를 (프레임 좌표) 로 부드럽게 이동
+      const [px, py] = at(x, y);
+      cur.style.transition = `transform ${ms}ms cubic-bezier(.65,0,.35,1), opacity .3s`;
+      cur.style.transform = `translate(${px}px, ${py}px)`; cur.style.opacity = 1;
+      await sleep(ms);
+    };
+    const press = async (el) => { cur.classList.add('down'); await sleep(60); el.click(); cur.classList.remove('down'); await sleep(70); };
+    const scrollTo = (card, to, ms) => new Promise(res => {      // 직접 만든 이징 스크롤
+      const from = card.scrollTop, t0 = performance.now();
+      const step = (n) => { const t = Math.min(1, (n - t0) / ms); card.scrollTop = from + (to - from) * ease(t); t < 1 ? requestAnimationFrame(step) : res(); };
+      requestAnimationFrame(step);
+    });
+    const store = () => { try { return fr.contentWindow.localStorage; } catch (e) { return null; } };
+    const takeSnap = () => { const ls = store(); if (ls) { snap = {}; for (let i = 0; i < ls.length; i++) snap[ls.key(i)] = ls.getItem(ls.key(i)); } };
+    const putSnap = () => { const ls = store(); if (!ls || !snap) return; ls.clear(); Object.keys(snap).forEach(n => ls.setItem(n, snap[n])); };
+    let readyP = null, pristine = true;
+    const load = () => { if (loaded) return; loaded = true; readyP = ready(); fr.src = fr.dataset.src; };   // 미리 불러 두고, 처음 재생할 땐 그대로 쓴다
+    const ready = () => new Promise(res => { fr.onload = async () => {   // 프로토타입이 실제로 그려진 뒤에 보여 준다 (그전엔 포스터 이미지가 대신 보인다)
+      for (let i = 0; i < 50; i++) {
+        try { const d = fr.contentDocument, t = d.querySelector('[data-tpage="place"]');
+          if (t && t.getBoundingClientRect().height > 0 && d.fonts.status === 'loaded' && [...d.images].filter(im => { const r = im.getBoundingClientRect(); return r.height > 0 && r.top < 1080 && r.bottom > 0; }).every(im => im.complete)) break; } catch (e) { break; }
+        await sleep(100);
+      }
+      await sleep(500); box.classList.add('ready'); res(); }; });
+    const reset = () => { fr.style.opacity = ''; cur.style.opacity = 0; view(1, 960, 540, 0); };
+    const play = async () => {
+      const my = ++token, ok = () => my === token;
+      reset();
+      if (!loaded) { load(); await readyP; }
+      else if (pristine) { await readyP; }
+      else { const r = ready(); box.classList.remove('ready'); try { fr.contentWindow.location.reload(); } catch (e) { fr.src = fr.dataset.src; } await r; }
+      pristine = false;
+      try {
+        const doc = fr.contentDocument; if (!doc) return;
+        takeSnap();
+        cur.style.transition = 'none'; cur.style.transform = `translate(${at(1500, 900)[0]}px, ${at(1500, 900)[1]}px)`;
+        await sleep(150); if (!ok()) return;
+        const tile = doc.querySelector('[data-tpage="place"]'); let [x, y] = center(tile);
+        await moveTo(x, y, 650); if (!ok()) return;
+        await press(tile);                                        // 파리의 가볼 만한 곳
+        await sleep(1500); if (!ok()) return;
+        const card = doc.querySelector('[data-tcard="place"]');
+        const topOf = (b) => b.getBoundingClientRect().top - card.getBoundingClientRect().top + card.scrollTop;
+        const ids = [...card.querySelectorAll('.pin__save')].sort((a, b) => topOf(a) - topOf(b)).filter((_, i) => [0, 1, 2, 3, 5, 6].includes(i)).slice(0, 5).map(b => b.dataset.save);
+        for (const id of ids) {
+          let b = card.querySelector(`[data-save="${id}"]`);
+          const want = Math.max(0, topOf(b) - 420);
+          if (Math.abs(want - card.scrollTop) > 140) { await scrollTo(card, want, 460); if (!ok()) return; }
+          b = card.querySelector(`[data-save="${id}"]`); [x, y] = center(b);
+          await moveTo(x, y, 260); if (!ok()) return;
+          await press(b);                                         // 저장 (누르면 목록이 다시 그려지므로 매번 새로 찾는다)
+        }
+        await sleep(150); if (!ok()) return;
+        await scrollTo(card, 0, 600); if (!ok()) return;          // 맨 위로 — AI 배너
+        const ai = card.querySelector('[data-ai-go]'); [x, y] = center(ai);
+        await moveTo(x, y, 700); if (!ok()) return;   // 줌인 + 커서
+        await sleep(100); await press(ai);                        // AI 일정 만들기
+        await sleep(1700); if (!ok()) return;                      // 일정 설정 화면이 열릴 때까지
+        const go = doc.querySelector('#ps-ai'); [x, y] = center(go);
+        await moveTo(x, y, 800); if (!ok()) return;
+        await sleep(100); await press(go);                        // 일정 만들기
+        cur.style.opacity = 0;
+        const send = doc.querySelector('#plan-send');            // AI 가 일정을 다 짜면 나오는 '휴대폰으로 보내기'
+        for (let i = 0; i < 150 && !(send.getBoundingClientRect().height > 0 && doc.querySelector('#plan-list')?.children.length); i++) { await sleep(100); if (!ok()) return; }
+        await sleep(1800); if (!ok()) return;                      // 완성된 일정을 잠깐 보여 준다
+        const pc = doc.querySelector('#plan-card'); const sc = pc.matches('.pscroll') ? pc : (send.closest('.pscroll') || pc);
+        const over = send.getBoundingClientRect().bottom - 900;      // 하단 바에 가리지 않는 높이까지 버튼이 보이게 스크롤
+        if (over > 0) { await scrollTo(sc, sc.scrollTop + over, 900); if (!ok()) return; await sleep(200); }
+        [x, y] = center(send); await moveTo(x, y, 800); if (!ok()) return;
+        await sleep(150); await press(send);                      // 휴대폰으로 보내기 → QR
+        cur.style.opacity = 0;
+        await sleep(5000); if (!ok()) return;
+      } catch (e) { /* 같은 출처가 아니면(file://) 이미지만 보여 준다 */ }
+      putSnap();
+    };
+    const stop = () => { token++; fr.style.opacity = ''; cur.style.opacity = 0; try { putSnap(); } catch (e) {} };
+    new IntersectionObserver(([e]) => { if (e.isIntersecting) load(); }, { rootMargin: '250% 0px' }).observe(box);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let on = false;
+      new IntersectionObserver(([e]) => {
+        if (e.isIntersecting && !on) { on = true; play(); }
+        else if (!e.isIntersecting && on) { on = false; stop(); }
+      }, { threshold: .4 }).observe(box);
+    }
+    addEventListener('pagehide', stop);
   })();
 
   // ENJOY — 스크롤로만: 화면이 가운데 붙어 있는 동안 스크롤하면 홈 → 재생 화면으로 바뀐다(되감으면 거꾸로)
