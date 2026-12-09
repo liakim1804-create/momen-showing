@@ -9,12 +9,13 @@
 <link rel="preload" href="fonts/Pretendard-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Pretendard-Medium.woff2" as="font" type="font/woff2" crossorigin>
 <script>
-  // 새로고침하면 보던 위치에서 다시 시작한다(맨 위에서 새로고침한 경우에만 인트로부터). 위치는 탭 안에서만 기억한다
+  // 새로고침하면 항상 히어로에서 인트로부터 다시 시작한다
   history.scrollRestoration = 'manual';
   let restoreY = 0;
   if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
-    restoreY = +sessionStorage.getItem('momen-y') || 0;
-    if (restoreY < 50) { restoreY = 0; try { if (location.hash) history.replaceState(null, '', location.href.split('#')[0]); } catch (e) {} }
+    // 새로고침은 항상 맨 위(히어로)에서 로고 인트로부터 다시 시작한다
+    restoreY = 0; try { sessionStorage.removeItem('momen-y'); if (location.hash) history.replaceState(null, '', location.href.split('#')[0]); } catch (e) {}
+    addEventListener('load', () => { scrollTo({ top: 0, behavior: 'instant' }); setTimeout(() => scrollTo({ top: 0, behavior: 'instant' }), 100); });
   }
   { let t = 0;
     const save = () => { try { sessionStorage.setItem('momen-y', Math.round(scrollY)); } catch (e) {} };
