@@ -385,9 +385,10 @@
   .fl-track { left: 0; width: 100%; height: 160vh; top: calc(6147.75 * var(--u) + 460vh + var(--fs-h1) * 1.04 + 32px + 3.2 * var(--fs-body) + 108 * var(--u) - (100vh - 812.25 * var(--u)) / 2); pointer-events: none; z-index: 0; }
   .fl-stage { position: sticky; top: 0; width: 100%; height: 100vh; }
   .fl-photo { --p: 0; --h: calc(812.25 * var(--u) + (100vh - 812.25 * var(--u)) * var(--p));
-    position: absolute; left: calc(238 * (1 - var(--p)) * var(--u)); top: calc((100vh - var(--h)) / 2); width: calc((1444 + 476 * var(--p)) * var(--u)); height: var(--h);
+    position: absolute; left: calc(238 * (1 - var(--p)) * var(--u)); top: var(--ft, calc((100vh - 812.25 * var(--u)) / 2)); width: calc((1444 + 476 * var(--p)) * var(--u)); height: var(--h);
     border-radius: calc(28 * (1 - var(--p)) * var(--u)); overflow: hidden; will-change: left, width, height; }
   .fl-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .fl-head { position: absolute; left: 0; top: 0; width: 100%; height: 0; z-index: 2; }   /* 글자 묶음 — 이미지가 펼쳐지며 올라오면 겹치기 전에 사라진다(JS 가 opacity 조절) */
   [data-stage="flight"], [data-stage="flight"] + .phase-desc { z-index: 2; }   /* 글자는 이미지 위로 */   /* 위 목업 화면에 딱 붙여 화면 양옆까지 꽉 차게 — 그라디언트 없음 */
   .inflight-whole { display: none; }
   .inflight-plane { z-index: 2; will-change: transform; transform: translateY(calc((1 - var(--pr, 1)) * 520 * var(--u))); }
@@ -759,8 +760,10 @@
   <div class="abs fl-track" data-h0="812.25" aria-hidden="true">
     <div class="fl-stage"><div class="fl-photo"><img src="img/inflight-wing-clean.webp?v=1" alt="" loading="lazy" decoding="async"></div></div>
   </div>
+  <div class="fl-head">
   <h2 class="abs phase rv" data-stage="flight" style="left: calc(238 * var(--u)); top: calc(6147.75 * var(--u) + 460vh)">IN FLIGHT</h2>
-  <p class="abs phase-desc rv" style="left: calc(238 * var(--u)); top: calc(6147.75 * var(--u) + 460vh + var(--fs-h1) * 1.04 + 32px)">이륙하고 나면 콘텐츠를 즐기고 여행을 준비하며, <br>MOMEN과 함께하는 기내 시간이 이어집니다.</p>
+    <p class="abs phase-desc rv" style="left: calc(238 * var(--u)); top: calc(6147.75 * var(--u) + 460vh + var(--fs-h1) * 1.04 + 32px)">이륙하고 나면 콘텐츠를 즐기고 여행을 준비하며, <br>MOMEN과 함께하는 기내 시간이 이어집니다.</p>
+  </div>
 
   <!-- 설명 아래(6504.5)에서 350 · Figma Frame 78 / Rectangle 11 — x 238, 텍스트 아래 108 -->
   <section class="abs block rv" style="top: calc(7513.75 * var(--u) + 460vh + var(--sh) - 163.75 * var(--u)); left: calc(116 * var(--u))">
@@ -1622,6 +1625,7 @@
   // 이륙 이미지 · 마지막 지구 — 화면 아래에서 올라와 무대가 화면에 붙을 때까지 펼쳐져 화면 가득(--p)
   document.querySelectorAll('.photo-track, .fl-track').forEach(track => {
     const photo = track.querySelector('.photo, .fl-photo');
+    const head = track.classList.contains('fl-track') ? document.querySelector('.fl-head') : null;
     const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
     const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { photo.style.setProperty('--p', 1); return; }
@@ -1631,7 +1635,11 @@
       const vh = innerHeight, s = track.getBoundingClientRect().top;
       const h0 = (+track.dataset.h0 || 1075) * innerWidth / 1920;                       // 접힌 이미지 높이
       const start = vh * .9 - (vh - h0) / 2;                      // 이미지 위쪽 끝이 화면 90% 일 때의 무대 위치
-      photo.style.setProperty('--p', ease(clamp((start - s) / start)).toFixed(4));
+      if (head) {   // IN FLIGHT — 이미지 윗변이 글자와 같은 속도로 올라가게(스크롤만큼) 두고, 아래로만 키운다. 윗변이 화면 맨 위에 닿는 순간 가득 찬 크기가 된다
+        const half = (vh - h0) / 2;
+        photo.style.setProperty('--p', ease(clamp((start - s) / (start + half))).toFixed(4));
+        photo.style.setProperty('--ft', Math.max(0, half + Math.min(s, 0)).toFixed(1) + 'px');
+      } else photo.style.setProperty('--p', ease(clamp((start - s) / start)).toFixed(4));
     };
     addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
     addEventListener('resize', update);
