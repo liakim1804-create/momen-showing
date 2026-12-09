@@ -6,7 +6,8 @@
   // 새로고침: 첫 그림부터 화면 크기에 맞추고, 준비가 끝날 때까지 전환 효과를 끔. 보던 화면이 있으면 그 화면이 준비될 때까지 가림
   { const d = document.documentElement;
     d.style.setProperty('--fit', Math.min(innerWidth / 1920, innerHeight / 1080)); d.classList.add('is-booting');
-    if (location.hash.length > 1 && location.hash !== '#intro') d.classList.add('is-resuming', 'resumed');
+    const gq = new URLSearchParams(location.search).get('go');   // 부모 페이지가 해시(#화면) 대신 ?go= 로 시작 화면을 넘긴다 — iframe 안 해시 이동이 부모를 스크롤시키지 않게
+    if ((location.hash.length > 1 && location.hash !== '#intro') || (gq && gq !== 'intro')) d.classList.add('is-resuming', 'resumed');
     const ready = () => d.classList.remove('is-booting');
     addEventListener('load', () => requestAnimationFrame(() => requestAnimationFrame(ready))); setTimeout(ready, 3000);
   }
@@ -614,6 +615,8 @@
      카드 r32 · 안쪽 40 (벤토 타일과 같음) · 줄 글자 28 · 버튼은 버튼 시스템(높이 60 · 글자 24) — 터치 영역 60 이상 */
   .prep { transition: opacity .5s cubic-bezier(.4,0,.2,1); }
   #prepare.is-page .prep, #travel.is-page .prep { opacity: 0; pointer-events: none; }
+  /* 상세로 들어갈 땐 홈 카드·인사말을 바로 치운다 — 서서히 사라지는 동안 카드 배치가 바뀌어 다른 화면이 잠깐 비쳤다 */
+  #prepare.is-page .prep, #travel.is-page .prep, .stage #prepare.is-page .hhead--land, .stage #travel.is-page .hhead--trip, .stage #travel.is-page .bhero { transition: none !important; }
   #prepare .nav-left, #prepare .nav-right, #travel .nav-left, #travel .nav-right { z-index: 21; }   /* 상단 흐림(3) · 뒤로(4)보다 위 */   /* 스크롤 내용 · 탭 배경 위로 */
   .psheet { left: 0; top: 0; width: 1920px; height: 1080px; border-radius: 40px; overflow: hidden; opacity: 0; pointer-events: none; transition: opacity .5s cubic-bezier(.4,0,.2,1); }
   #prepare.is-page .psheet, #travel.is-page .psheet { opacity: 1; pointer-events: auto; }
@@ -3707,7 +3710,7 @@
     if (record) navStack.push(order[current]);
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('is-active', s.id === id));
     current = i;
-    history.replaceState(null, '', `#${id}`);
+    if (!/[?&]embed\b/.test(location.search)) history.replaceState(null, '', `#${id}`);   // 쇼잉에 끼운 iframe 은 주소에 #화면을 쓰지 않는다 — 쓰면 부모 페이지가 그 위치로 끌려 내려간다
     dispatchEvent(new CustomEvent('screenchange', { detail: id }));
   };
   // 뒤로가기: 직전에 보던 화면으로 (기록이 없으면 ENJOY 홈)
@@ -5451,7 +5454,7 @@
     call.timers.push(setTimeout(() => { setStep(3); notify('승무원이 32A로 가고 있어요'); }, 7000));
   };
   $p('call-send').addEventListener('click', () => sendCall(false));
-  $p('call-only').addEventListener('click', () => { callPop.classList.add('is-text'); renderCall(); $p('call-text').focus(); });   // 직접 입력
+  $p('call-only').addEventListener('click', () => { callPop.classList.add('is-text'); renderCall(); $p('call-text').focus({ preventScroll: true }); });   // 직접 입력
   $p('call-text-back').addEventListener('click', () => { callPop.classList.remove('is-text'); renderCall(); });
   $p('call-text').addEventListener('input', renderCall);
   $p('call-cancel').addEventListener('click', () => { resetCall(); notify('호출을 취소했어요'); });
@@ -5778,7 +5781,7 @@
       if (rFrom && rDest) {
         if (rFrom === 'cdg' && RIDE.some(x => x.id === rDest)) { rCard.classList.add('is-result'); renderRide(); }
         else { rCard.classList.add('is-nopath'); syncFields(); }
-      } else { syncFields(); (rDest ? rF : rQ).focus(); }
+      } else { syncFields(); (rDest ? rF : rQ).focus({ preventScroll: true }); }
       updateMap();
     };
     const setActive = (which) => {
@@ -5794,14 +5797,14 @@
     // 검색: 입력한 글자로 걸러진 첫 결과를 고름 (엔터 · 오른쪽 돋보기 버튼). 글자가 없으면 그 칸으로 포커스
     const doSearch = (i) => {
       const q = norm(i.value), other = i === rF ? rDest : rFrom;
-      if (!q) { i.focus(); return; }
+      if (!q) { i.focus({ preventScroll: true }); return; }
       const h = PLACES.find(x => x.id !== other && norm(x.name + ALIAS[x.id]).includes(q)); if (!h) return;
       if (i === rF) rFrom = h.id; else rDest = h.id; rCard.classList.remove('is-done', 'is-result', 'is-nopath'); i.blur(); syncFields();   // 고르기만 · 결과는 길찾기를 눌러야
     };
     const goRoute = () => {   // 길찾기: 입력한 글자를 장소로 확정한 뒤 둘 다 정해졌을 때만 결과
       const i = rActive === 'from' ? rF : rQ, q = norm(i.value), cur = place(rActive === 'from' ? rFrom : rDest);
       if (q && !(cur && norm(cur.name) === q)) doSearch(i);
-      if (rFrom && rDest) { rCard.classList.remove('is-done'); evaluate(); } else (rDest ? rF : rQ).focus();
+      if (rFrom && rDest) { rCard.classList.remove('is-done'); evaluate(); } else (rDest ? rF : rQ).focus({ preventScroll: true });
     };
     $p('r-go').addEventListener('pointerdown', (e) => e.preventDefault());
     $p('r-go').addEventListener('click', goRoute);
@@ -6615,7 +6618,8 @@
       renderMeta(); render(); applyBright();
     }
   } catch (e) {}
-  const startId = ALIAS[location.hash.slice(1)] || location.hash.slice(1);
+  const hashId = location.hash.slice(1) || new URLSearchParams(location.search).get('go') || '';
+  const startId = ALIAS[hashId] || hashId;
   addEventListener('load', () => document.documentElement.classList.remove('is-resuming'));   // 아래에서 못 지워도 화면은 보이게
   if (order.includes(startId) && startId !== 'intro') {
     // 첫 화면에서 넘어가는 페이드 없이 바로 보이게
@@ -6921,6 +6925,9 @@
   .aorder__bar u { display: block; width: 62%; height: 100%; border-radius: 3px; background: #fff; }
   .aorder__left { grid-column: 1 / -1; color: #fff !important; font-weight: 500; }
   .stage #psheet [data-card="entry"] .aorder li:not(.aorder__hero) { padding: 0 40px; }
+  /* 시내 이동 결과: 제목은 뒤로 원과 같은 줄(163), 내용은 다른 화면처럼 254~912 */
+  .stage:not(:has(#onboarding.is-active)) #prepare .shead { top: 163px; }
+  .stage #prepare .psheet .rpanel { top: 254px; height: 658px; }
 </style>
 <script>
 (() => {

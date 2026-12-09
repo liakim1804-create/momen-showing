@@ -43,9 +43,9 @@
   /* 글자 크기 · 굵기 — polaroid-campaign 과 같은 값. 화면 폭 비례(--u)가 아니라 그 사이트의 px · clamp 그대로.
      제목 56 / 40 / 32, 한글 제목은 .88배(35.2 · 28.2), 본문 14, 라벨 16, 작은 라벨 12 */
   :root { --fs-h1: clamp(40px, 4.2vw, 80px); --fs-h2: clamp(36px, 3.6vw, 68px);
-    --fs-body: clamp(16px, 1.15vw, 22px); --fs-eb: clamp(16px, 1.05vw, 20px); --fs-lbl: clamp(14px, .9vw, 17px);
-    --fs-h2-ko: calc(var(--fs-h2) * .88 - 4px); --fs-h3-ko: calc(clamp(28px, 2.8vw, 52px) * .88); }
-  :root { --u: calc(100vw / 1920);
+    --fs-body: 16px; --fs-eb: clamp(16px, 1.05vw, 20px); --fs-lbl: clamp(14px, .9vw, 17px);
+    --fs-h2-ko: calc(var(--fs-h2) * .88 - 12px); --fs-h3-ko: calc(clamp(28px, 2.8vw, 52px) * .88 - 4px); }
+  :root { --u: calc(100vw / 1920); --ovc: calc(128 * var(--u));   /* 히어로 끝 ↔ Overview 사이를 줄인 양 — 아래 전부를 같은 만큼 올린다 */ --tx: calc(var(--fs-h1) * 1.04 + 164px); --sh: calc(-113.6 * var(--u) + var(--tx) + 1.1 * 100vh - 406.1 * var(--u));   /* + 풀스크린으로 펼쳐지는 IN FLIGHT 이미지 트랙(160vh)이 카드보다 더 차지하는 만큼 */ --sh2: calc(var(--sh) - 114.2 * var(--u)); --sh3: calc(var(--sh2) - 128.8 * var(--u) + 80vh);   /* BEFORE LANDING 이후 — 활주로 이미지를 뺀 만큼 당김(트립 목업 끝에서 제목까지 350) */   /* 면세점 + 트립 이후(트립도 같은 목업 · 앞 간격 84.6 줄임) — 목업 포함 화면이 1444 폭으로 줄어든 99.8 + 앞 간격을 줄인 141 만큼 당긴다 */
     /* Rest + BEFORE LANDING 섹션(Prepare + Travel, 끝 12791)이 들어가며 Design System 이하가 밀린 양 — 후속 위치 계산에 같이 쓴다 */
     --shift: calc(4855.25 * var(--u)); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -58,7 +58,7 @@
    letter-spacing: -0.02em; }
   /* 전체 높이 = 디자인 시스템 벤토 끝(9570.75 + 묶음 위치 · 히어로 220vh · 이륙 이미지 560vh · ENJOY 160vh) + 아래 여백 228.
      = 890vh + (9570.75 − 415 − 309.5 + 228) + 이동량 */
-  .page { position: relative; width: 100%; height: calc(1010vh + 19513.75 * var(--u) + 400 * var(--u)); }   /* 마지막 지구 트랙 끝 */
+  .page { position: relative; width: 100%; height: calc(1410vh + 16254.5 * var(--u) + 400 * var(--u) - 597 * var(--u) - 485 * var(--u) + 411.75 * var(--u) + 150 * var(--u) - 1016 * var(--u) + 1740 * var(--u) - 575 * var(--u) + 1300 * var(--u) - 69.5 * var(--u) + var(--sh3) - var(--ovc)); }   /* 마지막 지구 트랙 끝 */
 
   /* 히어로 — 처음엔 창문 블라인드가 닫혀 있고, 스크롤하면 블라인드가 위로 걷히며 창밖이 드러난다.
      .hero(길) = 무대 높이 + 스크롤 120vh. 무대(.stage)는 길 안에서 화면 위에 붙어 있다.
@@ -76,7 +76,7 @@
   /* 유리 모양 마스크(원본에서 열린 · 닫힌 사진 차이로 뽑아 맞춘 모양) — 유리 밖으로는 블라인드가 보이지 않는다 */
   /* 마스크는 페이지 안에 직접(--glass-mask, 맨 아래) — 로컬 파일(file://)로 열면 Chrome 이 마스크 이미지 파일을 막는다 */
   .glass { -webkit-mask: var(--glass-mask) 0 0 / 100% 100% no-repeat; mask: var(--glass-mask) 0 0 / 100% 100% no-repeat; }
-  /* 블라인드 — ChatGPT 로 만든 '블라인드 닫힌' 사진(img/hero-window-shut.jpg, 열린 사진과 같은 틀·같은 위치)을 유리 모양 안에 겹친다.
+  /* 블라인드 — ChatGPT 로 만든 '블라인드 닫힌' 사진(img/hero-window-shut.jpg — webp 로 줄인 판은 어두운 그라데이션이 뭉개져서 원본 사용, 열린 사진과 같은 틀·같은 위치)을 유리 모양 안에 겹친다.
      열림만큼 사진의 아래 끝(--y, 사진 높이의 79% → 31%)이 위로 걷히고, 그 끝에 옅은 그림자(.edge)가 붙어 따라 올라간다 */
   .glass { --y: calc(100% - var(--o) * 66%); }
   .shade { position: absolute; inset: 0; width: 100%; height: 100%; filter: saturate(.5) brightness(.92) contrast(1.06);
@@ -95,7 +95,7 @@
   .sym { position: relative; display: block; flex: none; aspect-ratio: 1; }
   .sym > img, .sym > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   /* 히어로 끝(100vh + 240, 스크롤 120vh 뒤) + 228 에서 Overview — 아래 묶음은 시안 숫자 그대로(1395 → …) */
-  .flow { left: 0; top: calc(220vh + (240 + 228 - 1395) * var(--u)); width: 100%; bottom: 0; }
+  .flow { left: 0; top: calc(220vh + (240 + 228 - 1395) * var(--u) - var(--ovc)); width: 100%; bottom: 0; }
   .abs { position: absolute; }
   /* 마지막 지구 — 이륙 이미지와 같은 카드 → 화면 가득 */
   .site-foot { left: 0; bottom: 0; width: 100%; height: calc(400 * var(--u)); padding: calc(64 * var(--u)) calc(120 * var(--u)) calc(56 * var(--u)); display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr; column-gap: calc(60 * var(--u)); color: rgba(255,255,255,.55); background: #04070b; border-top: 1px solid rgba(255,255,255,.1); font-size: var(--fs-lbl); line-height: 1.6; }
@@ -119,7 +119,7 @@
   .sf-pop a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
   .sf-pop .sf-note { margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.12); font-size: 13px; color: rgba(255,255,255,.5); }
   .site-foot nav a:hover { opacity: 1; text-decoration: underline; }
-  .photo-track.end-track { top: calc((16697.5 + 537.5) * var(--u) + 110vh); height: 170vh; }
+  .photo-track.end-track { top: calc((18128.75 + 537.5 - 396 - 1432 + 150 - 1016 + 1740 - 575 + 1300 - 69.5) * var(--u) + 620vh + var(--sh3) - var(--ovc)); height: 170vh; }
   .photo.end-photo img { filter: saturate(.62) brightness(.9); object-position: 50% 62%; }
   .end-cta { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1; display: flex; flex-direction: column; align-items: center; gap: calc(48 * var(--u));
     opacity: clamp(0, calc(var(--p) * 2.5 - 1.5), 1); }
@@ -204,25 +204,38 @@
   .dial__needle { stroke: #fff; stroke-width: 1; opacity: .6; }
   /* Enjoy 와 같은 폭 — 왼쪽 238, 1444 × 812.25, 모서리 30.08 */
   .ife.enjoy-w { left: calc(116 * var(--u)); width: calc(1688 * var(--u)); border-radius: calc(40 * 1688 / 1920 * var(--u)); }
-  .phase-desc.on-photo-desc { position: absolute; top: calc(130 * var(--u) + var(--fs-h1) * 1.04 + 32px); z-index: 1;   /* 제목 아래 32 */
+  .phase-desc.on-photo-desc { position: absolute; top: calc(640 * var(--u) + var(--fs-h1) * 1.04 + 32px); z-index: 1;   /* 제목 아래 32 */
     opacity: clamp(0, calc(var(--p) * 2.5 - 1.7), 1); transform: translateY(calc((1 - clamp(0, calc(var(--p) * 2.5 - 1.7), 1)) * 24 * var(--u))); }
   /* BEFORE TAKEOFF — 이륙 이미지 안 위쪽 빈 하늘(왼쪽 110 · 위 130, 아래는 엔진이 있어 피한다). 이미지가 펼쳐질수록 떠오른다 */
-  .phase.on-photo { position: absolute; left: calc(116 * var(--u)); top: calc(130 * var(--u)); bottom: auto; z-index: 1;
+  .phase.on-photo { position: absolute; left: calc(116 * var(--u)); top: calc(640 * var(--u)); bottom: auto; z-index: 1;
+    opacity: clamp(0, calc(var(--p) * 2.5 - 1.5), 1); transform: translateY(calc((1 - clamp(0, calc(var(--p) * 2.5 - 1.5), 1)) * 30 * var(--u))); }
+  .block.on-photo-block { left: calc(116 * var(--u)); top: calc(640 * var(--u)); z-index: 1;
     opacity: clamp(0, calc(var(--p) * 2.5 - 1.5), 1); transform: translateY(calc((1 - clamp(0, calc(var(--p) * 2.5 - 1.5), 1)) * 30 * var(--u))); }
   /* Overview 이미지 — 왼쪽은 본문 여백 110, 오른쪽은 화면 끝까지. 왼쪽 모서리만 둥글게 */
   .ov-img { left: calc(116 * var(--u)); right: 0;   /* 글과 같은 선 */
     height: calc(520 * var(--u)); border-radius: calc(40 * var(--u)) 0 0 calc(40 * var(--u)); overflow: hidden; background: #0d1218; }
-  .ov-img img { width: 100%; height: 100%; object-fit: cover; object-position: 30% 50%; filter: saturate(.55) brightness(.95) contrast(1.04); }
+  .ov-img img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; filter: saturate(.55) brightness(.95) contrast(1.04); }
   .ov-img::after { content: ""; position: absolute; inset: 0; background: #4d6274; mix-blend-mode: soft-light; opacity: .4; pointer-events: none; }   /* 프로토타입 지구 배경의 스틸 블루로 — 칙칙하지 않게, 보라 기 없이 */
-  .after { left: 0; width: 100%; top: calc(510vh + 3205.75 * var(--u)); bottom: 0; }   /* 이륙 이미지 끝(4694.5 + 510vh) + 350 에 Boarding(3270) */   /* 이미지 끝(2698.5 + 510vh) + 350 에 Boarding(3270) */   /* 이륙 이미지 끝(2698.5 + 510vh) + 59 에 BEFORE TAKEOFF(2776) */
+  .after { left: 0; width: 100%; top: calc(400vh - 329.25 * var(--u) - var(--ovc)); bottom: 0; }   /* 이륙 이미지 끝(4694.5 + 510vh) + 350 에 Boarding(3270) */   /* 이미지 끝(2698.5 + 510vh) + 350 에 Boarding(3270) */   /* 이륙 이미지 끝(2698.5 + 510vh) + 59 에 BEFORE TAKEOFF(2776) */
 
   /* 제목 + 설명 묶음(Frame 75 · 76) */
   /* 글자 위계 — 작은 라벨(16) → 큰 헤드라인(40 · 두 줄) → 설명(14 · 오른쪽 단, 헤드라인 아랫선에 맞춤). 작은 글자는 좁은 화면에서도 14px 아래로 줄지 않는다 */
   .block, .journey { width: calc(1688 * var(--u)); display: grid; grid-template-columns: calc(994 * var(--u)) minmax(0, 1fr); align-content: start; align-items: end; word-break: keep-all; }
   .block { left: calc(116 * var(--u)); }
+  /* Prepare — 본문 오른쪽 끝을 아래 목업(116 + 1300)의 오른쪽 끝에 맞춘다 */
+  .block.prep { left: calc(310 * var(--u)); width: calc(1300 * var(--u)); }   /* 가운데 정렬 — (1920 − 1300) / 2 */
+  .block.prep p { justify-self: end; width: max-content; white-space: nowrap; }
+  .block.shop-blk { left: calc(238 * var(--u)); width: calc(1444 * var(--u)); }
+  #shop.shop-blk p { justify-self: end; width: max-content; }   /* #shop p 의 justify-self: start 를 이기도록 id 로 */
+  .ife.mon.shop-ife { left: calc(238 * var(--u)); width: calc(1444 * var(--u)); aspect-ratio: 1688 / 993.25; }   /* 목업 포함 높이 849.7 */
+  .block.trip-blk { left: calc(238 * var(--u)); width: calc(1444 * var(--u)); }
+  .block.trip-blk p { justify-self: end; width: max-content; }
+  .ife.mon.trip-mock { left: calc(238 * var(--u)); width: calc(1444 * var(--u)); aspect-ratio: 1688 / 993.25; }
+  .ife.mon.trip-mock .ife.trip-live { position: absolute; left: 2.962%; top: 5.034%; width: 94.076%; height: 89.932%; aspect-ratio: auto; border-radius: calc(35 * 1444 / 1688 * var(--u)); }
   .eyebrow { grid-column: 1; justify-self: start; margin-bottom: 24px; font-size: max(16px, 1.0884vw); font-weight: 500; line-height: 1.5; letter-spacing: -0.01em; color: rgba(255,255,255,.55); white-space: nowrap; }
   .block h2, .journey h2 { grid-column: 1; grid-row: 2; font-weight: 400; font-size: var(--fs-h2-ko); line-height: 1.22; letter-spacing: -0.02em; }
   .block p, .journey p { grid-column: 2; grid-row: 2; font-weight: 400; font-size: var(--fs-body); line-height: 1.6; letter-spacing: -0.02em; color: rgba(255,255,255,.72); }
+  #principle .journey p, #shop p, #boarding p { white-space: nowrap; justify-self: start; }   /* 옆으로 늘려 세 줄 */
 
   /* Rectangle 9 — 이륙 이미지. 스크롤하면 --p(0→1)에 따라 양옆으로 꽉 차고 곡률이 사라진다.
      높이는 그대로 두고, 이미지는 가운데 기준으로 채워서 늘어나도 찌그러지지 않는다 */
@@ -236,19 +249,20 @@
   .cp-card::before { content: ""; position: absolute; inset: 0; background-size: cover; background-position: 50% 50%; background-repeat: no-repeat; }
   .cp-card:nth-child(1) { left: 0; } .cp-card:nth-child(2) { right: 0; }
   /* 왼쪽 — 기내 창문 줄(Midjourney). 오른쪽 공항과 같은 남색 톤으로 */
-  .cp-cabin::before { background-image: linear-gradient(#4d6274, #4d6274), url("img/core-cabin.jpg"); background-blend-mode: soft-light, normal;   /* 청록 기를 빼고 공항 사진과 같은 청회색으로 물들인다 — 창빛 밝기는 유지 */
+  .cp-cabin::before { background-image: linear-gradient(#4d6274, #4d6274), url("img/core-cabin.webp"); background-blend-mode: soft-light, normal;   /* 청록 기를 빼고 공항 사진과 같은 청회색으로 물들인다 — 창빛 밝기는 유지 */
     filter: saturate(.55) brightness(1); }
   /* 오른쪽 — 공항 뷰(Midjourney). 어둡고 차분하게 눌러 남색 톤으로 */
-  .cp-airport::before { background-image: url("img/core-airport.jpg"); filter: saturate(.55) brightness(.82); }
-  .cp-card::after { content: ""; position: absolute; inset: 0; background: rgba(4,7,11,.32); }   /* 글이 잘 읽히게 이미지 전체에 딤드 */
+  .cp-airport::before { background-image: url("img/core-airport.webp"); filter: saturate(.55) brightness(.82); }
+  .cp-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(10,16,26,.14), rgba(10,16,26,.14)), rgba(4,7,11,.4); }   /* 두 이미지에 같은 남색 딤드를 한 겹 더 — 색감을 맞추고 글을 또렷하게 */   /* 글이 잘 읽히게 이미지 전체에 딤드 */
   /* 이미지 위 글 — 제목(Core Principle · 40 · Medium)과 같은 크기, 각 이미지 가운데. 스크롤하면 From in → To out 순서로 떠오른다 */
-  .cp-card b { position: absolute; z-index: 1; left: 50%; top: 50%; translate: -50% -50%; font-weight: 400; font-size: var(--fs-h2); line-height: 1.12; letter-spacing: -0.045em; white-space: nowrap; }
+  .cp-card b { position: absolute; z-index: 1; left: 50%; top: 50%; translate: -50% -50%; font-weight: 400; font-size: var(--fs-h2); line-height: 1.12; letter-spacing: -0.045em; white-space: nowrap; color: #fff; text-shadow: 0 2px 24px rgba(4,7,11,.55); }
   .cp-cabin b { opacity: var(--tf, 0); transform: translateY(calc((1 - var(--tf, 0)) * 24 * var(--u))); }
   .cp-airport b { opacity: var(--tw, 0); transform: translateY(calc((1 - var(--tw, 0)) * 24 * var(--u))); }
+  .cp-line { position: absolute; z-index: 2; top: 50%; height: 1px; left: calc(25% + 2.15 * var(--fs-h2) + 28px); right: calc(25% + 2.0 * var(--fs-h2) + 28px); background: rgba(255,255,255,.6); transform-origin: 0 50%; transform: scaleX(var(--tl, 0)); opacity: var(--tl, 0); pointer-events: none; }   /* From in 오른쪽 끝 → To out 왼쪽 끝 — 글자와 겹치지 않게 양쪽 28 띄워 왼쪽에서 오른쪽으로 쭉 이어진다 */
   .cont-stage > * { position: relative; z-index: 1; }
   /* 이륙 이미지 — Overview 바로 아래(시안 자리 1642, 텍스트 아래 108). 카드(1700 × 1075)로 올라와 화면 가득 펼쳐진 뒤 잠깐(60vh) 머물렀다 지나간다.
      무대 가운데에 카드가 오므로, 접힌 카드가 1642 에 놓이게 길을 둔다 */
-  .photo-track { left: 0; width: 100%; top: calc((5360.25 + 228 + 537.5) * var(--u) + 350vh); height: 160vh; }   /* Core Principle 끝 + 228 에 접힌 카드 */
+  .photo-track { left: 0; width: 100%; top: calc((3929 + 228 + 537.5 - 485) * var(--u) + 350vh - var(--ovc)); height: 160vh; }   /* Core Principle 끝 + 228 에 접힌 카드 */
   .photo-stage { position: sticky; top: 0; width: 100%; height: 100vh; }
   .photo { --p: 0; --q: 0; --h: calc(1075 * var(--u) + (100vh - 1075 * var(--u)) * var(--p));
     left: calc(116 * (1 - var(--p)) * var(--u)); top: calc((100vh - var(--h)) / 2); width: calc((1688 + 232 * var(--p)) * var(--u)); height: var(--h);
@@ -265,6 +279,9 @@
   .feat-card { position: absolute; height: auto; box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 calc(24 * var(--u)) calc(60 * var(--u)) calc(-16 * var(--u)) rgba(0,0,0,.6); border-radius: calc(17 * var(--u)); }
 
   /* BEFORE TAKEOFF */
+  .flap { position: relative; display: inline-block; }
+  .flap .f-size { visibility: hidden; }   /* 자리만 잡는 제 글자 — 도는 동안 제목 폭이 변하지 않는다 */
+  .flap b { position: absolute; inset: 0; display: flex; justify-content: center; white-space: pre; font-weight: inherit; transform-origin: 50% 50%; backface-visibility: hidden; will-change: transform; }
   .phase { left: calc(116 * var(--u)); top: calc(4207.25 * var(--u)); font-family: "Michroma", sans-serif; font-weight: 400; font-size: var(--fs-h1); line-height: 1.04; letter-spacing: .02em; white-space: nowrap; }
   .phase-desc { left: calc(116 * var(--u)); white-space: nowrap;   /* 두 줄 — 줄바꿈은 문장에서 직접 */ font-weight: 400; font-size: var(--fs-body); line-height: 1.6; letter-spacing: -0.02em; color: rgba(255,255,255,.72); word-break: break-word; }
 
@@ -272,10 +289,57 @@
   .ife { left: calc(116 * var(--u)); width: calc(1688 * var(--u)); aspect-ratio: 16 / 9; border-radius: calc(40 * 1688 / 1920 * var(--u)); overflow: hidden; background: #000; }
   .ife img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
+  /* LAND — 홈 이미지 위에서 커서가 카드를 누르면 다음 화면으로 겹쳐 바뀐다 */
+  .ife.land-demo img { position: absolute; inset: 0; }
+  .ife.land-demo .res { opacity: 0; transition: opacity .6s ease; }
+  .ife.land-demo.go .res { opacity: 1; }
+  .ife.land-demo .cur { position: absolute; left: 0; top: 0; z-index: 3; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: rgba(255,255,255,.88); box-shadow: 0 0 0 6px rgba(255,255,255,.25), 0 4px 16px rgba(0,0,0,.35); opacity: 0; pointer-events: none; transition: left .9s cubic-bezier(.4,0,.2,1), top .9s cubic-bezier(.4,0,.2,1), opacity .3s ease, transform .14s ease; }
+  .ife.land-demo .cur.down { transform: scale(.7); }
+
+  /* Boarding — 좌석 모니터 목업. 길(260vh 더) 안에서 무대가 붙어 있고, 스크롤하면 모니터 유리로 다가간다 */
+  .mock-track { left: 0; width: 100%; height: calc(1049.5 * var(--u) + 460vh); }
+  .mock-stage { position: sticky; top: 0; width: 100%; height: 100vh; overflow: hidden; overflow: clip; }   /* clip — 안쪽 포커스·로딩이 스크롤로 끌고 가지 못하게 */
+  .mock { position: absolute; left: 0; top: 0; width: 2880px; height: 1620px; transform-origin: 0 0; background: url("img/momen-mockup-blank@2x.webp?v=2") center / 100% 100% no-repeat; }
+  .mock-screen { position: absolute; left: 1003px; top: 500px; width: 919px; height: 545px; background: #000; overflow: hidden; overflow: clip; }
+  .mock-screen iframe { position: absolute; left: 0; top: 14px; width: 1920px; height: 1080px; border: 0; transform: scale(.4786); transform-origin: 0 0; background: #000; pointer-events: none; opacity: 0; transition: opacity .4s ease; }
+  .mock.ready .mock-screen iframe { opacity: 1; }
+  .mock-cur { position: absolute; left: 0; top: 0; z-index: 3; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: rgba(255,255,255,.9); box-shadow: 0 0 0 3px rgba(255,255,255,.25), 0 2px 8px rgba(0,0,0,.35); opacity: 0; pointer-events: none; will-change: transform; transition: transform .14s ease; }
+  .mock-cur.down { filter: brightness(.9); }
+  .mock-cap { position: absolute; left: calc(116 * var(--u)); bottom: 7vh; z-index: 5; pointer-events: none; display: flex; flex-direction: column; align-items: flex-start; gap: 0; word-break: keep-all; text-shadow: 0 2px 24px rgba(0,0,0,.6); }
+  .mock-cap > * { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+  .mock-cap .eyebrow { margin: 0 0 24px; }
+  .mock-cap h2 { margin: 0 0 30px; font-weight: 400; font-size: var(--fs-h2-ko); line-height: 1.22; letter-spacing: -0.02em; }
+  .mock-cap p { margin: 0; font-weight: 400; font-size: var(--fs-body); line-height: 1.6; letter-spacing: -0.02em; color: rgba(255,255,255,.72); }
+  .mock-cap.on > * { opacity: 1; transform: none; }
+  .mock-cap.on h2 { transition-delay: .12s; }
+  .mock-cap.on p { transition-delay: .24s; }
+  .mock-fallback { display: none; }
+
   /* TRIP — 프로토타입 화면을 그대로 띄워 두고, 섹션에 도달하면 가볼 만한 곳을 열어 장소를 빠르게 저장한다. 로드 전·실패 시엔 캡처 이미지가 보인다 */
   .ife.trip-live .poster { position: absolute; inset: 0; }
   .ife.trip-live iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; pointer-events: none; background: #000; opacity: 0; transition: opacity .4s ease; }
-  .ife.trip-live.ready iframe { opacity: 1; }
+  .ife.trip-live.ready iframe { opacity: 1; pointer-events: auto; }
+  .ife.mon { left: calc(116 * var(--u)); width: calc(1300 * var(--u)); aspect-ratio: 980 / 660; background: transparent; border-radius: 0; overflow: visible; }
+  .ife.mon.land-live { left: calc(310 * var(--u)); aspect-ratio: 1688 / 993.25; }   /* Enjoy 와 같은 베젤 — 폭 1300 에 맞춰 줄인 것(두께 사방 같음) */
+  .ife.mon .monimg { position: absolute; inset: 0; pointer-events: none; }
+  .ife.mon .mglass { position: absolute; left: 3.469%; top: 9.402%; width: 93.776%; height: 78.32%; background: #000; overflow: hidden; }
+  .ife.mon .mglass .poster { position: absolute; inset: 0; }
+  .ife.mon.ready .mglass .poster { opacity: 0; }
+  .ife.mon .mglass iframe { top: 0; }
+  .land-card { width: calc(540 * var(--u)); aspect-ratio: 830 / 626; border-radius: calc(14 * var(--u)); display: block; }
+  /* 빛줄기 — BEFORE LANDING 위 여백. 스크롤하면 소실점에서 아래로 뻗어 나온다 */
+  /* BEFORE LANDING — 스크롤이 한 번 걸린다: 띠(900)가 화면 가운데에 붙은 채 80vh 를 지나는 동안 글자판이 돌아 서고, 그 뒤 다시 넘어간다.
+     트립 목업 끝에서 250, 아래 Prepare 까지 250(늘어난 80vh 는 --sh3 로 아래 내용을 밀었다) */
+  .landing-track { left: 0; width: 100%; top: calc(13638 * var(--u) + 620vh + var(--sh2)); height: calc(900 * var(--u) + 80vh); scroll-snap-align: start; scroll-margin-top: calc(50vh - 450 * var(--u)); }
+  .landing-pin { position: sticky; top: calc(50vh - 450 * var(--u)); height: calc(900 * var(--u)); overflow: hidden; }
+  .landing-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; filter: brightness(.5); pointer-events: none; }   /* 딤드는 brightness 로 */
+  .landing-pin .phase { position: absolute; left: 0; width: 100%; top: calc(450 * var(--u) - var(--fs-h1) * .52); text-align: center; }
+  .streaks { left: calc(420 * var(--u)); width: calc(1000 * var(--u)); height: calc(980 * var(--u)); pointer-events: none; }
+  .streaks svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .streaks path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+  .streaks .glow { filter: blur(6px); opacity: .55; }
+  .land-screen.l { left: calc(116 * var(--u)); right: auto; }
+  .land-screen { left: auto; right: calc(116 * var(--u)); width: calc(1100 * var(--u)); aspect-ratio: 1873 / 1054; border-radius: calc(28 * var(--u)); display: block; }
   .ife.trip-live .tl-cursor { position: absolute; left: 0; top: 0; z-index: 3; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: rgba(255,255,255,.88); box-shadow: 0 0 0 6px rgba(255,255,255,.25), 0 4px 16px rgba(0,0,0,.35); opacity: 0; pointer-events: none; will-change: transform; }
   .ife.trip-live .tl-cursor::after { content: ""; position: absolute; inset: 0; border-radius: 50%; transition: transform .14s ease; }
   .ife.trip-live .tl-cursor.down { filter: brightness(.9); }
@@ -289,24 +353,44 @@
   /* ENJOY — 1444 폭(Figma Rectangle 11), 16:9, 모서리 40 → 30.08.
      홈 화면(첫 화면 그대로, 스크롤 없음)에서 재생 화면으로 바뀐다 */
   /* 스크롤로만 움직인다 — 화면 높이 + 160vh 짜리 길(기존 쇼잉의 ENJOY 와 같은 길이)(.track) 안에서 화면이 가운데에 붙어 있고, 그 사이 스크롤이 진행도 */
-  .track { left: calc(116 * var(--u)); width: calc(1688 * var(--u)); height: calc(949.5 * var(--u) + 160vh); }
-  .ife.enjoy { position: sticky; top: calc(50vh - 474.75 * var(--u)); left: auto; width: 100%; border-radius: calc(40 * 1688 / 1920 * var(--u)); }
+  .track { left: calc(116 * var(--u)); width: calc(1688 * var(--u)); height: calc(1072.25 * var(--u) + 160vh); }   /* 폭 1688 그대로 — 목업(980:660) 비율만큼 높이가 늘어난다. 늘어난 188 은 --sh 로 아래 내용을 밀었다 */
+  .ife.enjoy { position: sticky; top: calc(50vh - 496.6 * var(--u)); left: auto; width: 100%; aspect-ratio: 1688 / 993.25; border-radius: 0; }
+  /* 스크롤하다 이 길에 닿으면 화면이 가운데에 오는 자리에 한 번 걸린다 */
+  html { scroll-snap-type: y proximity; }
+  .track { scroll-snap-align: start; scroll-margin-top: calc(50vh - 496.6 * var(--u)); }
   .zoom { position: absolute; inset: 0; }
   .zoom > img, .home { position: absolute; inset: 0; width: 100%; height: 100%; }
   .zoom .player { opacity: 0; transition: opacity .8s cubic-bezier(.22, .7, .18, 1); }   /* 기존 쇼잉처럼 절반을 넘으면 한 번에, 부드럽게 */
   .ife.enjoy.play .zoom .player { opacity: 1; }
+  /* 모니터 베젤 — 이미지(1960px 원본을 늘린 것) 대신 CSS 로 그려 어떤 해상도에서도 선명하다 */
+  .ife.mon .bezel { position: absolute; inset: 0; pointer-events: none; border-radius: calc(60 * 1300 / 1688 * var(--u));
+    background: radial-gradient(120% 60% at 50% 100%, #1b2740 0%, rgba(27,39,64,0) 55%), linear-gradient(180deg, #0c111c 0%, #05070d 45%, #03050a 100%);
+    box-shadow: inset 0 0 0 1px rgba(150,170,210,.10), inset 0 1.5px 0 rgba(200,215,255,.5), 0 30px 80px rgba(0,0,0,.55); }
+  /* 베젤 두께는 사방 50 으로 같다 — 화면 1588 × 893.25 */
+  .ife.mon .mglass { background: transparent; border-radius: calc(35 * 1300 / 1688 * var(--u)); left: 2.962%; top: 5.034%; width: 94.076%; height: 89.932%; }   /* 화면 이미지의 둥근 모서리 뒤로 검은 사각형이 비치지 않게 */
+  .ife.mon .bezel::after { content: ""; position: absolute; left: 6%; right: 6%; bottom: 5%; height: 2px; background: linear-gradient(90deg, rgba(150,170,215,0), rgba(190,205,240,.85) 50%, rgba(150,170,215,0)); }
   /* 홈 — 콘텐츠(1920 × 1842) 맨 위 + 상단 바 */
   .home { overflow: hidden; }
   .home .content { position: absolute; inset: 0; width: 100%; height: 100%; }
   .home .header { position: absolute; inset: 0; width: 100%; height: 100%; }
 
   /* IN FLIGHT 밤하늘 띠 — 5904.5(모드 화면 끝) + 175 ~ 6854.5(Enjoy) − 175 */
-  .band { left: 0; top: calc(7510.75 * var(--u)); width: 100%; height: calc(600 * var(--u)); overflow: hidden; background: linear-gradient(90deg, #091e31 0%, #091e31 45%, #031420 80%, #011119 100%); filter: saturate(.55) brightness(.7); }   /* 이미지 하늘색 — 왼쪽은 밝고 오른쪽으로 갈수록 어둡다 */
+  .band { left: 0; top: calc(6078.75 * var(--u) + 460vh); width: 100%; height: calc(600 * var(--u)); overflow: hidden; background: linear-gradient(90deg, #091e31 0%, #091e31 45%, #031420 80%, #011119 100%); filter: saturate(.55) brightness(.7); }   /* 이미지 하늘색 — 왼쪽은 밝고 오른쪽으로 갈수록 어둡다 */
   /* 1536 × 768 → 1100 × 550. 비행기 가운데 x 1488 그대로, 세로는 띠 가운데(300)보다 살짝 위(285)로 — 눈으로 보기에 가운데.
      비행기는 x 1262–1714 · y 114–457. 이미지 가장자리(왼쪽 · 위아래)는 바탕으로 스며들게 */
-  .inflight-glow { left: calc(-160 * var(--u)); top: calc(7780 * var(--u)); width: calc(1100 * var(--u)); height: calc(800 * var(--u)); z-index: 0; pointer-events: none;
+  .inflight-glow { left: calc(-160 * var(--u)); top: calc(6348 * var(--u) + 460vh); width: calc(1100 * var(--u)); height: calc(800 * var(--u)); z-index: 0; pointer-events: none;
     background: radial-gradient(closest-side, rgba(77,98,116,.10) 0%, rgba(77,98,116,.045) 50%, rgba(77,98,116,0) 100%); }   /* 날개가 바탕에서 살짝 떠 보이게 — 은은한 푸른 빛 */
-  .inflight-cut { left: calc(116 * var(--u)); top: calc(7685.75 * var(--u)); height: calc(760 * var(--u)); width: auto; z-index: 1; pointer-events: none; filter: saturate(.3) hue-rotate(10deg) brightness(1.45) contrast(.96); }   /* 사이트의 청회색 톤에 맞춰 보라 기를 덜어낸다 */   /* 띠 왼쪽 아래 · 위아래 50 */
+  .inflight-cut { left: calc(116 * var(--u)); top: calc(6253.75 * var(--u) + 460vh); height: calc(760 * var(--u)); width: auto; z-index: 1; pointer-events: none; filter: saturate(.3) hue-rotate(10deg) brightness(1.45) contrast(.96); }   /* 사이트의 청회색 톤에 맞춰 보라 기를 덜어낸다 */   /* 띠 왼쪽 아래 · 위아래 50 */
+  /* IN FLIGHT 이미지 — 설명 아래 108 에 카드(1444 × 812)로 있다가, 스크롤하면 화면 가득(풀스크린)으로 펼쳐지고 잠깐(60vh) 머문 뒤 지나간다. 카드는 무대 가운데에 놓이므로 트랙은 카드 위쪽에서 (100vh − 카드 높이)/2 만큼 올려 잡는다 */
+  .fl-track { left: 0; width: 100%; height: 160vh; top: calc(6147.75 * var(--u) + 460vh + var(--fs-h1) * 1.04 + 32px + 3.2 * var(--fs-body) + 108 * var(--u) - (100vh - 812.25 * var(--u)) / 2); pointer-events: none; z-index: 0; }
+  .fl-stage { position: sticky; top: 0; width: 100%; height: 100vh; }
+  .fl-photo { --p: 0; --h: calc(812.25 * var(--u) + (100vh - 812.25 * var(--u)) * var(--p));
+    position: absolute; left: calc(238 * (1 - var(--p)) * var(--u)); top: calc((100vh - var(--h)) / 2); width: calc((1444 + 476 * var(--p)) * var(--u)); height: var(--h);
+    border-radius: calc(28 * (1 - var(--p)) * var(--u)); overflow: hidden; will-change: left, width, height; }
+  .fl-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  [data-stage="flight"], [data-stage="flight"] + .phase-desc { z-index: 2; }   /* 글자는 이미지 위로 */   /* 위 목업 화면에 딱 붙여 화면 양옆까지 꽉 차게 — 그라디언트 없음 */
+  .inflight-whole { display: none; }
+  .inflight-plane { z-index: 2; will-change: transform; transform: translateY(calc((1 - var(--pr, 1)) * 520 * var(--u))); }
   .inflight-wing { filter: saturate(.22) hue-rotate(10deg) brightness(2.8) contrast(.95); -webkit-mask-image: linear-gradient(to bottom, transparent 54%, #000 64%, #000 82%, transparent 90%), linear-gradient(to right, #000 0%, #000 34%, transparent 44%, transparent 58%, #000 68%, #000 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, transparent 54%, #000 64%, #000 82%, transparent 90%), linear-gradient(to right, #000 0%, #000 34%, transparent 44%, transparent 58%, #000 68%, #000 100%); mask-composite: intersect; }
   .band img { position: absolute; left: calc(857 * var(--u)); top: calc(24 * var(--u)); width: calc(1100 * var(--u)); height: calc(550 * var(--u)); max-width: none;
     -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%), linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
@@ -442,14 +526,28 @@
     .flow .abs, .flow .abs.block { position: relative !important; top: auto !important; left: auto !important; right: auto !important; }
     /* 글 묶음 */
     .block, .journey { width: auto; display: block; margin: 96px var(--m) 24px; }
-    .block h2, .journey h2 { margin: 8px 0 16px; font-size: 28px; line-height: 1.3; }
+    .block.prep, .block.shop-blk, .block.trip-blk { width: auto; }
+    .block.trip-blk p { width: auto; white-space: normal; justify-self: auto; }
+    .ife.mon.trip-mock { width: auto; left: auto; }
+    .ife.mon.trip-mock .ife.trip-live { margin: 0; width: 94.076%; border-radius: 14px; }
+    .ife.mon.land-live { left: auto; }
+    #shop.shop-blk p { width: auto; white-space: normal; justify-self: auto; }
+    .ife.mon.shop-ife { width: auto; left: auto; }
+    .block.prep p { width: auto; white-space: normal; }
+    .block h2, .journey h2 { margin: 8px 0 16px; font-size: 24px; line-height: 1.3; }
     .block p, .journey p { font-size: 16px; line-height: 1.7; }
     .block p br, .journey p br, .phase-desc br { display: none; }
+    #principle .journey p, #shop p, #boarding p { white-space: normal; justify-self: auto; }
     .eyebrow { margin-bottom: 0; }
     .phase { white-space: normal; font-size: var(--fs-h1); margin: 96px var(--m) 8px; }
     .phase-desc { white-space: normal; margin: 0 var(--m) 24px; font-size: 16px; }
     /* 화면 이미지 */
     .ife, .ife.enjoy-w { width: auto; margin: 0 var(--m); border-radius: 14px; }
+    .streaks, .landing-img { display: none; }
+    .landing-track { height: auto; }
+    .landing-pin { position: static; height: auto; overflow: visible; }
+    .landing-pin .phase { position: static; width: auto; text-align: left; }
+    .ife.mon { width: auto; margin: 0 var(--m); left: auto; border-radius: 0; }
     .ife.enjoy { position: relative; top: auto; }
     .track { width: auto; height: auto; margin: 0 var(--m); }
     .track .ife.enjoy { margin: 0; }
@@ -476,7 +574,13 @@
     .after { position: relative !important; width: auto; top: auto !important; }
     /* IN FLIGHT */
     .inflight-glow { display: none; }
-    .inflight-wing { display: none; }
+    .mock-track { display: none; }
+    .mock-fallback { display: block; }
+    .inflight-whole { display: block; }
+    .inflight-strip, .inflight-plane { display: none; }
+    .fl-track { position: relative !important; top: auto !important; height: auto; margin: 0 var(--m); }
+    .fl-stage { position: static; height: auto; }
+    .fl-photo { position: relative; left: 0; top: 0; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 14px; }
     .inflight-cut { height: 320px; width: auto; margin: 96px var(--m) 0 !important; }
     .flow .inflight-cut + .phase { margin-top: 16px; }
     /* Quick Access */
@@ -517,12 +621,12 @@
 <div class="intro" aria-hidden="true">
   <div class="intro__bg"></div>
   <div class="intro__center"><div class="intro__lock">
-    <span class="intro__mark"><img src="img/logo/in-white.svg" alt=""><img src="img/logo/out-white.svg" alt=""><img src="img/logo/small-white.svg" alt=""></span>
+    <span class="intro__mark"><img src="img/logo/in-white.svg" alt="" decoding="async"><img src="img/logo/out-white.svg" alt="" decoding="async"><img src="img/logo/small-white.svg" alt="" decoding="async"></span>
     <span class="intro__word"><i>M</i><i>O</i><i>M</i><i>E</i><i>N</i></span>
   </div></div>
 </div>
 <header class="nav">
-  <a class="nav__logo" href="#top" aria-label="MOMEN 처음으로"><img src="img/logo/small-white.svg" alt=""><span>MOMEN</span></a>
+  <a class="nav__logo" href="#top" aria-label="MOMEN 처음으로"><img src="img/logo/small-white.svg" alt="" decoding="async"><span>MOMEN</span></a>
   <nav class="nav__links" aria-label="섹션">
     <a href="#overview" class="is-active">Planning</a>
     <a href="#design">Design</a>
@@ -545,8 +649,8 @@
   <header class="abs hero">
     <div class="stage">
       <div class="photo-stack">
-        <img src="img/hero-window.jpg" alt="어두운 기내, 창밖으로 보이는 새벽 활주로">
-        <div class="glass"><img class="shade" src="img/hero-window-shut.jpg" alt=""><div class="edge"></div></div>
+        <img src="img/hero-window.jpg" alt="어두운 기내, 창밖으로 보이는 새벽 활주로" decoding="async">
+        <div class="glass"><img class="shade" src="img/hero-window-shut.jpg" alt="" decoding="async"><div class="edge"></div></div>
         <div class="spill"></div>
       </div>
     </div>
@@ -561,7 +665,7 @@
     <h2>좌석에서 도착지까지, <br>하나의 여정으로 잇다.</h2>
     <p>MOMEN은 좌석에 앉는 순간부터 여행지에 도착한 이후까지, <br>비행기 안과 밖의 모든 시간을 하나의 여정으로 잇는 항공사 IFE 서비스입니다.</p>
   </section>
-  <div class="abs ov-img rv" style="top: calc(1646 * var(--u))"><img src="img/overview-plane.jpg" alt="노을 진 남색 하늘을 나는 여객기"></div>
+  <div class="abs ov-img rv" style="top: calc(1646 * var(--u))"><img src="img/overview-plane-night.webp?v=2" alt="짙은 남색 하늘을 비행운을 끌며 나는 여객기" decoding="async"></div>
 
   <!-- Core Principle — 처음부터 화면 가득, 내리면 글 → 타임라인 -->
   <section class="abs cont-track" id="principle" aria-label="Core Principle">
@@ -569,29 +673,21 @@
       <div class="journey">
         <span class="eyebrow">Core Principle</span>
         <h2>착륙해도,<br>끝나지 않는 경험.</h2>
-        <p>기존 IFE가 비행 시간을 채우는 데서 멈춘다면, <br>MOMEN은 입국 준비와 시내 이동, 여행 일정까지 기내에서 마치고 <br>휴대폰으로 가져갑니다. 좌석에 앉는 순간 시작된 여정이 <br>착륙한 뒤의 하루까지 끊기지 않도록, 비행 전과 중, 후의 시간을 <br>하나의 흐름으로 이어 설계했습니다.</p>
+        <p>기존 IFE가 비행 시간을 채우는 데서 멈춘다면, MOMEN은 도착 이후까지 <br>기내에서 미리 준비합니다. 좌석에 앉는 순간 시작된 여정이 착륙한 뒤의 하루까지 <br>끊기지 않도록, 비행 전과 중, 후의 시간을 하나의 흐름으로 이어 설계했습니다.</p>
       </div>
-      <div class="cp-cards" aria-hidden="true"><div class="cp-card cp-cabin"><b>From in</b></div><div class="cp-card cp-airport"><b>To out</b></div></div>
+      <div class="cp-cards" aria-hidden="true"><div class="cp-card cp-cabin"><b>From in</b></div><div class="cp-card cp-airport"><b>To out</b></div><i class="cp-line"></i></div>
     </div>
   </section>
 
 
-  <!-- 기내 면세점 — Core Principle 끝(2394 + 400vh)에서 228 → 텍스트 · 화면(247 아래) · 다음 섹션은 화면 끝에서 228 -->
-  <section class="abs block rv" id="shop" style="top: calc(2622 * var(--u) + 400vh)">
-    <span class="eyebrow">Duty Free</span>
-    <h2>면세점도,<br>좌석에서 둘러보다.</h2>
-    <p>뷰티 · 주류 · 패션 · 전자까지 카테고리별로 상품을 찾고, 오늘의 추천과 인기 상품을 먼저 만날 수 있습니다. <br>상품 상세에서 수량을 정해 장바구니에 담거나 바로 구매할 수 있어, 비행 중에 쇼핑을 끝낼 수 있습니다.</p>
-  </section>
-  <div class="abs ife rv" style="top: calc(2869 * var(--u) + 400vh)"><img src="img/ife-shop.jpg?v=1" alt="MOMEN IFE 기내 면세점: 카테고리 탭, 오늘의 추천, 인기 상품, 모든 상품" loading="lazy"></div>
-
   <!-- Design System — Core Principle 끝(2394 + 400vh)에서 228, 텍스트 아래 108 에 벤토(1060). 벤토 끝 3929 + 400vh -->
-  <section class="abs block on-light rv" id="design" style="top: calc(4053.25 * var(--u) + 400vh)">
+  <section class="abs block on-light rv" id="design" style="top: calc(2622 * var(--u) + 400vh)">
     <span class="eyebrow">Design System</span>
     <h2>화면이 바뀌어도,<br>익숙함은 그대로.</h2>
     <p>여정의 모든 순간이 하나의 경험으로 이어지도록, <br>일관된 컬러와 타이포그래피, 컴포넌트 체계를 구축했습니다. <br>상황과 기능이 달라져도 익숙하고 편안하게 사용할 수 있습니다.</p>
   </section>
 
-  <div class="abs bento" style="top: calc(4300.25 * var(--u) + 400vh)">
+  <div class="abs bento" style="top: calc(2869 * var(--u) + 400vh)">
     <div class="tile t-logo rv">
       <canvas role="img" aria-label="MOMEN 심볼이 격자와 원, 윤곽선에서 완성되고 MOMEN 글자가 나타나는 모션"></canvas>
     </div>
@@ -615,7 +711,7 @@
     <div class="tile t-grid rv">
       <span class="lbl">Lockup</span>
       <span class="font">Michroma</span>
-      <div class="construct"><span class="sym cst-sym" aria-hidden="true"><img class="sym__in" src="img/logo/in-white.svg" alt=""><img class="sym__out" src="img/logo/out-white.svg" alt=""><svg viewBox="0 0 240 240"><circle class="g-out" cx="120" cy="120" r="92"/><circle class="g-in" cx="120" cy="120" r="64"/><circle class="g-core" cx="120" cy="120" r="24" stroke-dasharray="3 4"/><path d="M66.5 220.7L173.5 19.3" stroke-dasharray="3 4"/></svg></span><span class="word">MOMEN</span><i class="h" style="top:10%"></i><i class="h" style="bottom:10%"></i><i class="v" style="left:calc(12.4 * var(--u))"></i><i class="v" style="right:0"></i></div>
+      <div class="construct"><span class="sym cst-sym" aria-hidden="true"><img class="sym__in" src="img/logo/in-white.svg" alt="" decoding="async"><img class="sym__out" src="img/logo/out-white.svg" alt="" decoding="async"><svg viewBox="0 0 240 240"><circle class="g-out" cx="120" cy="120" r="92"/><circle class="g-in" cx="120" cy="120" r="64"/><circle class="g-core" cx="120" cy="120" r="24" stroke-dasharray="3 4"/><path d="M66.5 220.7L173.5 19.3" stroke-dasharray="3 4"/></svg></span><span class="word">MOMEN</span><i class="h" style="top:10%"></i><i class="h" style="bottom:10%"></i><i class="v" style="left:calc(12.4 * var(--u))"></i><i class="v" style="right:0"></i></div>
     </div>
     <div class="tile t-scale rv">
       <span class="lbl">Type Scale</span>
@@ -629,12 +725,9 @@
   </div>
 
   <!-- 이륙 이미지 — 카드로 올라와 화면 가득 펼쳐진 뒤 지나간다 -->
-  <div class="abs photo-track" id="journey">
+  <div class="abs photo-track" id="journey" style="height: 0">
     <div class="photo-stage">
-      <div class="abs photo"><img src="img/takeoff-front.jpg" alt="밤의 활주로에 선 여객기 정면">
-        <h2 class="phase on-photo">BEFORE TAKEOFF</h2>
-        <p class="phase-desc on-photo-desc">탑승하고 좌석에 앉는 순간부터, <br>MOMEN과 함께하는 기내 경험이 시작됩니다.</p>
-      </div>
+      <div class="abs photo"></div>
     </div>
   </div>
 
@@ -642,127 +735,120 @@
   <div class="abs after">
 
 
-  <!-- BEFORE TAKEOFF 아래(2920)에서 350 -->
-  <section class="abs block rv" style="top: calc(4701.25 * var(--u))">
-    <span class="eyebrow">Boarding</span>
-    <h2>앉는 순간부터<br>시작되는 여정.</h2>
-    <p>탑승하고 이륙하기 전, 좌석에 앉는 순간부터 경험이 시작됩니다. <br>우상단 남은 시간을 누르면 식사와 도착 시각이 타임라인으로, 비행 정보에서는 지구 위 항로가 이어집니다.</p>
-  </section>
+
 
   <!-- 텍스트 아래 108 — 화면 높이 956.25(16:9) -->
-  <div class="abs ife rv" style="top: calc(4948.25 * var(--u))"><img src="img/ife-onboarding.jpg?v=2" alt="MOMEN IFE 웰컴 화면: 탑승을 환영합니다, 32A 님"></div>
+  <!-- 좌석 모니터 목업(프로토타입 링크와 같은 목업) — 스크롤하면 화면 쪽으로 다가가고, 최대로 확대된 뒤 스크롤하면 웰컴 → 타임라인 → 비행 정보 화면이 한 단계씩 넘어간다 -->
+  <h2 class="abs phase rv" id="takeoff" style="top: calc(4608.25 * var(--u))">BEFORE TAKEOFF</h2>
+  <p class="abs phase-desc rv" style="top: calc(4608.25 * var(--u) + var(--fs-h1) * 1.04 + 32px)">탑승하고 좌석에 앉는 순간부터, <br>MOMEN과 함께하는 기내 경험이 시작됩니다.</p>
 
-  <!-- 웰컴 화면 아래(4473.25)에서 228 — 우상단 알약을 누르면 나오는 화면 둘 -->
-  <section class="abs block rv" style="top: calc(6132.5 * var(--u))">
-    <span class="eyebrow">Timeline</span>
-    <h2>도착까지 남은 시간,<br>한눈에 보이게.</h2>
-    <p>우상단 알약을 누르면 남은 시간과 식사, 도착 시각이 타임라인으로 펼쳐집니다. <br>비행 정보를 눌러 항로와 남은 거리 · 고도 · 속도도 확인할 수 있습니다.</p>
-  </section>
-  <div class="abs ife rv" style="top: calc(6379.5 * var(--u))"><img src="img/ife-timeline.jpg?v=1" alt="MOMEN IFE 남은 시간 타임라인: 저녁 식사, 아침 식사, 도착" loading="lazy"></div>
+  <div class="abs mock-track" style="top: calc(4848.25 * var(--u))">
+    <div class="mock-stage">
+      <div class="mock-cap cap-tl" aria-hidden="false"><span class="eyebrow">Timeline</span><h2>도착까지 남은 시간,<br>한눈에 보이게.</h2><p>우상단 알약을 누르면 남은 시간과 식사, 도착 시각이 <br>타임라인으로 펼쳐집니다.</p></div>
+      <div class="mock-cap cap-fl"><span class="eyebrow">Flight Info</span><h2>지금 날고 있는 항로를,<br>한눈에 보이게.</h2><p>비행 정보를 누르면 항로와 남은 거리 · 고도 · 속도를 <br>한 화면에서 확인할 수 있습니다.</p></div>
+      <div class="mock" id="mock">
+        <div class="mock-screen"><iframe data-src="prototype/index.html?embed&go=onboarding" title="MOMEN IFE 프로토타입" tabindex="-1" aria-hidden="true"></iframe><i class="mock-cur" aria-hidden="true"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="abs ife mock-fallback" style="top: calc(4948.25 * var(--u))"><img src="img/ife-onboarding.webp?v=2" alt="MOMEN IFE 웰컴 화면: 탑승을 환영합니다, 32A 님" loading="lazy" decoding="async"></div>
+
 
   <!-- 모드 화면 아래(5904.5)에서 350 · 설명은 Figma 그대로 제목 위쪽에서 196 아래, 폭 280 -->
   <!-- IN FLIGHT 구간 구분 — 화면 양옆까지 꽉 찬 하늘과 비행기. 모드 화면과 Enjoy 사이 여백의 가운데에서 시작·끝 -->
-  <div class="abs inflight-glow" aria-hidden="true"></div>
-  <img class="abs inflight-cut" src="img/inflight-plane-cut.png?v=1" alt="" aria-hidden="true">
-  <img class="abs inflight-cut inflight-wing" src="img/inflight-plane-cut.png?v=1" alt="" aria-hidden="true">
-  <h2 class="abs phase rv" data-stage="flight" style="left: calc(1110 * var(--u)); top: calc(8445.75 * var(--u) - 3.2 * var(--fs-body) - var(--fs-h1) * 1.04 - 32px)">IN FLIGHT</h2>
-  <p class="abs phase-desc rv" style="left: calc(1110 * var(--u)); top: calc(8445.75 * var(--u) - 3.2 * var(--fs-body))">이륙하고 나면 콘텐츠를 즐기고 여행을 준비하며, <br>MOMEN과 함께하는 기내 시간이 이어집니다.</p>
+  <div class="abs fl-track" data-h0="812.25" aria-hidden="true">
+    <div class="fl-stage"><div class="fl-photo"><img src="img/inflight-wing-clean.webp?v=1" alt="" loading="lazy" decoding="async"></div></div>
+  </div>
+  <h2 class="abs phase rv" data-stage="flight" style="left: calc(238 * var(--u)); top: calc(6147.75 * var(--u) + 460vh)">IN FLIGHT</h2>
+  <p class="abs phase-desc rv" style="left: calc(238 * var(--u)); top: calc(6147.75 * var(--u) + 460vh + var(--fs-h1) * 1.04 + 32px)">이륙하고 나면 콘텐츠를 즐기고 여행을 준비하며, <br>MOMEN과 함께하는 기내 시간이 이어집니다.</p>
 
   <!-- 설명 아래(6504.5)에서 350 · Figma Frame 78 / Rectangle 11 — x 238, 텍스트 아래 108 -->
-  <section class="abs block rv" style="top: calc(8795.75 * var(--u)); left: calc(116 * var(--u))">
+  <section class="abs block rv" style="top: calc(7513.75 * var(--u) + 460vh + var(--sh) - 163.75 * var(--u)); left: calc(116 * var(--u))">
     <span class="eyebrow">Entertainment</span>
     <h2>영화부터 게임까지,<br>취향대로 즐기는 비행.</h2>
     <p>영화 · TV · 음악 · 게임까지, 비행 시간에 맞춰 다양한 콘텐츠를 즐길 수 있습니다. <br>보고 싶은 카드를 골라 원하는 방식으로 기내 시간을 보내 보세요.</p>
   </section>
 
-  <!-- 화면이 머무는 동안 스크롤 160vh — 다음 내용은 이 길의 끝(7913.75 + 160vh) 기준으로 잡는다 -->
-  <div class="abs track" style="top: calc(9042.75 * var(--u))">
-    <div class="ife enjoy rv" role="img" aria-label="MOMEN IFE ENJOY 홈에서 이어보기를 눌러 재생 화면으로 넘어가는 장면">
-      <div class="zoom">
-        <div class="home">
-          <img class="content" src="img/ife-enjoy-home.jpg?v=2" alt="">
+  <!-- 화면이 머무는 동안 스크롤 160vh — 다음 내용은 이 길의 끝(7913.75 + 420vh) 기준으로 잡는다 -->
+  <div class="abs track" style="top: calc(7760.75 * var(--u) + 460vh + var(--sh) - 122.75 * var(--u))">
+    <div class="ife enjoy mon rv" role="img" aria-label="MOMEN IFE ENJOY 홈에서 이어보기를 눌러 재생 화면으로 넘어가는 장면">
+      <i class="bezel" aria-hidden="true"></i>
+      <div class="mglass">
+        <div class="zoom">
+          <div class="home">
+            <img class="content" src="img/ife-enjoy-home.webp?v=2" alt="" decoding="async">
+          </div>
+          <img class="player" src="img/ife-enjoy-player.webp?v=2" alt="" decoding="async">
         </div>
-        <img class="player" src="img/ife-enjoy-player.jpg?v=2" alt="">
       </div>
     </div>
   </div>
 
   <!-- Quick Access — 모드가 아닌 기능(설정 · 기내식 · 호출 · Wi-Fi · 휴대폰 연결)은 화면 대신 팝업 카드로. 카드가 겹치지 않게 흩어져 떠 있다. 좌우 여백은 좁은 쪽(116)에 맞춘다 -->
-  <section class="abs feat-track" aria-label="Quick Access" style="top: calc(10212.25 * var(--u) + 160vh)">
+  <section class="abs feat-track" aria-label="Quick Access" style="top: calc(8930.25 * var(--u) + 620vh + var(--sh) + 30 * var(--u))">
     <div class="abs block rv" style="top: calc(130 * var(--u)); left: calc(116 * var(--u))">
       <span class="eyebrow">Quick Access</span>
       <h2>보던 화면 위에<br>바로 꺼내 쓰는 기능들.</h2>
       <p>연결 · 식사 · 설정 · 호출처럼 자주 쓰는 기능을 팝업으로 모았습니다. <br>영화를 보다가도 팝업 하나로 음량 · 기내식 · 호출을 바로 처리하고, <br>닫으면 보던 장면 그대로 이어집니다. 기내 면세점도 같은 자리에서 열립니다.</p>
     </div>
-    <img class="feat-card rv" src="img/feat-meal.png?v=3" alt="기내식 팝업" style="left: calc(116 * var(--u)); top: calc(540 * var(--u)); width: calc(560 * var(--u)); transition-delay: 0s" loading="lazy">
-    <img class="feat-card rv" src="img/feat-devices.png?v=3" alt="기기 연결 · Wi-Fi 팝업" style="left: calc(600 * var(--u)); top: calc(940 * var(--u)); width: calc(380 * var(--u)); transition-delay: 0.08s" loading="lazy">
-    <img class="feat-card rv" src="img/feat-settings.png?v=3" alt="설정 팝업" style="left: calc(904 * var(--u)); top: calc(440 * var(--u)); width: calc(900 * var(--u)); transition-delay: 0.16s" loading="lazy">
-    <img class="feat-card rv" src="img/feat-call.png?v=3" alt="승무원 호출 팝업" style="left: calc(1180 * var(--u)); top: calc(840 * var(--u)); width: calc(420 * var(--u)); transition-delay: 0.24s" loading="lazy">
+    <img class="feat-card rv" src="img/feat-meal.webp?v=3" alt="기내식 팝업" style="left: calc(116 * var(--u)); top: calc(540 * var(--u)); width: calc(560 * var(--u)); transition-delay: 0s" loading="lazy" decoding="async">
+    <img class="feat-card rv" src="img/feat-devices.webp?v=3" alt="기기 연결 · Wi-Fi 팝업" style="left: calc(600 * var(--u)); top: calc(990 * var(--u)); width: calc(380 * var(--u)); transition-delay: 0.08s" loading="lazy" decoding="async">
+    <img class="feat-card rv" src="img/feat-settings.webp?v=3" alt="설정 팝업" style="left: calc(904 * var(--u)); top: calc(440 * var(--u)); width: calc(900 * var(--u)); transition-delay: 0.16s" loading="lazy" decoding="async">
+    <img class="feat-card rv" src="img/feat-call.webp?v=3" alt="승무원 호출 팝업" style="left: calc(1180 * var(--u)); top: calc(900 * var(--u)); width: calc(420 * var(--u)); transition-delay: 0.24s" loading="lazy" decoding="async">
   </section>
 
-  <!-- Trip — Quick Access 끝(9871 + 160vh)에서 230, 글 → 화면(텍스트 아래 247) -->
-  <section class="abs block rv" style="top: calc(12042.25 * var(--u) + 160vh)">
+  <!-- 기내 면세점 — Quick Access 끝에서 230 → 텍스트 · 화면(247 아래) · 다음 섹션은 화면 끝에서 228 -->
+  <section class="abs block shop-blk rv" id="shop" style="top: calc(10760.2 * var(--u) + 620vh + var(--sh) - 11 * var(--u))">
+    <span class="eyebrow">Duty Free</span>
+    <h2>면세점도,<br>좌석에서 둘러보다.</h2>
+    <p>뷰티 · 주류 · 패션 · 전자까지 카테고리별로 상품을 찾고, 오늘의 추천과 <br>인기 상품을 먼저 만날 수 있습니다. 상품 상세에서 수량을 정해 장바구니에 <br>담거나 바로 구매할 수 있어, 비행 중에 쇼핑을 끝낼 수 있습니다.</p>
+  </section>
+  <div class="abs ife mon shop-ife rv" style="top: calc(11007.2 * var(--u) + 620vh + var(--sh) + 30 * var(--u))"><i class="bezel" aria-hidden="true"></i><div class="mglass"><img src="img/ife-shop.webp?v=1" alt="MOMEN IFE 기내 면세점: 카테고리 탭, 오늘의 추천, 인기 상품, 모든 상품" loading="lazy" decoding="async"></div></div>
+
+  <!-- Trip — Quick Access 끝(9871 + 420vh)에서 230, 글 → 화면(텍스트 아래 247) -->
+  <section class="abs block trip-blk rv" style="top: calc(12191.5 * var(--u) + 620vh + var(--sh2) + 59.8 * var(--u))">
     <span class="eyebrow">Trip</span>
     <h2>파리에서의 하루를<br>미리 그려 보다.</h2>
     <p>가볼 만한 곳, 여행 일정, 현지 정보를 한 화면에서 확인할 수 있습니다. <br>도착하기 전에 둘러보고, AI가 짜 주는 일정으로 파리의 하루를 준비해 보세요.</p>
   </section>
-  <div class="abs ife trip-live rv" style="top: calc(12289.25 * var(--u) + 160vh)" role="img" aria-label="MOMEN IFE TRIP 화면: 파리의 가볼 만한 곳을 열어 장소 여러 곳을 저장하는 장면">
-    <img class="poster" src="img/ife-trip.jpg?v=1" alt="" loading="lazy">
-    <i class="tl-cursor" aria-hidden="true"></i>
-    <iframe data-src="prototype/index.html?embed#travel" title="MOMEN IFE TRIP 프로토타입" tabindex="-1" aria-hidden="true"></iframe>
+  <div class="abs ife mon trip-mock rv" style="top: calc(12438.5 * var(--u) + 620vh + var(--sh2) + 99.8 * var(--u))">
+    <i class="bezel" aria-hidden="true"></i>
+    <div class="ife trip-live" role="img" aria-label="MOMEN IFE TRIP 화면: 파리의 가볼 만한 곳을 열어 장소 여러 곳을 저장하는 장면">
+      <img class="poster" src="img/ife-trip.webp?v=1" alt="" loading="lazy" decoding="async">
+      <i class="tl-cursor" aria-hidden="true"></i>
+      <iframe data-src="prototype/index.html?embed&go=travel" title="MOMEN IFE TRIP 프로토타입" tabindex="-1" aria-hidden="true"></iframe>
+    </div>
   </div>
 
-  <!-- BEFORE LANDING — Rest 화면 끝(9345 + 160vh)에서 350. BEFORE TAKEOFF → Boarding 과 같은 간격(350 · 텍스트 아래 108) -->
-  <h2 class="abs phase rv" data-stage="landing" style="top: calc(13517.5 * var(--u) + 160vh - var(--fs-h1) * 1.04)">BEFORE LANDING</h2>
-  <section class="abs block rv" style="top: calc(13867.5 * var(--u) + 160vh)">
+  <!-- BEFORE LANDING — Rest 화면 끝(9345 + 420vh)에서 350. BEFORE TAKEOFF → Boarding 과 같은 간격(350 · 텍스트 아래 108) -->
+  <div class="abs landing-track"><div class="landing-pin">
+    <img class="landing-img" src="img/landing-runway-night.webp?v=1" alt="" aria-hidden="true" loading="lazy" decoding="async">
+    <h2 class="phase rv" data-stage="landing">BEFORE LANDING</h2>
+  </div></div>
+  <section class="abs block prep rv" style="top: calc(14916.8 * var(--u) + 620vh + var(--sh3))">
     <span class="eyebrow">Prepare</span>
     <h2>도착하기 전에,<br>준비를 끝내다.</h2>
     <p>입국 준비 · 수하물 · eSIM · 시내 이동까지, <br>도착한 뒤 필요한 순서대로 기내에서 확인합니다.</p>
   </section>
-  <!-- 기능 카드 셋 — 540 × 540 정사각형, 간격 40, 오른쪽으로 갈수록 80 씩 내려가는 계단. 맨 아래 카드 끝 11136 -->
-  <div class="abs arrival" style="top: calc(14114.5 * var(--u) + 160vh)">
-    <article class="acard rv" style="left: 0; top: 0">
-      <div class="acard__img"><img src="img/arrival-documents.jpg" alt="" loading="lazy"></div>
-      <div class="acard__body"><h3>입국 서류 작성</h3><p>준비물과 순서를 확인하고, <br>신고할 것이 있으면 서류를 미리 작성합니다.</p></div>
-    </article>
-    <article class="acard rv" style="left: calc(576 * var(--u)); top: calc(80 * var(--u)); transition-delay: .12s">
-      <div class="acard__img"><img src="img/arrival-esim.jpg" alt="" loading="lazy"></div>
-      <div class="acard__body"><h3>eSIM 구매</h3><p>도착 즉시 사용할 현지 데이터 플랜을 기내에서 미리 준비합니다.</p></div>
-    </article>
-    <article class="acard rv" style="left: calc(1152 * var(--u)); top: calc(160 * var(--u)); transition-delay: .24s">
-      <div class="acard__img"><img src="img/arrival-baggage.jpg" alt="" loading="lazy"></div>
-      <div class="acard__body"><h3>수하물 위치 확인</h3><p>착륙 후 수하물의 현재 위치와 수취 정보를 확인합니다.</p></div>
-    </article>
+  <div class="abs ife trip-live land-live mon rv" style="top: calc(15163.8 * var(--u) + 620vh + var(--sh3) + 41 * var(--u))" role="img" aria-label="MOMEN IFE LAND 좌석 모니터에서 시내 이동을 열고 목적지를 입력해 경로를 찾는 장면">
+    <i class="bezel" aria-hidden="true"></i>
+    <div class="mglass">
+      <img class="poster" src="img/ife-land-home.webp?v=1" alt="" loading="lazy" decoding="async">
+      <iframe data-src="prototype/index.html?embed&go=prepare" title="MOMEN IFE 시내 이동 프로토타입" tabindex="-1" aria-hidden="true"></iframe>
+    </div>
+    <i class="tl-cursor" aria-hidden="true"></i>
   </div>
+  <img class="abs rv land-screen" src="img/momen-land-screen.webp?v=1" alt="MOMEN IFE 입국 준비 화면" loading="lazy" decoding="async" style="top: calc(16289.3 * var(--u) + 620vh + var(--sh3) - 69.5 * var(--u))">
+  <img class="abs rv land-screen l" src="img/momen-land-city.webp?v=1" alt="MOMEN IFE 시내 이동 화면" loading="lazy" decoding="async" style="top: calc(17158.3 * var(--u) + 620vh + var(--sh3) - 69.5 * var(--u))">
+  <img class="abs rv land-card" style="left: calc(116 * var(--u)); top: calc(16289.3 * var(--u) + 620vh + var(--sh3) - 69.5 * var(--u))" src="img/momen-card-arrive.webp?v=3" alt="입국 준비" loading="lazy" decoding="async">
+  <img class="abs rv land-card" style="left: calc(1264 * var(--u)); top: calc(17158.3 * var(--u) + 620vh + var(--sh3) - 69.5 * var(--u))" src="img/momen-card-city.webp?v=3" alt="시내 이동" loading="lazy" decoding="async">
 
-  <!-- Travel — Prepare 카드 끝(11136)에서 228, 다른 섹션처럼 텍스트 아래 108 에 벤토(830 × 680 · 830 × 1180, 간격 40). 끝 12791 -->
-  <section class="abs block rv" style="top: calc(15042.5 * var(--u) + 160vh)">
-    <span class="eyebrow">Travel</span>
-    <h2>착륙 후의 하루를<br>미리 그려 두는 곳.</h2>
-    <p>가볼 만한 곳을 둘러보고 일정을 만들며, 현지 날씨와 환율을 확인합니다. <br>만든 일정은 휴대폰으로 보내 착륙 후에도 그대로 이어갑니다.</p>
-  </section>
-  <div class="abs travel" style="top: calc(15289.5 * var(--u) + 160vh)">
-    <article class="tcard t-left rv">
-      <img src="img/travel-phone.jpg" alt="QR 코드가 뜬 아이폰">
-      <!-- 화면 — 830 × 680 기준 좌표의 네 모서리에 맞춘 원근(사진 속 화면 각도 그대로). 크기는 카드 폭에 맞춰 JS 로 -->
-      <div class="phone-fit"><div class="phone-screen"><img src="img/qr.svg" alt=""></div></div>
-    </article>
-    <article class="tcard t-right rv" style="transition-delay: .12s">
-      <img src="img/travel-eiffel.jpg" alt="">
-      <div class="route">
-        <div class="route__line"><span>FROM</span><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg><i></i><span>TO</span></div>
-        <div class="route__main"><div><b>ICN</b><span>인천</span></div><em>14h 00m</em><div class="r"><b>CDG</b><span>파리</span></div></div>
-        <div class="route__time"><div>11:30 PM <br><small>OCT 19. 2026</small></div><div class="r">6:30 AM <br><small>OCT 20. 2026</small></div></div>
-      </div>
-    </article>
-  </div>
-
-  <!-- 마지막 — Travel 끝(12769 + 160vh)에서 228. 디자인 시스템 로고 카드의 지구가 카드(1700 × 1075)로 올라와 화면 가득 펼쳐지고, 그 위에 MOMEN 체험하기 -->
+  <!-- 마지막 — Travel 끝(12769 + 420vh)에서 228. 디자인 시스템 로고 카드의 지구가 카드(1700 × 1075)로 올라와 화면 가득 펼쳐지고, 그 위에 MOMEN 체험하기 -->
   <div class="abs photo-track end-track" id="prototype">
     <div class="photo-stage">
-      <div class="abs photo end-photo"><img src="img/earth.jpg" alt="새벽빛이 번지는 지구의 곡면">
+      <div class="abs photo end-photo"><img src="img/end-airport.webp?v=1" alt="푸른 새벽빛이 번지는 공항 활주로의 여객기" decoding="async">
         <div class="end-cta">
-          <div class="end-lockup"><span class="sym mk-end" aria-hidden="true"><img class="sym__in" src="img/logo/in-white.svg" alt=""><img class="sym__out" src="img/logo/out-white.svg" alt=""></span><p class="end-mark">MOMEN</p></div>
+          <div class="end-lockup"><span class="sym mk-end" aria-hidden="true"><img class="sym__in" src="img/logo/in-white.svg" alt="" decoding="async"><img class="sym__out" src="img/logo/out-white.svg" alt="" decoding="async"></span><p class="end-mark">MOMEN</p></div>
           <a class="cta-btn" href="mockup-live.html" target="_blank" rel="noopener">MOMEN 체험하기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div>
       </div>
@@ -770,7 +856,7 @@
   </div>
 
   <footer class="abs site-foot">
-    <div class="sf-id"><div class="sf-brand"><img src="img/logo/small-white.svg" alt=""><span>MOMEN</span></div><p>모멘 · 창 너머의 시간을 위한 기내 엔터테인먼트 경험</p></div>
+    <div class="sf-id"><div class="sf-brand"><img src="img/logo/small-white.svg" alt="" decoding="async"><span>MOMEN</span></div><p>모멘 · 창 너머의 시간을 위한 기내 엔터테인먼트 경험</p></div>
     <dl>
       <div><dt>학교</dt><dd>계원예술대학교 디지털미디어디자인과</dd></div>
       <div><dt>과목</dt><dd>인터렉션 디자인</dd></div>
@@ -942,6 +1028,50 @@
       if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
     }), { rootMargin: '0px 0px -12% 0px' });
     document.querySelectorAll('.rv').forEach(el => io.observe(el));
+  })();
+
+  // BEFORE LANDING — 안내판 글자판이 돌다가 제 글자에서 선다. 칸마다 판이 가로축으로 계속 돌며(드럼처럼) 글자가 넘어가고,
+  // 왼쪽 칸부터 차례로 멈춘다. 글자는 판이 옆으로 누워 안 보이는 순간에만 바뀐다 — 휙휙 갈아끼우는 게 아니라 도는 것으로 보인다.
+  // 무작위가 없어 매번 똑같이 움직인다.
+  (() => {
+    const el = document.querySelector('[data-stage="landing"]');
+    if (!el || !el.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const text = el.textContent, A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const SPINS = 3, T = 120, LAST = 300, GAP = 80;   // 칸마다 3장 돌고(장당 120ms) 마지막 장은 천천히 선다 · 칸 사이 80ms
+    el.setAttribute('aria-label', text);
+    el.classList.remove('rv');   // 떠오르기와 겹치지 않게
+    el.innerHTML = [...text].map(c => c === ' ' ? ' ' : `<span class="flap" aria-hidden="true"><span class="f-size">${c}</span></span>`).join('');
+    const cells = [...el.querySelectorAll('.flap')];
+    // 글자판을 미리 다 만들어 두고(칸마다 넘어갈 3장 + 제 글자) 숨겨 둔다. 돌리는 건 브라우저 합성 단계의 애니메이션(transform · opacity)이라
+    // 아래 목업이 로딩되며 페이지가 버벅여도 끊기지 않는다.
+    const build = () => {
+      const cs = getComputedStyle(el), cv = document.createElement('canvas').getContext('2d');
+      cv.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+      const P = 'perspective(' + el.offsetHeight * 5 + 'px) ', plan = [];
+      cells.forEach((c, i) => {
+        const fin = c.firstChild.textContent, k = A.indexOf(fin), cw = cv.measureText(fin).width;
+        const seq = k < 0 ? [fin] : [...Array(SPINS)].map((_, n) => A[(k - SPINS + n + 26) % 26]).concat(fin);
+        seq.forEach((ch, n) => {
+          const b = document.createElement('b'), sx = ' scaleX(' + Math.min(1, cw / cv.measureText(ch).width) + ')';   // 넘어가는 글자는 칸 폭에 맞춘다
+          b.textContent = ch; b.style.opacity = 0; c.appendChild(b);
+          const last = n === seq.length - 1, delay = i * GAP + n * T;
+          plan.push(last
+            ? [b, [{ transform: P + 'rotateX(90deg)', opacity: 0 }, { opacity: 1, offset: .22 }, { transform: P + 'rotateX(0deg)', opacity: 1 }],
+                { duration: LAST, delay, easing: 'cubic-bezier(.1,' + (.1 * LAST * 180 / T / 90).toFixed(3) + ',.25,1)', fill: 'both' }, true]   // 돌던 속도를 그대로 이어받아 선다
+            : [b, [{ transform: P + 'rotateX(90deg)' + sx, opacity: 0 }, { opacity: .71, offset: .25 }, { transform: P + 'rotateX(0deg)' + sx, opacity: 1, offset: .5 }, { opacity: .71, offset: .75 }, { transform: P + 'rotateX(-90deg)' + sx, opacity: 0 }],
+                { duration: T, delay, easing: 'linear', fill: 'both' }, false]);
+        });
+      });
+      return plan;
+    };
+    const run = () => build().forEach(([b, kf, opt, last]) => {
+      const an = b.animate(kf, opt);
+      an.finished.then(() => { if (last) { b.style.opacity = ''; an.cancel(); } else b.remove(); });
+    });
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+      const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); run(); } }, { rootMargin: '0px 0px -42% 0px' });   // 띠가 화면 가운데에 걸릴 즈음 시작
+      io.observe(el);
+    });
   })();
 
   // 로고 — From In to Out: 안쪽 궤도가 먼저 자리를 잡고 바깥 궤도가 뒤따른다
@@ -1234,7 +1364,7 @@
     const takeSnap = () => { const ls = store(); if (ls) { snap = {}; for (let i = 0; i < ls.length; i++) snap[ls.key(i)] = ls.getItem(ls.key(i)); } };
     const putSnap = () => { const ls = store(); if (!ls || !snap) return; ls.clear(); Object.keys(snap).forEach(n => ls.setItem(n, snap[n])); };
     let readyP = null, pristine = true;
-    const load = () => { if (loaded) return; loaded = true; readyP = ready(); fr.src = fr.dataset.src; };   // 미리 불러 두고, 처음 재생할 땐 그대로 쓴다
+    const load = () => { if (loaded) return; loaded = true; readyP = ready(); fr.src = fr.dataset.src; };   // 미리 불러 두고, 처음 재생할 땐 그대로 쓴다 (window.__ifLoad = window.__ifLoad || []).push(load);
     const ready = () => new Promise(res => { fr.onload = async () => {   // 프로토타입이 실제로 그려진 뒤에 보여 준다 (그전엔 포스터 이미지가 대신 보인다)
       for (let i = 0; i < 50; i++) {
         try { const d = fr.contentDocument, t = d.querySelector('[data-tpage="place"]');
@@ -1298,11 +1428,179 @@
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       let on = false;
       new IntersectionObserver(([e]) => {
-        if (e.isIntersecting && !on) { on = true; play(); }
+        if (e.isIntersecting && !on) { on = true; /* 자동 재생 끔 — 직접 눌러 볼 수 있게만 */ }
         else if (!e.isIntersecting && on) { on = false; stop(); }
       }, { threshold: .4 }).observe(box);
     }
     addEventListener('pagehide', stop);
+    // 엔터로만 시작 — 새로고침·스크롤로는 절대 저절로 재생되지 않는다. 이 화면이 온전히 보이는 상태에서 엔터를 누르면 재생 (재생 중엔 화면을 떠나면 멈춘다)
+    let playing = false, left = new IntersectionObserver(([e]) => { if (!e.isIntersecting && playing) { playing = false; stop(); } }, { threshold: 0 }); left.observe(box);
+    window.__trip = {
+      get playing() { return playing; },
+      shown() { const r = box.getBoundingClientRect(), vh = innerHeight; return r.height > 0 && Math.min(r.bottom, vh) - Math.max(r.top, 0) > r.height * .75; },
+      centered() { const r = box.getBoundingClientRect(); return this.shown() && Math.abs(r.top + r.height / 2 - innerHeight / 2) < 90; },   // 목업이 화면 가운데에 선 정지 위치
+      async start() { if (playing) return; playing = true; try { await play(); } finally { playing = false; } },
+    };
+  })();
+
+  // Boarding 좌석 모니터 목업 — 스크롤로 유리 쪽으로 확대, 확대가 끝난 뒤 스크롤하면 웰컴 → 타임라인 → 비행 정보 화면이 한 단계씩 넘어간다
+  (() => {
+    const track = document.querySelector('.mock-track'), mock = document.getElementById('mock'); if (!track || !mock) return;
+    const fr = mock.querySelector('iframe'), cur = mock.querySelector('.mock-cur');
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const SX = 1003 + 919 / 2, SY = 500 + 545 / 2, F = .4786;
+    let loaded = false, readyP = null, ticking = false, pinned = false, now = 0, want = 0;
+    const render = () => {
+      ticking = false;
+      const stg = track.querySelector('.mock-stage'); if (stg.scrollTop || stg.scrollLeft) { stg.scrollTop = 0; stg.scrollLeft = 0; }
+      const vw = innerWidth, vh = innerHeight, u = vw / 1920;
+      const k0 = 1688 * u / 2880, k1 = Math.min(vw * .72 / 919, vh * .72 / 517);
+      const range = Math.max(1, track.offsetHeight - vh);
+      const raw = Math.min(1, Math.max(0, -track.getBoundingClientRect().top / (range * .22)));
+      const e = ease(raw), k = k0 * Math.pow(k1 / k0, e);
+      const cx = 1440 + (SX - 1440) * e, cy = 810 + (SY - 810) * e;
+      const px = vw / 2, py = vh / 2;   // 처음부터 화면 세로 가운데에 둔다
+      mock.style.transform = `translate(${px - cx * k}px, ${py - cy * k}px) scale(${k})`;
+      const q = raw < 1 ? 0 : Math.min(1, Math.max(0, (-track.getBoundingClientRect().top - range * .22) / (range * .78)));   // 확대가 끝난 뒤의 스크롤 진행
+      pinned = Math.abs(track.querySelector('.mock-stage').getBoundingClientRect().top) < 2;   // 화면 가운데에 고정돼 있을 때만 설명을 보인다
+      setStage(q < .34 ? 0 : q < .67 ? 1 : 2);
+      showCap();
+    };
+    const showCap = () => { track.querySelector('.cap-tl').classList.toggle('on', pinned && now === 1 && want === 1); track.querySelector('.cap-fl').classList.toggle('on', pinned && now === 2 && want === 2); };
+    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(render); } };
+    addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', render);
+    const vis = (d, sel) => [...d.querySelectorAll(sel)].find(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.top >= 0 && r.left >= 0; });
+    const ready = () => new Promise(res => { fr.onload = async () => {
+      for (let i = 0; i < 50; i++) { try { const d = fr.contentDocument; if (d.fonts.status === 'loaded' && d.querySelector('[data-mode-go="prepare"]')) break; } catch (e) { break; } await sleep(100); }
+      await sleep(600); mock.classList.add('ready'); res(); }; });
+    const load = () => { if (loaded) return; loaded = true; readyP = ready(); fr.src = fr.dataset.src; }; (window.__ifLoad = window.__ifLoad || []).push(load);
+    new IntersectionObserver(([e]) => { if (e.isIntersecting) load(); }, { rootMargin: '250% 0px' }).observe(track);
+    // 스크롤 단계 — 0 웰컴 · 1 타임라인 · 2 비행 정보. 확대가 끝난 뒤 스크롤을 더 하면 화면이 한 단계씩 넘어가고, 되감으면 돌아온다
+    let busy = false;
+    const reset = async () => { const r = ready(); mock.classList.remove('ready'); try { fr.contentWindow.location.reload(); } catch (e) { fr.src = fr.dataset.src; } await r; now = 0; };
+    const step = async (up) => {
+      const d = fr.contentDocument, w = fr.contentWindow;
+      if (up) {
+        if (now === 0) { const b = vis(d, '#ftl-left, .ftl__end') || d.querySelector('.ftl'); b.click(); now = 1; }
+        else if (now === 1) { d.getElementById('tld-flight').click(); now = 2; }
+      } else {
+        if (now === 2) { w.MOMEN_CLOSE_FLIGHT && w.MOMEN_CLOSE_FLIGHT(); now = 1; await sleep(700); if (!d.getElementById('tld-flight') || !vis(d, '#tld-flight')) { await reset(); want = Math.min(want, 0); } }
+        else if (now === 1) { d.getElementById('tld-close').click(); now = 0; }
+      }
+      showCap(); await sleep(650);
+    };
+    const setStage = async (t) => {
+      want = t; showCap(); if (busy) return; busy = true;
+      try { if (!loaded) load(); await readyP; while (now !== want) await step(now < want); } catch (e) {}
+      busy = false;
+    };
+    render();
+  })();
+
+
+  // 빛줄기 — 스크롤에 따라 소실점에서 아래로 뻗어 나온다 (줄마다 시작 시점을 조금씩 어긋나게)
+  (() => {
+    const box = document.querySelector('.streaks'); if (!box) return;
+    const ps = [...box.querySelectorAll('path')], n = ps.length / 2;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let tk = false;
+    const draw = () => {
+      tk = false;
+      const r = box.getBoundingClientRect(), vh = innerHeight;
+      const p = still ? 1 : Math.min(1, Math.max(0, (vh * .85 - r.top) / (r.height * .95 + vh * .1)));
+      ps.forEach((el, i) => { const k = i % n, d = k * .05; el.style.strokeDashoffset = 1 - Math.min(1, Math.max(0, (p - d) / (1 - d * 1.4))); });
+    };
+    const on = () => { if (!tk) { tk = true; requestAnimationFrame(draw); } };
+    addEventListener('scroll', on, { passive: true }); addEventListener('resize', on); draw();
+  })();
+
+  // 프로토타입 iframe 은 스크롤 중이 아니라 한가할 때 미리 하나씩 불러 둔다 — 스크롤하다 한 번에 불러오면 화면이 멈칫했다가 확 밀린다
+  addEventListener('load', () => {
+    const q = () => window.__ifLoad || [];
+    let i = 0;
+    const next = () => { const l = q()[i++]; if (!l) return; l(); setTimeout(() => ('requestIdleCallback' in window ? requestIdleCallback(next, { timeout: 4000 }) : next()), 3500); };
+    setTimeout(next, 2500);
+  });
+
+  // LAND — 홈에서 커서가 카드를 눌러 다음 화면으로 자동으로 넘어간다 (보일 때 반복, 안 보이면 멈춤)
+  document.querySelectorAll('.ife.land-demo').forEach(box => {
+    return;   // 자동 재생 끔 — 정지 이미지만 (다시 켜려면 이 줄 삭제)
+    const cur = box.querySelector('.cur'), sleep = ms => new Promise(r => setTimeout(r, ms));
+    const tx = +box.dataset.x, ty = +box.dataset.y;
+    let token = 0;
+    const play = async () => {
+      const my = ++token, ok = () => my === token;
+      while (ok()) {
+        box.classList.remove('go'); cur.style.transition = 'none';
+        cur.style.left = '92%'; cur.style.top = '88%'; cur.style.opacity = 0; cur.offsetWidth; cur.style.transition = '';
+        await sleep(1400); if (!ok()) return;
+        cur.style.opacity = 1; await sleep(200);
+        cur.style.left = tx + '%'; cur.style.top = ty + '%'; await sleep(1100); if (!ok()) return;
+        cur.classList.add('down'); await sleep(160); cur.classList.remove('down');
+        box.classList.add('go'); await sleep(300); cur.style.opacity = 0;
+        await sleep(5200); if (!ok()) return;
+      }
+    };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { box.classList.add('go'); return; }
+    let on = false;
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !on) { on = true; /* 자동 재생 끔 — 직접 눌러 볼 수 있게만 */ }
+      else if (!e.isIntersecting && on) { on = false; token++; }
+    }, { threshold: .5 }).observe(box);
+  });
+
+  // LAND 시내 이동 — 프로토타입 홈에서 시내 이동을 열고, 검색창에 목적지를 빠르게 쳐서 경로를 찾는다 (file:// 처럼 접근이 막히면 이미지만)
+  (() => {
+    const box = document.querySelector('.ife.land-live'); if (!box) return;
+    const fr = box.querySelector('iframe'), cur = box.querySelector('.tl-cursor');
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    let k = 1, token = 0, loaded = false, readyP = null, pristine = true;
+    let ox = 0, oy = 0;   // 모니터 합성 — 화면(glass)이 상자 안에서 놓인 자리
+    const fit = () => { const mon = box.classList.contains('mon'), g = box.querySelector('.mglass'); k = (mon ? g.clientWidth : box.clientWidth) / 1920; fr.style.transform = `scale(${k})`; ox = mon ? g.offsetLeft : 0; oy = mon ? g.offsetTop : 0; };
+    fit(); addEventListener('resize', fit);
+    const center = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+    const moveTo = async (el, ms) => { const [x, y] = center(el); cur.style.transition = `transform ${ms}ms cubic-bezier(.65,0,.35,1), opacity .3s`; cur.style.transform = `translate(${ox + x * k}px, ${oy + y * k}px)`; cur.style.opacity = 1; await sleep(ms); };
+    const press = async el => { cur.classList.add('down'); await sleep(60); el.click(); cur.classList.remove('down'); await sleep(70); };
+    const ready = () => new Promise(res => { fr.onload = async () => {
+      for (let i = 0; i < 50; i++) { try { const d = fr.contentDocument; if (d.querySelector('#ac-city')?.getBoundingClientRect().height > 0 && d.fonts.status === 'loaded') break; } catch (e) { break; } await sleep(100); }
+      await sleep(500); box.classList.add('ready'); res(); }; });
+    const load = () => { if (loaded) return; loaded = true; readyP = ready(); fr.src = fr.dataset.src; }; (window.__ifLoad = window.__ifLoad || []).push(load);
+    const play = async () => {
+      const my = ++token, ok = () => my === token;
+      while (ok()) {
+        cur.style.opacity = 0; cur.style.transition = 'none'; cur.style.transform = `translate(${ox + 1500 * k}px, ${oy + 900 * k}px)`;
+        if (!loaded) { load(); await readyP; }
+        else if (pristine) await readyP;
+        else { const r = ready(); box.classList.remove('ready'); try { fr.contentWindow.location.reload(); } catch (e) { fr.src = fr.dataset.src; } await r; }
+        pristine = false; if (!ok()) return;
+        try {
+          const d = fr.contentDocument; if (!d) return;
+          await sleep(1200); if (!ok()) return;
+          await moveTo(d.querySelector('#ac-city'), 750); if (!ok()) return;
+          await press(d.querySelector('#ac-city'));                    // 시내 이동
+          await sleep(1300); if (!ok()) return;
+          const q = d.querySelector('#ac-q');
+          await moveTo(q, 650); if (!ok()) return;
+          await press(q); q.focus({ preventScroll: true }); await sleep(250);
+          for (const ch of '개선문') { q.value += ch; q.dispatchEvent(new Event('input', { bubbles: true })); await sleep(110); if (!ok()) return; }   // 빠르게 타자
+          await sleep(500); if (!ok()) return;
+          const go = d.querySelector('.okb [data-k="enter"]'); if (!go) return;
+          await moveTo(go, 600); if (!ok()) return;
+          await press(go);                                             // 키보드의 검색 → 경로
+          cur.style.opacity = 0; await sleep(500); try { d.activeElement && d.activeElement.blur(); } catch (e) {}
+          await sleep(6000); if (!ok()) return;
+        } catch (e) { return; }
+      }
+    };
+    new IntersectionObserver(([e]) => { if (e.isIntersecting) load(); }, { rootMargin: '250% 0px' }).observe(box);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let on = false;
+      new IntersectionObserver(([e]) => {
+        if (e.isIntersecting && !on) { on = true; /* 자동 재생 끔 — 직접 눌러 볼 수 있게만 */ }
+        else if (!e.isIntersecting && on) { on = false; token++; }
+      }, { threshold: .5 }).observe(box);
+    }
   })();
 
   // ENJOY — 스크롤로만: 화면이 가운데 붙어 있는 동안 스크롤하면 홈 → 재생 화면으로 바뀐다(되감으면 거꾸로)
@@ -1322,8 +1620,8 @@
   })();
 
   // 이륙 이미지 · 마지막 지구 — 화면 아래에서 올라와 무대가 화면에 붙을 때까지 펼쳐져 화면 가득(--p)
-  document.querySelectorAll('.photo-track').forEach(track => {
-    const photo = track.querySelector('.photo');
+  document.querySelectorAll('.photo-track, .fl-track').forEach(track => {
+    const photo = track.querySelector('.photo, .fl-photo');
     const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
     const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { photo.style.setProperty('--p', 1); return; }
@@ -1331,7 +1629,7 @@
     const update = () => {
       ticking = false;
       const vh = innerHeight, s = track.getBoundingClientRect().top;
-      const h0 = 1075 * innerWidth / 1920;                       // 접힌 이미지 높이
+      const h0 = (+track.dataset.h0 || 1075) * innerWidth / 1920;                       // 접힌 이미지 높이
       const start = vh * .9 - (vh - h0) / 2;                      // 이미지 위쪽 끝이 화면 90% 일 때의 무대 위치
       photo.style.setProperty('--p', ease(clamp((start - s) / start)).toFixed(4));
     };
@@ -1347,7 +1645,7 @@
     const span = (p, a, b) => clamp((p - a) / (b - a));
     const easeOut = t => 1 - Math.pow(1 - t, 3);
     const set = (k, v) => stage.style.setProperty(k, v.toFixed(4));
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { ['--q', '--tf', '--tw'].forEach(k => set(k, 1)); return; }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { ['--q', '--tf', '--tw', '--tl'].forEach(k => set(k, 1)); return; }
     let ticking = false;
     const update = () => {
       ticking = false;
@@ -1355,6 +1653,7 @@
       const t = clamp(-top / (track.offsetHeight - vh));
       set('--q', easeOut(clamp((vh * .85 - top) / (vh * .6))));          // 섹션 위쪽이 화면 85% → 25% 오는 동안 제목이 뜬다
       set('--tf', easeOut(span(t, .12, .3)));                             // From in
+      set('--tl', easeOut(span(t, .31, .49)));                            // 사이 라인
       set('--tw', easeOut(span(t, .5, .68)));                             // To out
     };
     addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
@@ -1362,6 +1661,75 @@
     update();
   })();
 
+</script>
+<script>
+  (() => { const g = document.querySelector('.inflight-glow'), cuts = document.querySelectorAll('.inflight-plane');
+    if (!g || !cuts.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ease = t => 1 - Math.pow(1 - t, 2), st = document.querySelector('.inflight-strip'); let raf = 0;
+    const upd = () => { raf = 0; const r = (st && st.offsetParent ? st : g).getBoundingClientRect(), vh = innerHeight, c = r.bottom;
+      const p = ease(Math.min(1, Math.max(0, (vh * .98 - c) / (vh * .62))));
+      cuts.forEach(e => e.style.setProperty('--pr', p.toFixed(3))); };
+    const q = () => { if (!raf) raf = requestAnimationFrame(upd); };
+    addEventListener('scroll', q, { passive: true }); addEventListener('resize', q); upd();
+  })();
+
+  // Enter / Space → 다음 구간으로 부드럽게 (Shift+Enter / Shift+Space → 이전). 긴 스크롤 구간(트랙)은 한 화면씩 끊어서 넘어간다
+  (() => {
+    const main = document.querySelector('main.page'); if (!main) return;
+    const skip = el => el.matches('.inflight-glow, [aria-hidden="true"]');
+    const flat = el => el.matches('.flow, .after') ? [...el.children].flatMap(flat) : [el];
+    let mock = null;
+    const stops = () => {
+      mock = null;
+      const vh = innerHeight, max = document.documentElement.scrollHeight - vh, out = [0];
+      [...main.children].flatMap(flat).forEach(el => {
+        if (skip(el)) return;
+        const r = el.getBoundingClientRect(), h = r.height; if (h < 40) return;
+        const top = r.top + scrollY;
+        if (el.matches('.landing-track')) {   // BEFORE LANDING — 띠(900)가 화면 가운데에 붙는 자리, 그리고 80vh 머문 뒤
+          const y0 = top - (vh / 2 - 450 * innerWidth / 1920); out.push(y0, y0 + .8 * vh); return;
+        }
+        if (el.matches('.mock-track')) {   // 좌석 목업 — 전체 → 화면 확대(웰컴) → 타임라인 → 비행 정보, 엔터 네 번
+          const range = h - vh; mock = { top, zoom: top + range * .22 + 2, last: top + range * (.22 + .78 * .9) };
+          [0, .22 + .78 * 0, .22 + .78 * .5, .22 + .78 * .9].forEach((q, i) => out.push(i === 1 ? mock.zoom : top + range * q + (i ? 0 : 0)));
+          return;
+        }
+        if (h > vh * 1.1) { for (let y = top - 80; y < top + h - vh * .6; y += vh * .85) out.push(y); out.push(top + h - vh + 80); }
+        else out.push(h < vh ? top - (vh - h) / 2 : top - 80);
+      });
+      const f = document.querySelector('.site-foot'); if (f) out.push(max);
+      return [...new Set(out.map(y => Math.round(Math.min(max, Math.max(0, y)))))].sort((a, b) => a - b)
+        .filter((y, i, a) => !i || y - a[i - 1] > 60);
+    };
+    const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    let raf = 0, target = null;
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; target = null; };
+    const glide = (to, slow) => {   // slow: 숫자면 그 시간(ms)으로, true 면 3200ms
+      cancelAnimationFrame(raf); const from = scrollY, d = to - from; if (Math.abs(d) < 2) return;
+      const ms = slow ? (slow === true ? 3200 : slow) : Math.min(1500, Math.max(650, Math.abs(d) * .45)), t0 = performance.now(); target = to;
+      const step = n => { const t = Math.min(1, (n - t0) / ms); scrollTo({ top: from + d * (slow ? (1 - Math.cos(Math.PI * t)) / 2 : ease(t)), behavior: 'instant' }); if (t < 1) raf = requestAnimationFrame(step); else { raf = 0; target = null; } };
+      raf = requestAnimationFrame(step);
+    };
+    ['wheel', 'touchstart', 'pointerdown'].forEach(t => addEventListener(t, stop, { passive: true }));
+    addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+      if (document.documentElement.classList.contains('is-intro')) return;
+      const a = document.activeElement;
+      if (a && a.matches('input, textarea, select, button, a, [contenteditable], iframe, summary')) return;
+      e.preventDefault();
+      const T = window.__trip;   // Trip 목업이 온전히 보이면 엔터 = 자동 시연 시작 (재생 중 엔터는 무시, Shift 는 그대로 이전 구간으로)
+      if (T && !T.shown()) T.done = false;
+      if (T && !e.shiftKey && (T.playing || (T.centered() && target == null && !T.done))) { if (!T.playing) { T.done = true; T.start(); } return; }
+      const S = stops(), cur = target != null ? target : scrollY;
+      let to;
+      if (e.shiftKey) { to = [...S].reverse().find(y => y < cur - 8); if (to == null) to = 0; }
+      else { to = S.find(y => y > cur + 8); if (to == null) return; }
+      glide(to, T && T.centered() && to > cur ? 2800   // Trip 화면에서 다음 섹션으로 — 천천히
+        : mock && Math.min(cur, to) >= mock.top - 2 && Math.max(cur, to) <= mock.zoom + 2 ? true
+        : mock && Math.min(cur, to) >= mock.last - 2 && Math.max(cur, to) > mock.last + 2 && Math.min(cur, to) < mock.last + 2 ? 2600 : false);   // 마지막 단계 ↔ 다음 섹션도 천천히   // 목업 확대 구간은 천천히 스크롤하듯
+    });
+  })();
 </script>
 </body>
 </html>
