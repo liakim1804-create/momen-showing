@@ -7,7 +7,7 @@
 <style>
   html, body { margin: 0; background: #000; }
   body { height: 200vh; }   /* 확대되는 거리 1vh + 끝에 머무는 1vh — 쇼잉 사이트의 확대 속도와 같게 */
-  .stage { position: fixed; left: 0; top: 0; width: 2880px; height: 1620px; transform-origin: 0 0; background: #000 url("img/momen-mockup-blank@2x.webp?v=3") center/100% 100% no-repeat; border-radius: 60px; will-change: transform; }
+  .stage { position: fixed; left: 0; top: 0; width: 2880px; height: 1620px; transform-origin: 0 0; background: #000 url("img/momen-mockup-blank@2x.webp?v=3") center/100% 100% no-repeat; will-change: transform; }
   /* 유리 영역: x 1033~1886, y 517~1017 (853 × 500) — 쇼잉 사이트의 목업과 같은 이미지·같은 좌표 */
   .screen { position: absolute; left: 1033px; top: 517px; width: 853px; height: 500px; background: #000; overflow: hidden; }
   .screen iframe { position: absolute; left: 0; top: 10px; width: 1920px; height: 1080px; border: 0; transform: scale(.4443); transform-origin: 0 0; background: #000; pointer-events: none; }
@@ -34,8 +34,8 @@
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   function render() {
     const vw = innerWidth, vh = innerHeight;
-    const k0 = 1688 * (vw / 1920) / 2880;   // 처음 크기 — 쇼잉 사이트와 같게
-    const k1 = Math.min(vw * .60 / 919, vh * .60 / 517);   // 최대 확대 — 쇼잉 사이트와 같게
+    const k0 = Math.max(vw / 2880, vh / 1620);   // 처음부터 화면 가득(풀스크린)
+    const k1 = Math.min(vw * .74 / 919, vh * .74 / 517);   // 최대 확대 — 화면 폭의 약 74%
     const max = document.documentElement.scrollHeight - vh;
     const raw = Math.min(1, scrollY / vh);   // 1vh 스크롤 동안 확대, 이후는 끝에 머무는 구간
     const e = ease(raw);
