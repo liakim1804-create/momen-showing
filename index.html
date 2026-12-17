@@ -420,8 +420,8 @@
   /* IN FLIGHT 이미지 — 설명 아래 108 에 카드(1444 × 812)로 있다가, 스크롤하면 화면 가득(풀스크린)으로 펼쳐지고 잠깐(60vh) 머문 뒤 지나간다. 카드는 무대 가운데에 놓이므로 트랙은 카드 위쪽에서 (100vh − 카드 높이)/2 만큼 올려 잡는다 */
   .fl-track { left: 0; width: 100%; height: 160vh; top: calc(6147.75 * var(--u) + 460vh + var(--fs-h1) * 1.04 + 32px + 3.2 * var(--fs-body) + 108 * var(--u) - (100vh - 812.25 * var(--u)) / 2); pointer-events: none; z-index: 0; }
   .fl-stage { position: sticky; top: 0; width: 100%; height: 100vh; }
-  .fl-photo { --p: 0; --h: calc(812.25 * var(--u) + (100vh - 812.25 * var(--u)) * var(--p));
-    position: absolute; left: calc(238 * (1 - var(--p)) * var(--u)); top: var(--ft, calc((100vh - 812.25 * var(--u)) / 2)); width: calc((1444 + 476 * var(--p)) * var(--u)); height: var(--h);
+  .fl-photo { --p: 0; --H: calc(812.25 * var(--u) + (100vh - 812.25 * var(--u)) * var(--p)); --w: calc((1444 + 476 * var(--p)) * var(--u)); --h: calc(var(--w) / 4);   /* 이미지 비율 4:1 그대로 — 높이는 폭의 1/4, 자리는 예전 상자 안에서 펼쳐질수록 가운데로 */
+    position: absolute; left: calc(238 * (1 - var(--p)) * var(--u)); top: calc(var(--ft, calc((100vh - 812.25 * var(--u)) / 2)) + (var(--H) - var(--h)) / 2 * var(--p)); width: var(--w); height: var(--h);
     border-radius: calc(28 * (1 - var(--p)) * var(--u)); overflow: hidden; will-change: left, width, height; }
   .fl-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .fl-head { position: absolute; left: 0; top: 0; width: 100%; height: 0; z-index: 2; }   /* 글자 묶음 — 이미지가 펼쳐지며 올라오면 겹치기 전에 사라진다(JS 가 opacity 조절) */
@@ -620,7 +620,7 @@
     .inflight-strip, .inflight-plane { display: none; }
     .fl-track { position: relative !important; top: auto !important; height: auto; margin: 0 var(--m); }
     .fl-stage { position: static; height: auto; }
-    .fl-photo { position: relative; left: 0; top: 0; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 14px; }
+    .fl-photo { position: relative; left: 0; top: 0; width: 100%; height: auto; aspect-ratio: 4 / 1; border-radius: 14px; }
     .inflight-cut { height: 320px; width: auto; margin: 96px var(--m) 0 !important; }
     .flow .inflight-cut + .phase { margin-top: 16px; }
     /* Quick Access */
@@ -797,7 +797,7 @@
   <!-- 모드 화면 아래(5904.5)에서 350 · 설명은 Figma 그대로 제목 위쪽에서 196 아래, 폭 280 -->
   <!-- IN FLIGHT 구간 구분 — 화면 양옆까지 꽉 찬 하늘과 비행기. 모드 화면과 Enjoy 사이 여백의 가운데에서 시작·끝 -->
   <div class="abs fl-track" data-h0="812.25" aria-hidden="true">
-    <div class="fl-stage"><div class="fl-photo"><img src="img/inflight-sky-plane.webp?v=1" alt="" loading="lazy" decoding="async"></div></div>
+    <div class="fl-stage"><div class="fl-photo"><img src="img/inflight-sky-plane.webp?v=2" alt="" loading="lazy" decoding="async"></div></div>
   </div>
   <div class="fl-head">
   <h2 class="abs phase rv" data-stage="flight" style="top: calc(6113.75 * var(--u) + 460vh)">IN FLIGHT</h2>
